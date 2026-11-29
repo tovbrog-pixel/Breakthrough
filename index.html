@@ -897,7 +897,7 @@ function divertSpawn(d,t,evs){const side=d.side;if(!(SCN&&SCN.divert===side)||d.
  if(to.h>=0&&to.d<=14&&tries<=3){late=1;txt=`${d.name} finds its road to the front cut and turns along the edge. It arrives a turn late.`}
  else{const other=(SCN.edges&&SCN.edges[side]||[]).filter(e=>e!==e0);to={h:-1,d:1e9};for(const e of other){const c=near(e);if(c.h>=0&&c.d<to.d)to=c}
   if(to.h>=0&&tries<=3){late=2;txt=`Every road in from the ${e0==='S'?'south':'east'} is cut. ${d.name} goes around and arrives from the ${edgeOf(to.h)==='S'?'south':'east'}, two turns late.`}
-  else{GAME.log.push({turn:t,side,why:'sup',code:'EV',h:pts[0],txt:`${d.name} cannot reach the front: every way in is held by the ${SCN.names[en]}. It never arrives.`});DIV.cancel++;GAME.summary=(GAME.summary||'')+` ${d.name} never arrives.`;return null}}
+  else{GAME.log.push({turn:t,side,why:'sup',code:'EV',h:pts[0],txt:`${d.name} cannot reach the front: every way in is held by the ${SCN.names[en]}. It never arrives.`});DIV.cancel++;if(GAME.isl){(GAME.isl.heldBack=GAME.isl.heldBack||[]).push({side,lab:d.lab,name:d.name,type:d.type,q:d.q,f:d.f,turn:t})}GAME.summary=(GAME.summary||'')+` ${d.name} never arrives.`;return null}}
  GAME.log.push({turn:t,side,why:'sup',code:'EV',h:pts[0],txt});GAME.summary=(GAME.summary||'')+' '+txt;
  evs.push({turn:t+late,side,arrive:[Object.assign({},d,{atHex:to.h,tries,blockedOnce:true})],txt:`${d.name} arrives after its detour.`});return null}
 const DIV={cancel:0};
@@ -962,7 +962,7 @@ function ringTrack(t){const R=SCN.ring,I=GAME.isl,st=MAP.setts.find(x=>x.name===
 /* campaign record: what the next chapter needs to know about how this one ended */
 function campRecord(o){const Z=SCN.map==='normandy'?DZN:SCN.map==='ardennes'?DZA:null;if(!Z)return;const ll=h=>{const x=HX[h].x,y=HX[h].y;return[+(Z.lon0+(x-M-R)/(1.5*R)*Z.dlon).toFixed(3),+(Z.lat0-(y-M-H/2)/H*Z.dlat).toFixed(3)]};
  const c=SCN.hist?histCard(true):[],rec={campaign:SCN.campaign,chapter:SCN.chapter,id:SCN.id,version:VERSION,date:dateOf(Math.min(GAME.turn,GAME.maxTurn)),level:o.level,ahead:c.filter(x=>x.r===1).length,behind:c.filter(x=>x.r===-1).length,
-  held:MAP.setts.filter(st=>GAME.ctrl[st.center]===1).map(st=>st.name),units:UNITS.map(u=>({side:u.side,lab:u.lab,name:u.name,type:u.type,q:u.q,f:u.f,red:!!u.red,ll:ll(u.hex)}))};
+  held:MAP.setts.filter(st=>GAME.ctrl[st.center]===1).map(st=>st.name),heldBack:GAME.isl.heldBack||[],escaped:(GAME.isl.esc&&GAME.isl.esc.list)||[],units:UNITS.map(u=>({side:u.side,lab:u.lab,name:u.name,type:u.type,q:u.q,f:u.f,red:!!u.red,ll:ll(u.hex)}))};
  GAME.isl.record=rec;try{localStorage.setItem(`breakthrough-${SCN.campaign}-v1`,JSON.stringify(rec))}catch(e){}}
 function histCard(fin){const I=GAME.isl,hb=I.hb||{fell:{},since:{},cut:false,minD:99},now=fin?999:endDay(GAME.turn-1);
  return SCN.hist.map(b=>{const W=b.w||2;const f=b.town?hb.fell[b.town]:undefined,sn=b.town?(b.town in hb.since?hb.since[b.town]:-1):0,d=b.d?hDay(b.d):0;let you='',r=null,lbl=b.lbl,hist=b.hist;
@@ -1033,7 +1033,7 @@ function loadIsland(id,opt={}){const S=SCENS[id];SCN=S;const Z=S.map==='ardennes
  flash(opt.resume?`Resumed ${S.title}, turn ${GAME.turn}.`:(S.flashMsg||'Guadalcanal. Read the briefing, then bring the division ashore.'));fitted=false;if(cw){fit();fitted=true}}
 /* ---- campaign record and saved games ---- */
 const SAVEK='breakthrough-save-v1';
-const VERSION='2026-11-29g';
+const VERSION='2026-11-29h';
 function snapshot(){const sc=!!SCN;return{v:1,ver:VERSION,mode:sc?'scn':'random',id:sc?SCN.id:null,seed:MAP.seed,tk:MAP.tk,camp:GAME.camp||null,turn:GAME.turn,maxTurn:GAME.maxTurn,phase:GAME.phase,
  ctrl:[...GAME.ctrl],ids:GAME.ids||null,start:GAME.start,tiers:GAME.tiers||null,fort:sc?[...MAP.fort]:null,pact:GAME.pact,vpAdj:GAME.vpAdj,countries:MAP.countries.map(c=>({gone:!!c.gone,owner:c.owner||0})),
  over:GAME.over||null,redMode:GAME.redMode,fog:opt.fog,summary:GAME.summary||'',log:GAME.log.slice(-400),
@@ -1867,7 +1867,7 @@ function endTurn(){const t=GAME.turn;
   if(st){if(st.hexes.every(h=>GAME.ctrl[h]===1))I.fieldHeld=true;const jp=st.hexes.some(h=>UNITS.some(u=>u.hex===h&&u.side==='R'));I.fieldLost=jp&&I.fieldHeld?(I.fieldLost||t):0}
   if(SCN.meuse){const mt=MAP.setts.filter(x=>SCN.meuse.includes(x.name)).map(x=>x.center),bad=UNITS.some(u=>u.side==='R'&&(MAP.beyond[u.hex]||mt.includes(u.hex)));I.meuseT=bad?(I.meuseT||t):0}
   if(SCN.hist)histTrack(t);
-  if(I.esc){for(const u of UNITS)if(u.side==='R'&&HX[u.hex].c>=I.esc.col){const k=stepsNow(u);I.esc.steps+=k;I.esc.units++;I.sOut.R+=k;u.dead=true;GAME.log.push({turn:t,side:'R',why:'sup',code:'EV',h:u.hex,txt:`${uname(u)} escapes east toward the Seine.`})}UNITS=UNITS.filter(u=>!u.dead)}
+  if(I.esc){for(const u of UNITS)if(u.side==='R'&&HX[u.hex].c>=I.esc.col){const k=stepsNow(u);I.esc.steps+=k;I.esc.units++;I.sOut.R+=k;(I.esc.list=I.esc.list||[]).push({side:u.side,lab:u.lab,name:u.name,type:u.type,q:u.q,f:u.f,red:!!u.red});u.dead=true;GAME.log.push({turn:t,side:'R',why:'sup',code:'EV',h:u.hex,txt:`${uname(u)} escapes east toward the Seine.`})}UNITS=UNITS.filter(u=>!u.dead)}
   if(SCN.beachDefeat){const bp=MAP.ports.filter(p=>p.beach),lost=bp.filter(p=>UNITS.some(u=>u.hex===p.h&&u.side==='R')).length;I.beachT=lost>=SCN.beachDefeat?(I.beachT||t):0}
   if(SCN.ring)ringTrack(t);
   for(const[gid,gr]of Object.entries(I.grp||{})){if(gr.broken)continue;const us=UNITS.filter(u=>u.side==='R'&&u.grp&&u.grp.gid===gid&&!u.grp.withdraw);const cur=us.reduce((a,u)=>a+stepsNow(u),0);
