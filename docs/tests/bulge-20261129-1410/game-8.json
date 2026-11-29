@@ -1,0 +1,237 @@
+{
+ "over": {
+  "winner": "R",
+  "level": "Defeat",
+  "reason": "German troops have held ground on the Meuse for two days running. The road to Antwerp is open."
+ },
+ "card": [
+  {
+   "lbl": "Bastogne",
+   "hist": "Surrounded 20 Dec, relieved 26 Dec, never taken",
+   "you": "Cut off but held",
+   "r": 0
+  },
+  {
+   "lbl": "St. Vith holds out",
+   "hist": "Lost 21 Dec",
+   "you": "Held",
+   "r": 1
+  },
+  {
+   "lbl": "Houffalize holds out",
+   "hist": "Lost 18 to 19 Dec",
+   "you": "Lost 19 Dec",
+   "r": 0
+  },
+  {
+   "lbl": "Elsenborn Ridge",
+   "hist": "Held all through the battle",
+   "you": "Lost 21 Dec",
+   "r": -1
+  },
+  {
+   "lbl": "Closest German approach to the Meuse",
+   "hist": "About 5 to 6 km, at Foy-Notre-Dame and Celles, 24 Dec",
+   "you": "On the Meuse",
+   "r": -1
+  },
+  {
+   "lbl": "La Roche retaken",
+   "hist": "11 Jan",
+   "you": "Never lost",
+   "r": 1
+  },
+  {
+   "lbl": "Houffalize retaken",
+   "hist": "16 Jan: First and Third Armies meet",
+   "you": "Still German",
+   "r": -1
+  },
+  {
+   "lbl": "Diekirch retaken",
+   "hist": "20 Jan",
+   "you": "Never lost",
+   "r": 1
+  },
+  {
+   "lbl": "Wiltz retaken",
+   "hist": "21 Jan",
+   "you": "Still German",
+   "r": -1
+  },
+  {
+   "lbl": "St. Vith retaken",
+   "hist": "23 Jan",
+   "you": "Never lost",
+   "r": 1
+  },
+  {
+   "lbl": "Clervaux retaken",
+   "hist": "25 Jan",
+   "you": "Still German",
+   "r": -1
+  },
+  {
+   "lbl": "Losses",
+   "hist": "Roughly even: about 89,000 Americans and 63,000 to 98,000 Germans",
+   "you": "Germans lost 1 steps, you lost 10",
+   "r": -1
+  }
+ ],
+ "hb": {
+  "fell": {
+   "Wiltz": 1,
+   "Clervaux": 1,
+   "Houffalize": 3,
+   "Elsenborn": 5
+  },
+  "since": {
+   "Bastogne": -1,
+   "St. Vith": -1,
+   "Houffalize": null,
+   "Elsenborn": null,
+   "La Roche": -1,
+   "Diekirch": -1,
+   "Wiltz": null,
+   "Clervaux": null
+  },
+  "cut": true,
+  "minD": 0
+ },
+ "thrusts": [
+  "north: the Losheim Gap to Malmedy, Stavelot and Huy + Elsenborn Ridge toward Eupen and Li\u00e8ge",
+  "center: Clervaux to Bastogne, St. Hubert and Dinant + Clervaux to Houffalize, La Roche, Marche and Dinant",
+  "south: Vianden to Wiltz and Martelange + Echternach toward Luxembourg",
+  "second: St. Vith to Manhay and Werbomont + the ring around Bastogne"
+ ],
+ "scenario": "bulge",
+ "seed": 8,
+ "us": "static",
+ "timeline": [
+  {
+   "turn": 1,
+   "date": "17 Dec 1944",
+   "us": 14,
+   "de": 20,
+   "meuse": 21,
+   "german": []
+  },
+  {
+   "turn": 2,
+   "date": "18 Dec 1944",
+   "us": 15,
+   "de": 20,
+   "meuse": 20,
+   "german": [
+    "Clervaux",
+    "Wiltz"
+   ]
+  },
+  {
+   "turn": 3,
+   "date": "19 Dec 1944",
+   "us": 17,
+   "de": 20,
+   "meuse": 18,
+   "german": [
+    "Clervaux",
+    "Wiltz"
+   ]
+  },
+  {
+   "turn": 4,
+   "date": "20 Dec 1944",
+   "us": 19,
+   "de": 23,
+   "meuse": 15,
+   "german": [
+    "Clervaux",
+    "Houffalize",
+    "Wiltz"
+   ]
+  },
+  {
+   "turn": 5,
+   "date": "21 Dec 1944",
+   "us": 22,
+   "de": 26,
+   "meuse": 15,
+   "german": [
+    "Clervaux",
+    "Houffalize",
+    "Wiltz"
+   ]
+  },
+  {
+   "turn": 6,
+   "date": "22 Dec 1944",
+   "us": 23,
+   "de": 27,
+   "meuse": 11,
+   "german": [
+    "Monschau",
+    "Elsenborn",
+    "Clervaux",
+    "Houffalize",
+    "Wiltz"
+   ]
+  },
+  {
+   "turn": 7,
+   "date": "23 Dec 1944",
+   "us": 21,
+   "de": 27,
+   "meuse": 9,
+   "german": [
+    "Rochefort",
+    "Monschau",
+    "Elsenborn",
+    "Stavelot",
+    "Vielsalm",
+    "Clervaux",
+    "Houffalize",
+    "Wiltz"
+   ]
+  },
+  {
+   "turn": 8,
+   "date": "24 Dec 1944",
+   "us": 23,
+   "de": 27,
+   "meuse": 0,
+   "german": [
+    "Dinant",
+    "Rochefort",
+    "Verviers",
+    "Monschau",
+    "Elsenborn",
+    "Stavelot",
+    "Vielsalm",
+    "Clervaux",
+    "Houffalize",
+    "Wiltz"
+   ]
+  },
+  {
+   "turn": 8,
+   "date": "24 Dec 1944",
+   "us": 23,
+   "de": 27,
+   "meuse": 0,
+   "german": [
+    "Huy",
+    "Dinant",
+    "Rochefort",
+    "Verviers",
+    "Monschau",
+    "Elsenborn",
+    "Stavelot",
+    "Vielsalm",
+    "Clervaux",
+    "Houffalize",
+    "Wiltz"
+   ]
+  }
+ ],
+ "errors": []
+}
