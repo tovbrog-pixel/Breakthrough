@@ -9,7 +9,7 @@ on:
         description: 'Scenario id (normandy, tunisia, bulge)'
         default: 'normandy'
       mode:
-        description: 'Player side: ai (the computer plays it) or static (it holds in place)'
+        description: 'Player side: ai (the computer plays it), static (it holds in place) or drop (static, airborne set down deep inland)'
         default: 'ai'
 
 permissions:

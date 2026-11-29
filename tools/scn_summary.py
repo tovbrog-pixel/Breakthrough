@@ -16,6 +16,14 @@ for key in sorted({(r.get('scenario', 'bulge'), r['us']) for r in runs}):
     for i, x in enumerate(rs[0]['card'] if rs else []):
         rr = [r['card'][i]['r'] for r in rs]
         L.append(f"| {x['lbl']} | {x['hist']} | {rr.count(1)} | {rr.count(0)} | {rr.count(-1)} | {'; '.join(r['card'][i]['you'] for r in rs)} |")
+    if any(r.get('airborne') for r in rs):
+        L += ['', '### Airborne divisions', '', 'Turns on carried supply, supply drops received, turns on the surrender count, and fate at the end. "Never cut off" means the division stayed in supply all game.', '',
+              '| Seed | ' + ' | '.join(x['lab'] for x in rs[0].get('airborne', [])) + ' |', '|---' * (1 + len(rs[0].get('airborne', []))) + '|']
+        for r in rs:
+            cells = [f"never cut off; {x['fate']}" if x['firstCut'] is None else f"cut off turn {x['firstCut']}; carried {x['carried']}, drops {x['drops']}, count {x['count']}; {x['fate']}" for x in r.get('airborne', [])]
+            L.append(f"| {r['seed']} | " + ' | '.join(cells) + ' |')
+        ab = [x for r in rs for x in r.get('airborne', [])]
+        L += ['', f"Cut off at some point: {sum(x['firstCut'] is not None for x in ab)} of {len(ab)}. Surrendered: {sum(x['fate'] == 'surrendered' for x in ab)}. Destroyed in battle: {sum(x['fate'] == 'destroyed in battle' for x in ab)}."]
     errs = [(r['seed'], e) for r in rs for e in r['errors']]
     L += ['', f'Script errors: {len(errs)}'] + [f'- seed {s}: {e}' for s, e in errs[:10]] + ['']
 open(out, 'w').write('\n'.join(L)); print('\n'.join(L))

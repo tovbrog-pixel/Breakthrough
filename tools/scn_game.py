@@ -1,7 +1,8 @@
 """Play one scenario game headless and write the result as JSON.
 usage: python tools/scn_game.py SCENARIO SEED MODE OUT.json [CHROME]
 MODE: static = the player's units hold where they stand or arrive and attack when the odds allow
-         ai     = the game's own computer player moves the player's side"""
+         ai     = the game's own computer player moves the player's side
+         drop   = static, with the airborne divisions set down beside German units deep inland (tests cut-off airborne)"""
 import asyncio, json, os, sys
 from playwright.async_api import async_playwright
 SCNID = sys.argv[1]; SEED = int(sys.argv[2]); US = sys.argv[3]; OUT = sys.argv[4]
@@ -26,6 +27,10 @@ async def main():
         errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(PAGE); await pg.wait_for_timeout(2000)
         await pg.evaluate("()=>__d.loadScenario('" + SCNID + "')"); await pg.wait_for_timeout(800)
+        abn0 = await pg.evaluate("()=>__d.units.filter(u=>u.abn).map(u=>({id:u.id,lab:u.lab,name:u.name}))")
+        if US == 'drop':
+            await pg.evaluate('''()=>{const U=__d.units,HX=__d.HX,occ=new Set(U.map(u=>u.hex)),near={'82':'30Bde','101':'243','6AB':'21Pz'};
+              for(const u of U.filter(v=>v.abn)){const g=U.find(v=>v.lab===near[u.lab]);if(!g)continue;const h=HX[g.hex].nb.find(n=>!occ.has(n)&&__d.map.terr[n]!=='lake');if(h===undefined)continue;u.hex=u.moveStart=u.start=h;occ.add(h)}}''')
         tl = []
         for _ in range(60):
             if await pg.evaluate("()=>!!__d.GAMEX.over"): break
@@ -39,6 +44,8 @@ async def main():
               return {turn:G.turn-1,date:document.getElementById('gTurn').textContent.split('· ')[1],us:U.filter(u=>u.side==='B').length,
                 de:U.filter(u=>u.side==='R').length,meuse:hb.minD,german:M.setts.filter(s=>G.ctrl[s.center]===2&&s.name!=='Prüm').map(s=>s.name)}}'''))
         res = await pg.evaluate("()=>({over:__d.GAMEX.over,card:__d.histCard(true),hb:__d.ISL.hb,thrusts:(__d.ISL.assaults||[]).map(a=>a.id+': '+a.approaches.join(' + '))})")
+        res['airborne'] = await pg.evaluate('''a=>{const G=__d.GAMEX,U=__d.units;return a.map(x=>{const L=G.log.filter(e=>e.why==='sup'&&e.side==='B'&&e.txt.includes(x.name)),n=c=>L.filter(e=>c.test(e.code)).length,cut=L.find(e=>/^(CA|DR|C[0-9])$/.test(e.code)),u=U.find(v=>v.side==='B'&&v.id===x.id);
+          return {lab:x.lab,name:x.name,carried:n(/^CA$/),drops:n(/^DR$/),count:n(/^C[0-9]$/),firstCut:cut?cut.turn:null,fate:u?(u.red?'alive, reduced':'alive'):(n(/^SR$/)?'surrendered':'destroyed in battle')}})}''', abn0)
         res.update(scenario=SCNID, seed=SEED, us=US, timeline=tl, errors=errs)
         os.makedirs(os.path.dirname(os.path.abspath(OUT)), exist_ok=True)
         open(OUT, 'w').write(json.dumps(res, indent=1))
