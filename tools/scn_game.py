@@ -51,7 +51,7 @@ async def main():
         open(OUT, 'w').write(json.dumps(res, indent=1))
         c = res['card']; o = res['over'] or {}
         print(SCNID, SEED, US, o.get('level'), '| ahead', sum(x['r'] == 1 for x in c), 'behind', sum(x['r'] == -1 for x in c),
-              '| closest to Meuse', (res['hb'] or {}).get('minD'), 'hexes | errors', len(errs))
+              ('| closest to Meuse %s hexes ' % (res['hb'] or {}).get('minD') if SCNID == 'bulge' else '') + '| errors', len(errs))
         await b.close()
         if errs: sys.exit(1)
 asyncio.run(main())
