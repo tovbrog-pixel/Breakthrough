@@ -1,0 +1,753 @@
+{
+ "over": {
+  "winner": "R",
+  "level": "Failed",
+  "reason": "The salient is still open: you do not hold both Bastogne and Houffalize. Against history you were ahead on 0, even on 3 and behind on 9 of 12 benchmarks."
+ },
+ "card": [
+  {
+   "lbl": "Bastogne",
+   "hist": "Surrounded 20 Dec, relieved 26 Dec, never taken",
+   "you": "Taken 28 Dec",
+   "r": -1
+  },
+  {
+   "lbl": "St. Vith holds out",
+   "hist": "Lost 21 Dec",
+   "you": "Lost 18 Dec",
+   "r": -1
+  },
+  {
+   "lbl": "Houffalize holds out",
+   "hist": "Lost 18 to 19 Dec",
+   "you": "Lost 19 Dec",
+   "r": 0
+  },
+  {
+   "lbl": "Elsenborn Ridge",
+   "hist": "Held all through the battle",
+   "you": "Held",
+   "r": 0
+  },
+  {
+   "lbl": "Closest German approach to the Meuse",
+   "hist": "About 5 to 6 km, at Foy-Notre-Dame and Celles, 24 Dec",
+   "you": "1 hex, about 3 km",
+   "r": -1
+  },
+  {
+   "lbl": "La Roche retaken",
+   "hist": "11 Jan",
+   "you": "Still German",
+   "r": -1
+  },
+  {
+   "lbl": "Houffalize retaken",
+   "hist": "16 Jan: First and Third Armies meet",
+   "you": "Still German",
+   "r": -1
+  },
+  {
+   "lbl": "Diekirch retaken",
+   "hist": "20 Jan",
+   "you": "Still German",
+   "r": -1
+  },
+  {
+   "lbl": "Wiltz retaken",
+   "hist": "21 Jan",
+   "you": "Still German",
+   "r": -1
+  },
+  {
+   "lbl": "St. Vith retaken",
+   "hist": "23 Jan",
+   "you": "Still German",
+   "r": -1
+  },
+  {
+   "lbl": "Clervaux retaken",
+   "hist": "25 Jan",
+   "you": "Still German",
+   "r": -1
+  },
+  {
+   "lbl": "Losses",
+   "hist": "Roughly even: about 89,000 Americans and 63,000 to 98,000 Germans",
+   "you": "Germans lost 19 steps, you lost 16",
+   "r": 0
+  }
+ ],
+ "hb": {
+  "fell": {
+   "Diekirch": 0,
+   "Wiltz": 1,
+   "Clervaux": 1,
+   "St. Vith": 2,
+   "Houffalize": 3,
+   "La Roche": 10,
+   "Bastogne": 12
+  },
+  "since": {
+   "Bastogne": null,
+   "St. Vith": null,
+   "Houffalize": null,
+   "Elsenborn": -1,
+   "La Roche": null,
+   "Diekirch": null,
+   "Wiltz": null,
+   "Clervaux": null
+  },
+  "cut": true,
+  "minD": 1
+ },
+ "thrusts": [
+  "north: the Losheim Gap to Malmedy, Stavelot and Huy + Losheim to Vielsalm and the Ourthe at Durbuy",
+  "center: Clervaux to Bastogne, St. Hubert and Dinant + the Schnee Eifel to St. Vith, Vielsalm and Manhay",
+  "south: Vianden to Wiltz and Martelange + Diekirch to Ettelbruck and Bastogne from the south",
+  "second: the ring around Bastogne + Houffalize to Hotton and Marche"
+ ],
+ "seed": 9,
+ "us": "static",
+ "timeline": [
+  {
+   "turn": 1,
+   "date": "17 Dec 1944",
+   "us": 14,
+   "de": 19,
+   "meuse": 22,
+   "german": [
+    "Diekirch",
+    "Echternach"
+   ]
+  },
+  {
+   "turn": 2,
+   "date": "18 Dec 1944",
+   "us": 15,
+   "de": 19,
+   "meuse": 21,
+   "german": [
+    "Clervaux",
+    "Wiltz",
+    "Diekirch",
+    "Echternach"
+   ]
+  },
+  {
+   "turn": 3,
+   "date": "19 Dec 1944",
+   "us": 18,
+   "de": 19,
+   "meuse": 21,
+   "german": [
+    "St. Vith",
+    "Clervaux",
+    "Wiltz",
+    "Diekirch",
+    "Echternach"
+   ]
+  },
+  {
+   "turn": 4,
+   "date": "20 Dec 1944",
+   "us": 20,
+   "de": 22,
+   "meuse": 19,
+   "german": [
+    "St. Vith",
+    "Clervaux",
+    "Houffalize",
+    "Wiltz",
+    "Diekirch",
+    "Echternach"
+   ]
+  },
+  {
+   "turn": 5,
+   "date": "21 Dec 1944",
+   "us": 24,
+   "de": 23,
+   "meuse": 17,
+   "german": [
+    "St. Vith",
+    "Clervaux",
+    "Houffalize",
+    "Wiltz",
+    "Ettelbruck",
+    "Diekirch",
+    "Echternach"
+   ]
+  },
+  {
+   "turn": 6,
+   "date": "22 Dec 1944",
+   "us": 25,
+   "de": 26,
+   "meuse": 11,
+   "german": [
+    "Vielsalm",
+    "St. Vith",
+    "Clervaux",
+    "Houffalize",
+    "Wiltz",
+    "Ettelbruck",
+    "Diekirch",
+    "Echternach"
+   ]
+  },
+  {
+   "turn": 7,
+   "date": "23 Dec 1944",
+   "us": 23,
+   "de": 25,
+   "meuse": 11,
+   "german": [
+    "Vielsalm",
+    "St. Vith",
+    "Clervaux",
+    "Houffalize",
+    "Wiltz",
+    "Ettelbruck",
+    "Diekirch",
+    "Echternach"
+   ]
+  },
+  {
+   "turn": 8,
+   "date": "24 Dec 1944",
+   "us": 25,
+   "de": 24,
+   "meuse": 11,
+   "german": [
+    "Vielsalm",
+    "St. Vith",
+    "Clervaux",
+    "Houffalize",
+    "Wiltz",
+    "Ettelbruck",
+    "Diekirch",
+    "Echternach",
+    "St. Hubert"
+   ]
+  },
+  {
+   "turn": 9,
+   "date": "25 Dec 1944",
+   "us": 25,
+   "de": 24,
+   "meuse": 9,
+   "german": [
+    "Rochefort",
+    "Manhay",
+    "Stavelot",
+    "Vielsalm",
+    "St. Vith",
+    "Clervaux",
+    "Houffalize",
+    "Wiltz",
+    "Ettelbruck",
+    "Diekirch",
+    "Echternach",
+    "St. Hubert"
+   ]
+  },
+  {
+   "turn": 10,
+   "date": "26 Dec 1944",
+   "us": 25,
+   "de": 23,
+   "meuse": 2,
+   "german": [
+    "Rochefort",
+    "Manhay",
+    "Stavelot",
+    "Vielsalm",
+    "St. Vith",
+    "Clervaux",
+    "Houffalize",
+    "Wiltz",
+    "Ettelbruck",
+    "Diekirch",
+    "Echternach",
+    "St. Hubert"
+   ]
+  },
+  {
+   "turn": 11,
+   "date": "27 Dec 1944",
+   "us": 23,
+   "de": 23,
+   "meuse": 1,
+   "german": [
+    "Rochefort",
+    "La Roche",
+    "Manhay",
+    "Stavelot",
+    "Vielsalm",
+    "St. Vith",
+    "Clervaux",
+    "Houffalize",
+    "Wiltz",
+    "Ettelbruck",
+    "Diekirch",
+    "Echternach",
+    "St. Hubert"
+   ]
+  },
+  {
+   "turn": 12,
+   "date": "28 Dec 1944",
+   "us": 22,
+   "de": 19,
+   "meuse": 1,
+   "german": [
+    "Rochefort",
+    "La Roche",
+    "Manhay",
+    "Stavelot",
+    "Vielsalm",
+    "St. Vith",
+    "Clervaux",
+    "Houffalize",
+    "Wiltz",
+    "Ettelbruck",
+    "Diekirch",
+    "Echternach",
+    "St. Hubert"
+   ]
+  },
+  {
+   "turn": 13,
+   "date": "29 Dec 1944",
+   "us": 23,
+   "de": 18,
+   "meuse": 1,
+   "german": [
+    "Rochefort",
+    "La Roche",
+    "Manhay",
+    "Stavelot",
+    "Vielsalm",
+    "St. Vith",
+    "Clervaux",
+    "Houffalize",
+    "Bastogne",
+    "Wiltz",
+    "Ettelbruck",
+    "Diekirch",
+    "Echternach",
+    "St. Hubert"
+   ]
+  },
+  {
+   "turn": 14,
+   "date": "30 Dec 1944",
+   "us": 25,
+   "de": 18,
+   "meuse": 1,
+   "german": [
+    "Rochefort",
+    "Hotton",
+    "La Roche",
+    "Manhay",
+    "Stavelot",
+    "Vielsalm",
+    "St. Vith",
+    "Clervaux",
+    "Houffalize",
+    "Bastogne",
+    "Wiltz",
+    "Ettelbruck",
+    "Diekirch",
+    "Echternach",
+    "St. Hubert"
+   ]
+  },
+  {
+   "turn": 15,
+   "date": "31 Dec 1944",
+   "us": 24,
+   "de": 18,
+   "meuse": 1,
+   "german": [
+    "Rochefort",
+    "Hotton",
+    "La Roche",
+    "Manhay",
+    "Stavelot",
+    "Vielsalm",
+    "St. Vith",
+    "Clervaux",
+    "Houffalize",
+    "Bastogne",
+    "Wiltz",
+    "Ettelbruck",
+    "Diekirch",
+    "Echternach",
+    "St. Hubert"
+   ]
+  },
+  {
+   "turn": 16,
+   "date": "1 Jan 1945",
+   "us": 24,
+   "de": 18,
+   "meuse": 1,
+   "german": [
+    "Rochefort",
+    "Hotton",
+    "La Roche",
+    "Manhay",
+    "Stavelot",
+    "Vielsalm",
+    "St. Vith",
+    "Clervaux",
+    "Houffalize",
+    "Bastogne",
+    "Wiltz",
+    "Ettelbruck",
+    "Diekirch",
+    "Echternach",
+    "St. Hubert"
+   ]
+  },
+  {
+   "turn": 17,
+   "date": "2 Jan 1945",
+   "us": 27,
+   "de": 18,
+   "meuse": 1,
+   "german": [
+    "Rochefort",
+    "Hotton",
+    "La Roche",
+    "Manhay",
+    "Stavelot",
+    "Vielsalm",
+    "St. Vith",
+    "Clervaux",
+    "Houffalize",
+    "Bastogne",
+    "Wiltz",
+    "Ettelbruck",
+    "Diekirch",
+    "Echternach",
+    "St. Hubert"
+   ]
+  },
+  {
+   "turn": 18,
+   "date": "3 Jan 1945",
+   "us": 27,
+   "de": 18,
+   "meuse": 1,
+   "german": [
+    "Rochefort",
+    "Hotton",
+    "La Roche",
+    "Manhay",
+    "Stavelot",
+    "Vielsalm",
+    "St. Vith",
+    "Clervaux",
+    "Houffalize",
+    "Bastogne",
+    "Wiltz",
+    "Ettelbruck",
+    "Diekirch",
+    "Echternach",
+    "St. Hubert"
+   ]
+  },
+  {
+   "turn": 19,
+   "date": "5 Jan 1945",
+   "us": 28,
+   "de": 18,
+   "meuse": 1,
+   "german": [
+    "Rochefort",
+    "Hotton",
+    "La Roche",
+    "Manhay",
+    "Stavelot",
+    "Vielsalm",
+    "St. Vith",
+    "Clervaux",
+    "Houffalize",
+    "Bastogne",
+    "Wiltz",
+    "Ettelbruck",
+    "Diekirch",
+    "Echternach",
+    "St. Hubert"
+   ]
+  },
+  {
+   "turn": 20,
+   "date": "7 Jan 1945",
+   "us": 28,
+   "de": 18,
+   "meuse": 1,
+   "german": [
+    "Rochefort",
+    "Hotton",
+    "La Roche",
+    "Manhay",
+    "Stavelot",
+    "Vielsalm",
+    "St. Vith",
+    "Clervaux",
+    "Houffalize",
+    "Bastogne",
+    "Wiltz",
+    "Ettelbruck",
+    "Diekirch",
+    "Echternach",
+    "St. Hubert"
+   ]
+  },
+  {
+   "turn": 21,
+   "date": "9 Jan 1945",
+   "us": 28,
+   "de": 18,
+   "meuse": 1,
+   "german": [
+    "Rochefort",
+    "Hotton",
+    "La Roche",
+    "Manhay",
+    "Stavelot",
+    "Vielsalm",
+    "St. Vith",
+    "Clervaux",
+    "Houffalize",
+    "Bastogne",
+    "Wiltz",
+    "Ettelbruck",
+    "Diekirch",
+    "Echternach",
+    "St. Hubert"
+   ]
+  },
+  {
+   "turn": 22,
+   "date": "11 Jan 1945",
+   "us": 27,
+   "de": 18,
+   "meuse": 1,
+   "german": [
+    "Rochefort",
+    "Hotton",
+    "La Roche",
+    "Manhay",
+    "Stavelot",
+    "Vielsalm",
+    "St. Vith",
+    "Clervaux",
+    "Houffalize",
+    "Bastogne",
+    "Wiltz",
+    "Ettelbruck",
+    "Diekirch",
+    "Echternach",
+    "St. Hubert"
+   ]
+  },
+  {
+   "turn": 23,
+   "date": "13 Jan 1945",
+   "us": 27,
+   "de": 18,
+   "meuse": 1,
+   "german": [
+    "Rochefort",
+    "Hotton",
+    "La Roche",
+    "Manhay",
+    "Stavelot",
+    "Vielsalm",
+    "St. Vith",
+    "Clervaux",
+    "Houffalize",
+    "Bastogne",
+    "Wiltz",
+    "Ettelbruck",
+    "Diekirch",
+    "Echternach",
+    "St. Hubert"
+   ]
+  },
+  {
+   "turn": 24,
+   "date": "15 Jan 1945",
+   "us": 27,
+   "de": 18,
+   "meuse": 1,
+   "german": [
+    "Rochefort",
+    "Hotton",
+    "La Roche",
+    "Manhay",
+    "Stavelot",
+    "Vielsalm",
+    "St. Vith",
+    "Clervaux",
+    "Houffalize",
+    "Bastogne",
+    "Wiltz",
+    "Ettelbruck",
+    "Diekirch",
+    "Echternach",
+    "St. Hubert"
+   ]
+  },
+  {
+   "turn": 25,
+   "date": "17 Jan 1945",
+   "us": 27,
+   "de": 18,
+   "meuse": 1,
+   "german": [
+    "Rochefort",
+    "Hotton",
+    "La Roche",
+    "Manhay",
+    "Stavelot",
+    "Vielsalm",
+    "St. Vith",
+    "Clervaux",
+    "Houffalize",
+    "Bastogne",
+    "Wiltz",
+    "Ettelbruck",
+    "Diekirch",
+    "Echternach",
+    "St. Hubert"
+   ]
+  },
+  {
+   "turn": 26,
+   "date": "19 Jan 1945",
+   "us": 27,
+   "de": 18,
+   "meuse": 1,
+   "german": [
+    "Rochefort",
+    "Hotton",
+    "La Roche",
+    "Manhay",
+    "Stavelot",
+    "Vielsalm",
+    "St. Vith",
+    "Clervaux",
+    "Houffalize",
+    "Bastogne",
+    "Wiltz",
+    "Ettelbruck",
+    "Diekirch",
+    "Echternach",
+    "St. Hubert"
+   ]
+  },
+  {
+   "turn": 27,
+   "date": "21 Jan 1945",
+   "us": 27,
+   "de": 16,
+   "meuse": 1,
+   "german": [
+    "Rochefort",
+    "Hotton",
+    "La Roche",
+    "Manhay",
+    "Stavelot",
+    "Vielsalm",
+    "St. Vith",
+    "Clervaux",
+    "Houffalize",
+    "Bastogne",
+    "Wiltz",
+    "Ettelbruck",
+    "Diekirch",
+    "Echternach",
+    "St. Hubert"
+   ]
+  },
+  {
+   "turn": 28,
+   "date": "23 Jan 1945",
+   "us": 27,
+   "de": 15,
+   "meuse": 1,
+   "german": [
+    "Rochefort",
+    "Hotton",
+    "La Roche",
+    "Manhay",
+    "Stavelot",
+    "Vielsalm",
+    "St. Vith",
+    "Clervaux",
+    "Houffalize",
+    "Bastogne",
+    "Wiltz",
+    "Ettelbruck",
+    "Diekirch",
+    "Echternach",
+    "St. Hubert"
+   ]
+  },
+  {
+   "turn": 29,
+   "date": "25 Jan 1945",
+   "us": 27,
+   "de": 15,
+   "meuse": 1,
+   "german": [
+    "Rochefort",
+    "Hotton",
+    "La Roche",
+    "Manhay",
+    "Stavelot",
+    "Vielsalm",
+    "St. Vith",
+    "Clervaux",
+    "Houffalize",
+    "Bastogne",
+    "Wiltz",
+    "Ettelbruck",
+    "Diekirch",
+    "Echternach",
+    "St. Hubert"
+   ]
+  },
+  {
+   "turn": 29,
+   "date": "25 Jan 1945",
+   "us": 27,
+   "de": 15,
+   "meuse": 1,
+   "german": [
+    "Rochefort",
+    "Hotton",
+    "La Roche",
+    "Manhay",
+    "Stavelot",
+    "Vielsalm",
+    "St. Vith",
+    "Clervaux",
+    "Houffalize",
+    "Bastogne",
+    "Wiltz",
+    "Ettelbruck",
+    "Diekirch",
+    "Echternach",
+    "St. Hubert"
+   ]
+  }
+ ],
+ "errors": []
+}
