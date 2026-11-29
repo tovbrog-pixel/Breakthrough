@@ -955,7 +955,7 @@ function histCard(fin){const I=GAME.isl,hb=I.hb||{fell:{},since:{},cut:false,min
    else{you=fin?'Still German':'Not yet taken';r=fin||now>d+W?-1:null}}
   else if(b.k==='keep'){const l2=(hb.lost2||{})[b.town];if(l2!==undefined){you=`Lost ${hFmt(l2)}`;r=-1}else if(sn!==null&&sn!==-1){you='Held';r=fin?0:null}else{you='Not yet taken';r=fin?-1:null}}
   else if(b.k==='escape'){const E=I.esc;if(!E){you='The pocket has not formed yet';r=null}else{const rem=UNITS.filter(u=>u.side==='R').reduce((a,u)=>a+stepsNow(u),0),dead=stepsLost('R')-E.lost0,fr=E.steps/Math.max(1,E.steps+dead+rem);
-    you=`${E.units} unit${E.units===1?'':'s'} escaped, ${Math.round(fr*100)}% of German strength`;r=!fin?null:fr<=b.lo?1:fr<=b.hi?0:-1}}
+    const shut=!b.gap||(()=>{const st=MAP.setts.find(x=>x.name===b.gap);return!!st&&GAME.ctrl[st.center]===1})();you=`${E.units} unit${E.units===1?'':'s'} escaped, ${Math.round(fr*100)}% of German strength${shut?'':'; the gap at '+b.gap+' never closed'}`;r=!fin?null:!shut?-1:fr<=b.lo?1:fr<=b.hi?0:-1}}
   else if(b.k==='loss'){const R=stepsLost('R'),B=stepsLost('B'),q=R/Math.max(1,B),lo=b.lo||.67,hi=b.hi||1.5;you=`Germans lost ${R} steps, you lost ${B}`;r=!fin?null:q>=hi?1:q>=lo?0:-1}
   return{lbl,hist,you,r}})}
 function histEnd(){const c=histCard(true),up=c.filter(x=>x.r===1).length,dn=c.filter(x=>x.r===-1).length,ev=c.length-up-dn,sc=up-dn,held=n=>{const st=MAP.setts.find(x=>x.name===n);return!!st&&GAME.ctrl[st.center]===1};
@@ -1010,7 +1010,7 @@ function loadIsland(id,opt={}){const S=SCENS[id];SCN=S;const Z=S.map==='ardennes
  flash(opt.resume?`Resumed ${S.title}, turn ${GAME.turn}.`:(S.flashMsg||'Guadalcanal. Read the briefing, then bring the division ashore.'));fitted=false;if(cw){fit();fitted=true}}
 /* ---- campaign record and saved games ---- */
 const SAVEK='breakthrough-save-v1';
-const VERSION='2026-11-29d';
+const VERSION='2026-11-29e';
 function snapshot(){const sc=!!SCN;return{v:1,ver:VERSION,mode:sc?'scn':'random',id:sc?SCN.id:null,seed:MAP.seed,tk:MAP.tk,camp:GAME.camp||null,turn:GAME.turn,maxTurn:GAME.maxTurn,phase:GAME.phase,
  ctrl:[...GAME.ctrl],ids:GAME.ids||null,start:GAME.start,tiers:GAME.tiers||null,fort:sc?[...MAP.fort]:null,pact:GAME.pact,vpAdj:GAME.vpAdj,countries:MAP.countries.map(c=>({gone:!!c.gone,owner:c.owner||0})),
  over:GAME.over||null,redMode:GAME.redMode,fog:opt.fog,summary:GAME.summary||'',log:GAME.log.slice(-400),
@@ -1477,8 +1477,8 @@ SCENS.normandy={id:'normandy',title:'Normandy',menu:'Normandy, Jun 1944',map:'no
  hist:[{k:'take',town:'Bayeux',d:[1944,5,7]},{k:'take',town:'Carentan',d:[1944,5,12]},{k:'take',town:'Cherbourg',d:[1944,5,26],w:3},
   {k:'take',town:'Caen',d:[1944,6,9],w:3,note:'northern half; the rest on 19 Jul'},{k:'take',town:'St-Lô',d:[1944,6,18],w:3},{k:'take',town:'Coutances',d:[1944,6,28]},{k:'take',town:'Avranches',d:[1944,6,30],note:'4th Armored Division'},
   {k:'keep',town:'Avranches',lbl:'Avranches holds at Mortain',hist:'The counterattack of 7 Aug stops short of Avranches'},{k:'take',town:'Falaise',d:[1944,7,16]},{k:'take',town:'Chambois',d:[1944,7,21],note:'the pocket sealed'},
-  {k:'escape',lbl:'Germans escaping the pocket',hist:'About 50,000 trapped and 20,000 to 50,000 escaped, roughly half',lo:.3,hi:.6},
-  {k:'loss',lbl:'Losses',hist:'About 226,000 Allied casualties against some 400,000 German, prisoners included',lo:1.5,hi:2.5}],
+  {k:'take',town:'Vire',d:[1944,7,7],note:'29th Infantry Division'},
+  {k:'escape',lbl:'Germans escaping the pocket',hist:'About 50,000 trapped and 20,000 to 50,000 escaped, roughly half',lo:.3,hi:.6,gap:'Chambois'}],
  units:[AU('4','4th Infantry Division','inf','V',[4,5,4],{at:B_UTAH}),AU('82','82nd Airborne Division','inf','E',[5,6,4],{at:[-1.32,49.40]}),AU('101','101st Airborne Division','inf','E',[5,6,4],{at:[-1.23,49.39]}),
   AU('1','1st Infantry Division','inf','V',[4,5,4],{at:B_OMAHA}),AU('29','29th Infantry Division','inf','L',[4,4,4],{at:B_OMAHA}),
   CU('50','50th (Northumbrian) Division','inf','V',[4,5,4],{at:B_GOLD}),CU('8AB','8th Armoured Brigade','arm','V',[4,3,6],{sz:'X',at:B_GOLD}),
