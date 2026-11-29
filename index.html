@@ -208,6 +208,7 @@ ul.log{list-style:none;margin:0;padding:0;display:grid;gap:4px}
         <p>Allied aircraft fly every day. Your battles outside bocage and forest get one column from them. Until 15 July, battles within 9 km of the sea also get one column from naval gunfire.</p>
         <p>Allied supply comes over the five beaches and, once you hold it, through Cherbourg. A gale around 19 June halves your attacks for one turn. Four times the heavy bombers carpet a stretch of the German line: German units there lose a step, and your attacks there that turn get extra columns.</p>
         <p>Germans trace supply to the south and east edges. Cut off, they hold out four turns, then lose a step each turn. Until Hitler allows the withdrawal on 16 August, Germans in bocage, forest, hills and towns do not fall back: a retreat result costs them a step instead. If German troops hold three of the five beaches for two turns running, the invasion fails.</p>
+        <p>German reinforcements enter from the south and east edges. If your units or their zones of control cover a reinforcement's entry points, it turns along the edge and arrives a turn late. If you hold the whole edge within reach, it comes in from the other edge two turns late, and if every way in is held it never arrives.</p>
         <p>From 16 August German units that get east of the Dives, past Trun and Chambois, escape. The scorecard counts how much of the German army gets out.</p>
       </div>
       <div id="tecBulge" class="legend" hidden><h3>The Ardennes</h3>
@@ -875,8 +876,8 @@ function placeNear(h0,side){const occ=occMap(),cnt=new Map();for(const u of UNIT
  const ez=zocOf(side==='B'?'R':'B',null,true);let best=-1,bs=1e9;
  for(let h=0;h<N;h++){if(MAP.terr[h]==='lake'||(occ[h]&&occ[h]!==code(side))||(cnt.get(h)||0)>=cap(h))continue;const s=dist(h,h0)+(ez[h]?3:0);if(s<bs){bs=s;best=h}}return best}
 const landH=h=>MAP.terr[h]!=='lake';
-function spawn(d,ids,xf){const side=d.side,fac=FAC(d),list=Array.isArray(d.at)&&(typeof d.at[0]==='string'||Array.isArray(d.at[0])),pts=list?d.at:[d.at];let h0=-1;const occ=occMap(),ez=zocOf(side==='B'?'R':'B',null,true),me=code(side);
- for(let i=0;i<pts.length;i++){const p=pts[i],last=i===pts.length-1;
+function spawn(d,ids,xf){const side=d.side,fac=FAC(d),list=Array.isArray(d.at)&&(typeof d.at[0]==='string'||Array.isArray(d.at[0])),pts=list?d.at:[d.at];let h0=d.atHex!==undefined?d.atHex:-1;const occ=occMap(),ez=zocOf(side==='B'?'R':'B',null,true),me=code(side);
+ for(let i=0;i<pts.length&&h0<0;i++){const p=pts[i],last=i===pts.length-1;
   if(typeof p==='string'){const st=MAP.setts.find(x=>x.name===p);if(!st)continue;if(GAME.ctrl[st.center]===me&&!(occ[st.center]&&occ[st.center]!==me)){h0=st.center;break}if(list)continue;const t=(MAP.island?GUADAL:MAP.ardennes?BULGE:MAP.normandy?NORM:DESERT).towns.find(x=>x.n===p);const[lo,la]=xf?xf(t.ll,fac):t.ll;h0=hexLL(lo,la,landH);break}
   else{const[lo,la]=xf?xf(p,fac):p;const hh=hexLL(lo,la,landH);if(list&&!last&&((occ[hh]&&occ[hh]!==me)||ez[hh]))continue;h0=hh;break}}
  if(h0<0){const edge=homeW(side)?0:COLS-1;h0=nearHex(M+R+edge*1.5*R,MAPH/2,h=>HX[h].c===edge&&landH(h))}
@@ -884,15 +885,32 @@ function spawn(d,ids,xf){const side=d.side,fac=FAC(d),list=Array.isArray(d.at)&&
  const u={side,nat:d.nat,type:d.type,q:d.q,f:(d.f||QF[d.type][d.q]).slice(),id:ids[side]++,lab:d.lab,name:d.name,sz:d.sz,hex:h};if(d.rng)u.rng=d.rng;
  if(d.grp){const g=d.grp;u.grp={route:(g.route||[]).map(ll=>hexLL(ll[0],ll[1],landH)),wp:0,target:typeof g.target==='string'?MAP.setts.find(x=>x.name===g.target).center:g.target?hexLL(g.target[0],g.target[1],landH):h,hold:!!g.hold,flee:!!g.flee,ap:g.ap||'',gid:g.gid||'',home:g.home?hexLL(g.home[0],g.home[1],landH):h}}
  UNITS.push(u);if(GAME.isl){GAME.isl.sIn[side]+=stepsNow(u);if(u.grp&&u.grp.gid&&GAME.isl.grp&&GAME.isl.grp[u.grp.gid])GAME.isl.grp[u.grp.gid].landed+=stepsNow(u)}return u}
+/* reinforcements whose entry points are overrun turn along the edge, or switch edges, and arrive late */
+function edgeOf(h){return HX[h].r>=ROWS-2?'S':HX[h].c>=COLS-2?'E':HX[h].c<=1?'W':HX[h].r<=1?'N':null}
+function divertSpawn(d,t,evs){const side=d.side;if(!(SCN&&SCN.divert===side)||d.atHex!==undefined&&!d.blockedOnce)return spawnAt(d);
+ const pts=d.atHex!==undefined?[d.atHex]:(Array.isArray(d.at)&&Array.isArray(d.at[0])?d.at:Array.isArray(d.at)&&typeof d.at[0]==='number'?[d.at]:[]).map(ll=>hexLL(ll[0],ll[1],landH));if(!pts.length)return spawnAt(d);
+ const en=side==='B'?'R':'B',occ=occMap(),ez=zocOf(en,null,true),mine=code(side),free=h=>landH(h)&&!(occ[h]&&occ[h]!==mine)&&!ez[h];
+ if(pts.some(free))return spawnAt(d);
+ const e0=edgeOf(pts[0]);if(!e0)return spawnAt(d);
+ const tries=(d.tries||0)+1,onEdge=(h,e)=>edgeOf(h)===e&&free(h),near=e=>{let best=-1,bd=1e9;for(let h=0;h<N;h++)if(onEdge(h,e)){const dd=dist(h,pts[0]);if(dd<bd){bd=dd;best=h}}return{h:best,d:bd}};
+ let txt,late,to=near(e0);
+ if(to.h>=0&&to.d<=14&&tries<=3){late=1;txt=`${d.name} finds its road to the front cut and turns along the edge. It arrives a turn late.`}
+ else{const other=(SCN.edges&&SCN.edges[side]||[]).filter(e=>e!==e0);to={h:-1,d:1e9};for(const e of other){const c=near(e);if(c.h>=0&&c.d<to.d)to=c}
+  if(to.h>=0&&tries<=3){late=2;txt=`Every road in from the ${e0==='S'?'south':'east'} is cut. ${d.name} goes around and arrives from the ${edgeOf(to.h)==='S'?'south':'east'}, two turns late.`}
+  else{GAME.log.push({turn:t,side,why:'sup',code:'EV',h:pts[0],txt:`${d.name} cannot reach the front: every way in is held by the ${SCN.names[en]}. It never arrives.`});DIV.cancel++;GAME.summary=(GAME.summary||'')+` ${d.name} never arrives.`;return null}}
+ GAME.log.push({turn:t,side,why:'sup',code:'EV',h:pts[0],txt});GAME.summary=(GAME.summary||'')+' '+txt;
+ evs.push({turn:t+late,side,arrive:[Object.assign({},d,{atHex:to.h,tries,blockedOnce:true})],txt:`${d.name} arrives after its detour.`});return null}
+const DIV={cancel:0};
+function spawnAt(d){const u=spawn(d,GAME.ids);if(u){u.moveStart=u.hex;u.start=u.hex}return u}
 function scnEvents(t){const out=[],evs=GAME.events||[];
  for(let i=0;i<evs.length;i++){const ev=evs[i];if(ev.turn!==t||ev.done)continue;ev.done=true;
   if(ev.withdraw)for(const l of ev.withdraw){const u=UNITS.find(x=>x.lab===l&&x.side===ev.side);if(u){if(GAME.isl)GAME.isl.sOut[u.side]+=stepsNow(u);u.dead=true;PLANS.delete(u)}}
   UNITS=UNITS.filter(u=>!u.dead);let h=0;
-  if(ev.arrive)for(const d of ev.arrive){const u=spawn(d,GAME.ids);if(u){u.moveStart=u.hex;u.start=u.hex;h=u.hex}}
+  if(ev.arrive)for(const d of ev.arrive){const u=divertSpawn(d,t,evs);if(u){u.moveStart=u.hex;u.start=u.hex;h=u.hex}}
   if(ev.air==='on'&&GAME.isl)GAME.isl.airFrom=t;
   if(ev.airOff&&GAME.isl)GAME.isl.airOff=t+ev.airOff-1;
   if(ev.fort)for(const ll of ev.fort){const fh=hexLL(ll[0],ll[1],landH);if(!UNITS.some(u=>u.hex===fh&&u.side!==ev.side))MAP.fort[fh]=1}
-  if(ev.assault)launchAssault(ev.assault,t,evs);
+  let none=false;if(ev.assault){const c0=DIV.cancel;launchAssault(ev.assault,t,evs);none=DIV.cancel-c0>=SCN.assaults[ev.assault].pool.length}
   if(ev.evac)doEvac(ev.evac);
   if(ev.retreatAll)orderRetreat(ev.retreatAll);
   if(ev.order){const o=ev.order,I=GAME.isl,us=UNITS.filter(u=>u.side===ev.side&&o.labs.includes(u.lab));I.grp=I.grp||{};I.assaults=I.assaults||[];
@@ -904,7 +922,7 @@ function scnEvents(t){const out=[],evs=GAME.events||[];
    for(const u of UNITS)if(u.side!==ev.side&&dist(u.hex,ch)<=c.r){const nn=[];loseStep(u,nn);hit++}UNITS=UNITS.filter(u=>!u.dead);if(hit)out.push(`${hit} German unit${hit>1?'s':''} under the bombs lose a step.`)}
   if(ev.escape&&GAME.isl){const eh=hexLL(ev.escape.lon,49.0,landH);GAME.isl.esc={t,col:HX[eh].c,lost0:stepsLost('R'),steps:0,units:0}}
   if(ev.endAssaults){for(const u of UNITS)if(u.side==='R'&&u.grp&&!u.grp.withdraw)u.grp=null;for(const g of Object.values(GAME.isl.grp||{}))g.broken=true}
-  if(ev.txt&&!(ev.arrive&&ev.side==='R'&&SCN.island&&!h)){GAME.log.push({turn:t,side:ev.side,why:'sup',code:ev.arrive?'IN':'EV',h,txt:ev.txt});out.push(ev.txt)}}
+  if(ev.txt&&!none&&!(ev.arrive&&ev.side==='R'&&(SCN.island||SCN.divert)&&!h)){GAME.log.push({turn:t,side:ev.side,why:'sup',code:ev.arrive?'IN':'EV',h,txt:ev.txt});out.push(ev.txt)}}
  return out}
 /* the front: split the coast chain where it best separates Axis-held from Commonwealth-held towns */
 function frontsOf(cb){let best=0,bm=1e9;for(let k=0;k<=CHAIN.length;k++){let m=0;CHAIN.forEach((n,i)=>{if(i<k&&cb[n]==='cw')m++;if(i>=k&&cb[n]==='ax')m++});if(m<bm||(m===bm&&k>best&&0)){bm=m;best=k}}return{ax:best-1,cw:best}}
@@ -1015,7 +1033,7 @@ function loadIsland(id,opt={}){const S=SCENS[id];SCN=S;const Z=S.map==='ardennes
  flash(opt.resume?`Resumed ${S.title}, turn ${GAME.turn}.`:(S.flashMsg||'Guadalcanal. Read the briefing, then bring the division ashore.'));fitted=false;if(cw){fit();fitted=true}}
 /* ---- campaign record and saved games ---- */
 const SAVEK='breakthrough-save-v1';
-const VERSION='2026-11-29f';
+const VERSION='2026-11-29g';
 function snapshot(){const sc=!!SCN;return{v:1,ver:VERSION,mode:sc?'scn':'random',id:sc?SCN.id:null,seed:MAP.seed,tk:MAP.tk,camp:GAME.camp||null,turn:GAME.turn,maxTurn:GAME.maxTurn,phase:GAME.phase,
  ctrl:[...GAME.ctrl],ids:GAME.ids||null,start:GAME.start,tiers:GAME.tiers||null,fort:sc?[...MAP.fort]:null,pact:GAME.pact,vpAdj:GAME.vpAdj,countries:MAP.countries.map(c=>({gone:!!c.gone,owner:c.owner||0})),
  over:GAME.over||null,redMode:GAME.redMode,fog:opt.fog,summary:GAME.summary||'',log:GAME.log.slice(-400),
@@ -1153,9 +1171,9 @@ function stepsLost(s){const I=GAME.isl;return I.sIn[s]-I.sOut[s]-UNITS.filter(u=
 function launchAssault(id,t,evs){const A=SCN.assaults[id],rnd=mulberry32((GAME.isl.seed*31+t*7919)>>>0),order=A.approaches.map((_,i)=>i);
  for(let i=order.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
  const chosen=order.slice(0,A.pick||2).sort((a,b)=>a-b).map(i=>A.approaches[i]);GAME.isl.assaults=GAME.isl.assaults||[];GAME.isl.assaults.push({id,turn:t,approaches:chosen.map(a=>a.name)});GAME.isl.grp=GAME.isl.grp||{};GAME.isl.grp[id]={landed:0,total:A.pool.reduce((s,d)=>s+(d.type!=='art'&&(d.q==='E'||d.q==='V')?2:1),0),contact:0,broken:false};
- let k=0;for(const d of A.pool){const ap=d.guns?A.guns:d.pref?(chosen.find(a=>a.key===d.pref)||chosen[0]):chosen[k++%chosen.length];
+ let k=0;const c0=DIV.cancel;for(const d of A.pool){const ap=d.guns?A.guns:d.pref?(chosen.find(a=>a.key===d.pref)||chosen[0]):chosen[k++%chosen.length];
   const delay=d.guns?0:Math.floor(rnd()*((A.stagger||0)+1)),def=Object.assign({},d,{at:d.at||ap.beach,grp:{route:ap.route,target:ap.target||A.target,hold:!!ap.hold,ap:ap.name,gid:id,home:ap.home||A.home}});
-  if(delay===0){const u=spawn(def,GAME.ids);if(u){u.moveStart=u.hex;u.start=u.hex}}else evs.push({turn:t+delay,side:'R',arrive:[def]})}}
+  if(delay===0){const u=divertSpawn(Object.assign({side:'R'},def),t,evs);if(u){u.moveStart=u.hex;u.start=u.hex}}else evs.push({turn:t+delay,side:'R',arrive:[def]})}}
 function orderRetreat(r){const st=r.to?MAP.setts.find(x=>x.name===r.to):null,home=st&&GAME.ctrl[st.center]===2?st.center:hexLL(r.ll[0],r.ll[1],landH);
  for(const u of UNITS){if(u.side!=='R')continue;if(MAP.fort[u.hex])continue;if(r.maxCol!==undefined&&HX[u.hex].c>r.maxCol)continue;
   if(HX[u.hex].nb.some(n=>UNITS.some(x=>x.hex===n&&x.side==='B'))){u.grp={route:[],wp:0,target:u.hex,hold:true,flee:false,ap:'rear guard',gid:'',home:u.hex}}
@@ -1472,7 +1490,7 @@ const US_IN=['Cherbourg',...B_UTAH,...B_OMAHA],CW_IN=[...B_GOLD,...B_JUNO,...B_S
 const N_S=[[-0.60,48.56],[-0.45,48.56],[-0.75,48.56]],N_SW=[[-1.20,48.56],[-1.05,48.56],[-1.30,48.57]],N_E=[[0.29,49.12],[0.29,49.05],[0.29,49.20]],N_SE=[[0.10,48.56],[0.29,48.70],[0.00,48.56]];
 SCENS.normandy={id:'normandy',title:'Normandy',menu:'Normandy, Jun 1944',map:'normandy',normandy:true,date:'6 June 1944',att:'B',surprise:false,surpriseBy:'B',days:1,campaign:'west',chapter:1,
  names:{B:'Allies',R:'Germans'},adj:{B:'Allied',R:'German'},nat:{B:'us',R:'de'},fac:{B:'us',R:'de'},home:{B:'W',R:'E'},edges:{B:[],R:['S','E']},bases:{B:[],R:[]},
- holdB:[],air:{side:'B'},aggr:{side:'R',thr:2},starve:'R',starveAfter:4,breakAt:.4,stall:4,naval:{r:3,until:[1944,6,15]},beachDefeat:3,holdFast:'R',
+ holdB:[],air:{side:'B'},aggr:{side:'R',thr:2},starve:'R',starveAfter:4,breakAt:.4,stall:4,naval:{r:3,until:[1944,6,15]},beachDefeat:3,holdFast:'R',divert:'R',
  status:'Normandy · 6 June to 21 August 1944 · daily turns, then 3-day and 2-day turns · you command the Allies · one hex is 3 km',flashMsg:'D-Day. Read the briefing: the landings are ashore.',
  ops:[{name:'D-Day and the beachhead',date:[1944,5,6],turns:7,days:1,brief:'At dawn on 6 June five divisions land on a front of 80 km, from Utah on the Cotentin to Sword at the mouth of the Orne. Three airborne divisions dropped in the night: the 82nd and 101st behind Utah, the British 6th east of the Orne. Link the beaches, take Bayeux, and push for Caen and Carentan before the panzer divisions arrive. The Germans are dug in along the coast, and the 21st Panzer Division stands south of Caen.'},
   {name:'Cherbourg and the battle for Caen',date:[1944,5,13],turns:14,days:3,brief:'The beachhead holds, and the fight turns into a slog through the hedgerows. The Americans must cut across the Cotentin and take Cherbourg, the port the campaign needs. The British and Canadians face most of the German armor around Caen. A gale wrecks the Omaha Mulberry harbor around 19 June and stops unloading for three days. Each turn now covers three days.'},
