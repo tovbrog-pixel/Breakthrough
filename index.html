@@ -206,7 +206,7 @@ ul.log{list-style:none;margin:0;padding:0;display:grid;gap:4px}
       <div id="tecBulge" class="legend" hidden><h3>The Ardennes</h3>
         <p>Forest blocks sight: units in forest see only the next hex, and nobody sees into forest beyond one hex. The Meuse, Ourthe, Our and Sûre are major rivers, crossed at bridges or after a full turn at the bank. The High Fens are marsh.</p>
         <p>Weather: overcast until 23 December. After that, Allied aircraft give your battles outside forest one column, and cut-off American units in towns are supplied by air drop.</p>
-        <p>American units in towns can hold out cut off for six turns, where others surrender after two. German units cut off hold out four turns, then lose a step each turn. German attacks more than 24 hexes from the east edge go in at half strength for lack of fuel.</p>
+        <p>American units in towns can hold out cut off for six turns, where others surrender after two. German units cut off hold out four turns, then lose a step each turn. Bastogne is surrounded when German units stand two or three hexes from it on four of its six sides; then no supply passes the ring except through hexes your own units hold. German attacks more than 32 hexes from the east edge go in at half strength for lack of fuel.</p>
         <p>Artillery counters work as on Guadalcanal: each battery within range of a battle shifts it one column, up to two. Elite and veteran armor that wins may break through. On 16 December the Germans have surprise.</p>
         <p>Supply: Americans trace to the north, west and south map edges, Germans to the east edge. From 3 January turns cover two days.</p>
       </div>
@@ -906,6 +906,18 @@ function histTrack(t){const I=GAME.isl,hb=I.hb||(I.hb={fell:{},since:{},cut:fals
   if(c===2){if(hb.fell[b.town]===undefined)hb.fell[b.town]=day;hb.since[b.town]=null}else if(c===1&&hb.since[b.town]===null)hb.since[b.town]=day}
  const bs=MAP.setts.find(x=>x.name==='Bastogne');if(bs&&GAME.ctrl[bs.center]===1&&supplyOf('B')[bs.center]>SUPPLY_RANGE)hb.cut=true;
  const md=meuseD();for(const u of UNITS)if(u.side==='R')hb.minD=Math.min(hb.minD,md[u.hex])}
+function ringBlock(occ){const R=SCN.ring,st=MAP.setts.find(x=>x.name===R.town);if(!st||GAME.ctrl[st.center]!==1)return null;const c=st.center;
+ const cx=HX[c].x,cy=HX[c].y,sec=new Set();for(const u of UNITS){if(u.side!=='R'||u.type==='art')continue;const d=dist(u.hex,c);if(d<2||d>3)continue;sec.add(Math.floor(((Math.atan2(HX[u.hex].y-cy,HX[u.hex].x-cx)+Math.PI)/(2*Math.PI))*6)%6)}if(sec.size<(R.close||4))return null;
+ const b=new Uint8Array(N);for(let h=0;h<N;h++)if(dist(h,c)===2)b[h]=1;return b}
+function ringTrack(t){const R=SCN.ring,I=GAME.isl,st=MAP.setts.find(x=>x.name===R.town),day=endDay(t);if(!st||day<hDay(R.from)||day>hDay(R.until)||GAME.ctrl[st.center]!==1)return;
+ const c=st.center,cx=HX[c].x,cy=HX[c].y,ring=[];for(let h=0;h<N;h++)if(dist(h,c)===2&&MAP.terr[h]!=='lake')ring.push(h);
+ ring.sort((a,b)=>Math.atan2(HX[a].y-cy,HX[a].x-cx)-Math.atan2(HX[b].y-cy,HX[b].x-cx));
+ for(const u of UNITS){const g=u.grp;if(u.side!=='R'||!g||g.gid!=='ring')continue;const d=dist(u.hex,g.target);if(g.bd===undefined||d<g.bd){g.bd=d;g.st=0}else if(d>1&&++g.st>=2){u.grp=g.prev||null;u.ringNo=t}}
+ const step=ring.length/R.n,spots=[...Array(R.n).keys()].map(i=>ring[Math.floor(i*step)]);let added=0;
+ for(const sp of spots){if(UNITS.some(u=>u.side==='R'&&u.grp&&u.grp.gid==='ring'&&u.grp.target===sp))continue;
+  const pri=u=>(R.units||[]).includes(u.lab),pen=u=>dist(u.hex,sp)+(HX[u.hex].nb.some(n=>UNITS.some(x=>x.hex===n&&x.side==='B'))?6:0)-(pri(u)?100:0),cand=UNITS.filter(u=>u.side==='R'&&u.type!=='art'&&(pri(u)||u.type==='inf'||u.type==='mot')&&!MAP.fort[u.hex]&&!(u.ringNo&&t-u.ringNo<4)&&!(u.grp&&(u.grp.withdraw||u.grp.gid==='ring'))&&(pri(u)||dist(u.hex,c)<=R.reach)).sort((a,b)=>pen(a)-pen(b));
+  const u=cand[0];if(!u)continue;u.grp={route:[sp],wp:0,target:sp,hold:true,flee:false,ap:`the ring around ${R.town}`,gid:'ring',home:u.hex,prev:u.grp&&u.grp.gid!=='ring'?u.grp:null};added++}
+ if(added&&!I.ringT){I.ringT=t;const txt=`German infantry is closing a ring around ${R.town}.`;GAME.log.push({turn:t,side:'R',why:'sup',code:'EV',h:c,txt});GAME.summary=(GAME.summary||'')+' '+txt}}
 function histCard(fin){const I=GAME.isl,hb=I.hb||{fell:{},since:{},cut:false,minD:99},now=fin?999:endDay(GAME.turn-1),W=2;
  return SCN.hist.map(b=>{const f=b.town?hb.fell[b.town]:undefined,sn=b.town?(b.town in hb.since?hb.since[b.town]:-1):0,d=b.d?hDay(b.d):0;let you='',r=null,lbl=b.lbl,hist=b.hist;
   if(b.k==='cut'){if(f!==undefined){you=`Taken ${hFmt(f)}`;r=-1}else if(hb.cut){you='Cut off but held';r=fin?0:null}else{you=fin?'Never cut off':'Not cut off';r=fin?1:null}}
@@ -966,7 +978,7 @@ function loadIsland(id,opt={}){const S=SCENS[id];SCN=S;const Z=S.map==='ardennes
  flash(opt.resume?`Resumed ${S.title}, turn ${GAME.turn}.`:(S.flashMsg||'Guadalcanal. Read the briefing, then bring the division ashore.'));fitted=false;if(cw){fit();fitted=true}}
 /* ---- campaign record and saved games ---- */
 const SAVEK='breakthrough-save-v1';
-const VERSION='2026-11-29b';
+const VERSION='2026-11-29c';
 function snapshot(){const sc=!!SCN;return{v:1,ver:VERSION,mode:sc?'scn':'random',id:sc?SCN.id:null,seed:MAP.seed,tk:MAP.tk,camp:GAME.camp||null,turn:GAME.turn,maxTurn:GAME.maxTurn,phase:GAME.phase,
  ctrl:[...GAME.ctrl],ids:GAME.ids||null,start:GAME.start,tiers:GAME.tiers||null,fort:sc?[...MAP.fort]:null,pact:GAME.pact,vpAdj:GAME.vpAdj,countries:MAP.countries.map(c=>({gone:!!c.gone,owner:c.owner||0})),
  over:GAME.over||null,redMode:GAME.redMode,fog:opt.fog,summary:GAME.summary||'',log:GAME.log.slice(-400),
@@ -1116,7 +1128,7 @@ function doEvac(e){let n=0;const west=UNITS.filter(u=>u.side==='R'&&HX[u.hex].c<
 function aiAssault(side){const en=side==='B'?'R':'B',occ=occMap();
  for(const u of UNITS){if(u.side!==side||!u.grp)continue;const g=u.grp;
   if(g.withdraw){if(dist(u.hex,g.home)<=1){if(!g.stay)u.grp=null;u.ord=null;continue}u.ord={wps:[g.home]};continue}
-  if(!g.flee&&HX[u.hex].nb.some(n=>UNITS.some(x=>x.hex===n&&x.side===en))&&!(SCN.slip===side&&(u.type==='arm'||u.type==='mot')&&!g.hold&&!u.red)){u.ord=null;continue}
+  if(!g.flee&&HX[u.hex].nb.some(n=>UNITS.some(x=>x.hex===n&&x.side===en))&&!(SCN.slip===side&&(u.type==='arm'||u.type==='mot')&&!g.hold&&!u.red)&&!(g.gid==='ring'&&dist(u.hex,g.target)>1)){u.ord=null;continue}
   while(g.wp<g.route.length&&dist(u.hex,g.route[g.wp])<=1)g.wp++;
   if(g.wp>=g.route.length&&(g.hold||g.flee)){if(g.flee)u.grp=null;u.ord=null;continue}
   let dest=g.wp<g.route.length?g.route[g.wp]:g.target;
@@ -1258,7 +1270,7 @@ const SEDGE=[[5.81,49.71],[5.60,49.71],[6.05,49.71]],EEDGE_N=[[6.53,50.40],[6.53
 SCENS.bulge={id:'bulge',title:'The Battle of the Bulge',menu:'The Bulge, Dec 1944',map:'ardennes',bulge:true,date:'16 December 1944',att:'B',surprise:false,surpriseBy:'R',days:1,
  names:{B:'Americans',R:'Germans'},adj:{B:'American',R:'German'},nat:{B:'us',R:'de'},fac:{B:'us',R:'de'},home:{B:'W',R:'E'},edges:{B:['W','N','S'],R:['E']},bases:{B:[],R:[]},
  holdB:['Huy','Namur','Dinant','Givet','Celles','Ciney','Marche','Rochefort','Hotton','La Roche','Durbuy','Werbomont','Manhay','Spa','Verviers','Monschau','Elsenborn','Bütgenbach','Malmedy','Stavelot','Trois-Ponts','Stoumont','Vielsalm','St. Vith','Clervaux','Houffalize','Bastogne','Wiltz','Ettelbruck','Diekirch','Echternach','Martelange','Neufchâteau','Libramont','St. Hubert','Arlon'],
- air:{side:'B'},aggr:{side:'R',thr:2},starve:'R',starveAfter:4,breakAt:.4,stall:0,stretch:{R:32},slip:'R',holdOut:{B:6},airdrop:'B',meuse:['Huy','Namur','Dinant','Givet'],
+ air:{side:'B'},aggr:{side:'R',thr:2},starve:'R',starveAfter:4,breakAt:.4,stall:0,stretch:{R:32},slip:'R',ring:{town:'Bastogne',from:[1944,11,16],until:[1945,0,2],n:6,reach:10,units:['26VG','5FJ','PzL','352VG','15PzG','167VG','3PzG','FBB']},holdOut:{B:6},airdrop:'B',meuse:['Huy','Namur','Dinant','Givet'],
  status:'The Battle of the Bulge · 16 December 1944 to 25 January 1945 · daily turns, then 2-day turns · you command the Americans · one hex is 3 km',flashMsg:'The Bulge. Read the briefing: the German attack starts at dawn.',
  ops:[{name:'The German offensive',date:[1944,11,16],turns:18,days:1,brief:'Before dawn on 16 December 1944, German guns open up along 130 km of the Ardennes front. You hold it with tired and green divisions: the 99th and 2nd Infantry in the north, the untested 106th on the Schnee Eifel, the worn 28th along the Our and the 4th near Echternach. Low cloud grounds Allied aircraft. Help is on the way: the 7th Armored toward St. Vith, the 101st and 82nd Airborne from reserve, and later Patton’s Third Army from the south. Keep the Germans off the Meuse and hold Bastogne, the road hub they need. On 3 January you go over to the attack.'},
   {name:'The Allied counteroffensive',date:[1945,0,3],turns:12,days:2,brief:'On 3 January the First Army, under Field Marshal Montgomery\u2019s command, attacks south toward Houffalize, with the British XXX Corps on its western flank. Patton\u2019s Third Army drives north from Bastogne to meet it. Pinch off the salient at Houffalize, then push east to retake St. Vith and the line of the Our. Deep snow and fog slow everything, and each turn now covers two days. The Germans will fight for time and then fall back.'}],
@@ -1564,7 +1576,7 @@ function runBreakthrough(){if(GAME.busy)return;const units=GAME.bt.filter(u=>UNI
 /* ================= end of turn: dig in, control, supply ================= */
 const SUPPLY_RANGE=8;
 function supplyOf(side,xb){const en=side==='B'?'R':'B',ez=zocOf(en,null,true),occ=occMap(),own=side==='B'?1:2,enc=own===1?2:1,edge=homeW(side)?0:COLS-1;
- const pass=h=>MAP.terr[h]!=='lake'&&!(occ[h]&&occ[h]!==own)&&!(xb&&xb[h])&&(!ez[h]||occ[h]===own);
+ const rb=side==='B'&&SCN&&SCN.ring?ringBlock(occ):null,pass=h=>MAP.terr[h]!=='lake'&&!(occ[h]&&occ[h]!==own)&&!(xb&&xb[h])&&!(rb&&rb[h]&&occ[h]!==own)&&(!ez[h]||occ[h]===own);
  const net=new Uint8Array(N),q=[];const onEdge=h=>SCN&&SCN.edges?SCN.edges[side].some(e=>e==='W'?HX[h].c===0:e==='E'?HX[h].c===COLS-1:e==='N'?HX[h].r===0:HX[h].r===ROWS-1):!(SCN&&SCN.noEdge)&&HX[h].c===edge;
  for(let h=0;h<N;h++)if(onEdge(h)&&pass(h)){net[h]=1;q.push(h)}
  if(MAP.ports&&GAME.ctrl)for(const p of MAP.ports)if((p.fixed?p.fixed===side:GAME.ctrl[p.h]===own)&&pass(p.h)&&!net[p.h]){net[p.h]=1;q.push(p.h)}
@@ -1629,6 +1641,7 @@ function endTurn(){const t=GAME.turn;
   if(st){if(st.hexes.every(h=>GAME.ctrl[h]===1))I.fieldHeld=true;const jp=st.hexes.some(h=>UNITS.some(u=>u.hex===h&&u.side==='R'));I.fieldLost=jp&&I.fieldHeld?(I.fieldLost||t):0}
   if(SCN.meuse){const mt=MAP.setts.filter(x=>SCN.meuse.includes(x.name)).map(x=>x.center),bad=UNITS.some(u=>u.side==='R'&&(MAP.beyond[u.hex]||mt.includes(u.hex)));I.meuseT=bad?(I.meuseT||t):0}
   if(SCN.hist)histTrack(t);
+  if(SCN.ring)ringTrack(t);
   for(const[gid,gr]of Object.entries(I.grp||{})){if(gr.broken)continue;const us=UNITS.filter(u=>u.side==='R'&&u.grp&&u.grp.gid===gid&&!u.grp.withdraw);const cur=us.reduce((a,u)=>a+stepsNow(u),0);
    if(!gr.contact&&us.some(u=>HX[u.hex].nb.some(n=>UNITS.some(x=>x.hex===n&&x.side==='B'))))gr.contact=t;
    if(gr.landed&&((cur<=gr.landed*(SCN.breakAt||.5)&&gr.landed>=gr.total*.6)||(SCN.stall!==0&&gr.contact&&t-gr.contact>=(SCN.stall||4))||!cur)){gr.broken=true;for(const u of us)u.grp.withdraw=true;
@@ -1938,7 +1951,7 @@ function report(h){const p=document.getElementById('pHex');
  <h3>The Meuse</h3><p class="hint">If German troops stand on the far bank of the Meuse, the shaded ground on the west and north edges, or in Huy, Namur, Dinant or Givet at the end of two days running, the campaign is lost.</p>
  <h3>Weather</h3><p class="hint">${a.on?'Clear skies. Your battles outside forest get one column from Allied aircraft, and cut-off units in towns are supplied by air drop.':'Overcast. No Allied aircraft fly until the weather clears.'}</p>
  <h3>Scored against history</h3><p class="hint">Each benchmark below compares your result with what happened in 1944 and 1945. Two days either side of a historical date counts as even. At the end, you need Bastogne and Houffalize to close the salient. Then finishing three or more benchmarks ahead beats history, and three or more behind falls short.</p><ul class="tiers hlist">${histCard(false).map(x=>`<li><b>${esc(x.lbl)}.</b> History: ${esc(x.hist)}.${GAME.turn>1?` <span class="${x.r===1?'up':x.r===-1?'dn':''}">You: ${esc(x.you)}${x.r===1?', ahead':x.r===-1?', behind':x.r===0?', even':''}.</span>`:''}</li>`).join('')}</ul>
- <h3>${off?'Your counteroffensive':'The enemy'}</h3><p class="hint">${off?'The German offensive is over. Their divisions now defend, counterattack where they can and fall back on Hitler\u2019s orders, leaving rear guards. Close the salient at Houffalize first.':'Three German armies attack on 16 December, each along two of its three possible thrust lines. Panzer columns head for the Meuse bridges and attack whatever blocks the road at 1-1 or better. On the first day they have surprise: you cannot attack, and they get one column. German attacks more than 24 hexes from the east edge go in at half strength for lack of fuel.'}</p>
+ <h3>${off?'Your counteroffensive':'The enemy'}</h3><p class="hint">${off?'The German offensive is over. Their divisions now defend, counterattack where they can and fall back on Hitler\u2019s orders, leaving rear guards. Close the salient at Houffalize first.':'Three German armies attack on 16 December, each along two of its three possible thrust lines. Panzer columns head for the Meuse bridges, attack whatever blocks the road at 1-1 or better and drive around what they cannot break. German infantry and Panzer Lehr march on Bastogne to surround it. On the first day they have surprise: you cannot attack, and they get one column. German attacks more than 32 hexes from the east edge go in at half strength for lack of fuel.'}</p>
  <h3>Holding out</h3><p class="hint">Your units in towns can hold out cut off for six turns, where others surrender after two. That is what kept Bastogne alive until the air drops began. The Terrain tab has the rules.</p>`;return}
  if(h<0&&SCN&&SCN.island&&GAME.phase==='orders'){const op=SCN.ops[GAME.opOf[GAME.turn]],a=airState();p.innerHTML=`<h2>${esc(op.name)}</h2><p class="lead">${dateOf(GAME.turn)} · turn ${GAME.turn} of ${GAME.maxTurn}</p><p>${esc(op.brief)}</p>
  <h3>Henderson Field</h3><p class="hint">${a.on?'In action.':'Down: '+esc(a.why)+'.'} While it is in action, your battles outside the jungle get one column in your favor. If Japanese troops hold any part of the field at the end of two turns running, the campaign is lost.</p>
