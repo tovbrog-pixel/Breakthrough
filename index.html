@@ -206,7 +206,7 @@ ul.log{list-style:none;margin:0;padding:0;display:grid;gap:4px}
       <div id="tecTunisia" class="legend" hidden><h3>Algeria and Tunisia</h3>
         <p>The coastal ranges of Algeria, the Aurès and the two Tunisian dorsals are djebel: mountains crossed only at the passes, such as Kasserine, Faïd and Fondouk. The Medjerda valley, the high plateaus and the Sahel along the east coast are open. The chotts in the south are salt flats no army can cross, so the coast road at Gabès and the Tebaga Gap are the only ways north from Libya.</p>
         <p>You trace supply to the west edge and to the ports you hold: Algiers, Bougie, Philippeville and Bône, later Sousse, Sfax and Gabès. The Eighth Army also draws on its road from Tripoli at Medenine from mid-February. The Axis lives on the Tunisian ports, plus the road from Tripoli until it falls on 23 January.</p>
-        <p>Axis units in towns, hills and djebel do not fall back: a retreat result costs them a step instead. Cut off, they hold out four turns, then lose a step each turn. Allied aircraft give your battles outside the djebel one column from 1 March. If the Axis holds Bône or Constantine for two turns running, you lose.</p>
+        <p>Axis attacks more than 15 hexes from an Axis-held port go in at half strength for lack of fuel. Axis units in towns, hills and djebel do not fall back: a retreat result costs them a step instead. Cut off, they hold out four turns, then lose a step each turn. Allied aircraft give your battles outside the djebel one column from 1 March. If the Axis holds Bône or Constantine for two turns running, you lose.</p>
         <p>In the North Africa campaign this is the last chapter. Your Alamein result decides when the Eighth Army reaches Medenine, from eight days early to sixteen days late.</p>
       </div>
       <div id="tecNormandy" class="legend" hidden><h3>Normandy</h3>
@@ -911,6 +911,8 @@ function divertSpawn(d,t,evs){const side=d.side;if(!(SCN&&SCN.divert===side)||d.
  GAME.log.push({turn:t,side,why:'sup',code:'EV',h:pts[0],txt});GAME.summary=(GAME.summary||'')+' '+txt;
  evs.push({turn:t+late,side,arrive:[Object.assign({},d,{atHex:to.h,tries,blockedOnce:true})],txt:`${d.name} arrives after its detour.`});return null}
 const DIV={cancel:0};
+/* keep the computer's free units within reach of their own supply ports */
+function leashAI(side){const lim=SCN.leash[side];if(!lim)return;const hd=headD(side);for(const u of UNITS){if(u.side!==side||u.grp||!u.ord||!u.ord.wps||!u.ord.wps.length)continue;const dest=u.ord.wps[u.ord.wps.length-1];if(hd[dest]>lim&&hd[dest]>hd[u.hex])u.ord=null}}
 function spawnAt(d){const u=spawn(d,GAME.ids);if(u){u.moveStart=u.hex;u.start=u.hex}return u}
 function scnEvents(t){const out=[],evs=GAME.events||[];
  for(let i=0;i<evs.length;i++){const ev=evs[i];if(ev.turn!==t||ev.done)continue;ev.done=true;
@@ -985,7 +987,7 @@ function histCard(fin){const I=GAME.isl,hb=I.hb||{fell:{},since:{},cut:false,min
   else if(b.k==='retake'){lbl=`${b.town} retaken`;hist=`${hFmt(d)}${b.note?`: ${b.note}`:''}`;
    if(sn===-1){you='Never lost';r=fin?1:null}else if(sn!==null){you=`Retaken ${hFmt(sn)}`;r=sn<d-W?1:sn<=d+W?0:-1}
    else{you=fin?'Still German':`German since ${hFmt(f)}`;r=fin||now>d+W?-1:null}}
-  else if(b.k==='reach'){const m=(hb.reach||{})[b.town];you=m===undefined||m>=99?'Not yet in reach':m===0?`You took ${b.town}`:`${m} hex${m>1?'es':''}, about ${m*10} km`;const past=fin||now>hDay(b.by);r=m===undefined?(past?-1:null):m<=b.h-1?1:m<=b.h+1?(past?0:null):(past?-1:null)}
+  else if(b.k==='reach'){const m=(hb.reach||{})[b.town];you=m===undefined||m>=99?'Not yet in reach':m===0?`You took ${b.town}`:`${m} hex${m>1?'es':''}, about ${m*10} km`;const past=fin||now>hDay(b.by);r=m===undefined?(past?-1:null):m===0?1:m<=b.h?(past?0:null):(past?-1:null)}
   else if(b.k==='clear'){if(hb.clear!==undefined){you=`Last Axis unit gone ${hFmt(hb.clear)}`;r=hb.clear<d-W?1:hb.clear<=d+W?0:-1}else{const n=UNITS.filter(u=>u.side==='R').length;you=`${n} Axis unit${n===1?'':'s'} still fighting`;r=fin?-1:null}}
   else if(b.k==='take'){lbl=`${b.town} taken`;hist=`${hFmt(d)}${b.note?`, ${b.note}`:''}`;
    if(sn!==null&&sn!==-1){you=`Taken ${hFmt(sn)}`;r=sn<d-W?1:sn<=d+W?0:-1}else if(sn===-1&&f===undefined){you='Not yet taken';r=null}
@@ -1050,7 +1052,7 @@ function loadIsland(id,opt={}){const S=SCENS[id];SCN=S;const Z=S.map==='ardennes
  flash(opt.resume?`Resumed ${S.title}, turn ${GAME.turn}.`:(S.flashMsg||'Guadalcanal. Read the briefing, then bring the division ashore.'));fitted=false;if(cw){fit();fitted=true}}
 /* ---- campaign record and saved games ---- */
 const SAVEK='breakthrough-save-v1';
-const VERSION='2026-11-29i';
+const VERSION='2026-11-29j';
 function snapshot(){const sc=!!SCN;return{v:1,ver:VERSION,mode:sc?'scn':'random',id:sc?SCN.id:null,seed:MAP.seed,tk:MAP.tk,camp:GAME.camp||null,turn:GAME.turn,maxTurn:GAME.maxTurn,phase:GAME.phase,
  ctrl:[...GAME.ctrl],ids:GAME.ids||null,start:GAME.start,tiers:GAME.tiers||null,fort:sc?[...MAP.fort]:null,pact:GAME.pact,vpAdj:GAME.vpAdj,countries:MAP.countries.map(c=>({gone:!!c.gone,owner:c.owner||0})),
  over:GAME.over||null,redMode:GAME.redMode,fog:opt.fog,summary:GAME.summary||'',log:GAME.log.slice(-400),
@@ -1658,7 +1660,7 @@ SCENS.tunisia={id:'tunisia',title:'Torch to Tunis',menu:'Torch to Tunis, Nov 194
  names:{B:'Allies',R:'Axis'},adj:{B:'Allied',R:'Axis'},nat:{B:'us',R:'de'},fac:{B:'cw',R:'ax'},home:{B:'W',R:'E'},edges:{B:['W'],R:[]},bases:{B:[],R:[]},
  holdB:['Algiers','Bouira','Bougie','Bordj Bou Arréridj','Sétif','Djidjelli','Constantine','Philippeville','Batna','Biskra','Khenchela','Aïn Beïda','Guelma','Bône','La Calle','Souk Ahras','Tébessa',
   'Tabarka','Souk el Arba','Le Kef','Béja','Thala','Sbiba','Kasserine','Fériana','Gafsa','El Guettar','Sbeitla','Maktar','Siliana','Tozeur'],
- air:{side:'B',onTxt:'Allied air superiority',offTxt:'Contested skies: no Allied air support'},aggr:{side:'R',thr:2},starve:'R',starveAfter:4,breakAt:.4,stall:3,holdFast:'R',divert:'R',
+ air:{side:'B',onTxt:'Allied air superiority',offTxt:'Contested skies: no Allied air support'},aggr:{side:'R',thr:2},starve:'R',starveAfter:4,breakAt:.4,stall:3,holdFast:'R',divert:'R',stretch:{R:15},leash:{R:12},
  supply:[{ll:[10.50,33.36],side:'R',until:[1943,0,23],name:'the road from Tripoli'},{ll:[10.50,33.36],side:'B',from:[1943,1,15],name:'the Eighth Army’s road from Tripoli'}],
  lose:{towns:['Bône','Constantine'],txt:'Axis troops have held Bône or Constantine for two turns running. The Allied base in Algeria is lost.'},
  status:'Torch to Tunis · 8 November 1942 to 13 May 1943 · 4-day, weekly, 2-day and 3-day turns · you command the Allies · one hex is 10 km',flashMsg:'Operation Torch. Read the briefing: the race for Tunis is on.',
@@ -1831,7 +1833,7 @@ function runMove(MV,imps,frames,t0,ignore){let step=0;
    if(!chg)break}
   frames.push({imp,boundary:true})}}
 const initMover=m=>Object.assign(m,{halt:null,budget:0,spent:0,moved:false,pi:0,hist:[],arr:0,stackLogged:false});
-function execute(){if(GAME.busy||!MAP||GAME.phase!=='orders'||GAME.over)return;deselect();if(GAME.redMode==='ai'||GAME.redMode==='auto'){if(SCN&&SCN.surprise&&GAME.turn===1){for(const u of UNITS)if(u.side==='R')u.ord=null}else aiPlot('R');if(SCN&&SCN.assaults)aiAssault('R');if(GAME.redMode==='auto')aiPlot('B');refreshPlans()}
+function execute(){if(GAME.busy||!MAP||GAME.phase!=='orders'||GAME.over)return;deselect();if(GAME.redMode==='ai'||GAME.redMode==='auto'){if(SCN&&SCN.surprise&&GAME.turn===1){for(const u of UNITS)if(u.side==='R')u.ord=null}else aiPlot('R');if(SCN&&SCN.leash)leashAI('R');if(SCN&&SCN.assaults)aiAssault('R');if(GAME.redMode==='auto')aiPlot('B');refreshPlans()}
  if(GAME.redMode==='hold')for(const u of UNITS)if(u.side==='R')u.ord=null;
  const oF={B:occFor('B'),R:occFor('R')},eF={B:zocVs('B'),R:zocVs('R')};GAME.marks=[];
  for(const u of UNITS){u.start=u.hex;u.moveStart=u.hex;u.halt=null;u.trail=[u.hex]}
