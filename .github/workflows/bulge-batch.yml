@@ -27,7 +27,7 @@ jobs:
         with: { python-version: '3.12' }
       - run: pip install playwright==1.49.1
       - run: python tools/mkdemo.py
-      - run: set -o pipefail; python tools/bulge_game.py ${{ matrix.seed }} ${{ matrix.us }} results/game-${{ matrix.us }}-${{ matrix.seed }}.json "$(which google-chrome)" | tee results/game-${{ matrix.us }}-${{ matrix.seed }}.log
+      - run: set -o pipefail; mkdir -p results; python tools/bulge_game.py ${{ matrix.seed }} ${{ matrix.us }} results/game-${{ matrix.us }}-${{ matrix.seed }}.json "$(which google-chrome)" | tee results/game-${{ matrix.us }}-${{ matrix.seed }}.log
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'game-${{ matrix.us }}-${{ matrix.seed }}', path: results/ }
