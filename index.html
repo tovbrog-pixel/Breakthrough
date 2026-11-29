@@ -941,6 +941,11 @@ function ringTrack(t){const R=SCN.ring,I=GAME.isl,st=MAP.setts.find(x=>x.name===
   const pri=u=>(R.units||[]).includes(u.lab),pen=u=>dist(u.hex,sp)+(HX[u.hex].nb.some(n=>UNITS.some(x=>x.hex===n&&x.side==='B'))?6:0)-(pri(u)?100:0),cand=UNITS.filter(u=>u.side==='R'&&u.type!=='art'&&(pri(u)||u.type==='inf'||u.type==='mot')&&!MAP.fort[u.hex]&&!(u.ringNo&&t-u.ringNo<4)&&!(u.grp&&(u.grp.withdraw||u.grp.gid==='ring'))&&(pri(u)||dist(u.hex,c)<=R.reach)).sort((a,b)=>pen(a)-pen(b));
   const u=cand[0];if(!u)continue;u.grp={route:[sp],wp:0,target:sp,hold:true,flee:false,ap:`the ring around ${R.town}`,gid:'ring',home:u.hex,prev:u.grp&&u.grp.gid!=='ring'?u.grp:null};added++}
  if(added&&!I.ringT){I.ringT=t;const txt=`German infantry is closing a ring around ${R.town}.`;GAME.log.push({turn:t,side:'R',why:'sup',code:'EV',h:c,txt});GAME.summary=(GAME.summary||'')+' '+txt}}
+/* campaign record: what the next chapter needs to know about how this one ended */
+function campRecord(o){const Z=SCN.map==='normandy'?DZN:SCN.map==='ardennes'?DZA:null;if(!Z)return;const ll=h=>{const x=HX[h].x,y=HX[h].y;return[+(Z.lon0+(x-M-R)/(1.5*R)*Z.dlon).toFixed(3),+(Z.lat0-(y-M-H/2)/H*Z.dlat).toFixed(3)]};
+ const c=SCN.hist?histCard(true):[],rec={campaign:SCN.campaign,chapter:SCN.chapter,id:SCN.id,version:VERSION,date:dateOf(Math.min(GAME.turn,GAME.maxTurn)),level:o.level,ahead:c.filter(x=>x.r===1).length,behind:c.filter(x=>x.r===-1).length,
+  held:MAP.setts.filter(st=>GAME.ctrl[st.center]===1).map(st=>st.name),units:UNITS.map(u=>({side:u.side,lab:u.lab,name:u.name,type:u.type,q:u.q,f:u.f,red:!!u.red,ll:ll(u.hex)}))};
+ GAME.isl.record=rec;try{localStorage.setItem(`breakthrough-${SCN.campaign}-v1`,JSON.stringify(rec))}catch(e){}}
 function histCard(fin){const I=GAME.isl,hb=I.hb||{fell:{},since:{},cut:false,minD:99},now=fin?999:endDay(GAME.turn-1);
  return SCN.hist.map(b=>{const W=b.w||2;const f=b.town?hb.fell[b.town]:undefined,sn=b.town?(b.town in hb.since?hb.since[b.town]:-1):0,d=b.d?hDay(b.d):0;let you='',r=null,lbl=b.lbl,hist=b.hist;
   if(b.k==='cut'){if(f!==undefined){you=`Taken ${hFmt(f)}`;r=-1}else if(hb.cut){you='Cut off but held';r=fin?0:null}else{you=fin?'Never cut off':'Not cut off';r=fin?1:null}}
@@ -1010,7 +1015,7 @@ function loadIsland(id,opt={}){const S=SCENS[id];SCN=S;const Z=S.map==='ardennes
  flash(opt.resume?`Resumed ${S.title}, turn ${GAME.turn}.`:(S.flashMsg||'Guadalcanal. Read the briefing, then bring the division ashore.'));fitted=false;if(cw){fit();fitted=true}}
 /* ---- campaign record and saved games ---- */
 const SAVEK='breakthrough-save-v1';
-const VERSION='2026-11-29e';
+const VERSION='2026-11-29f';
 function snapshot(){const sc=!!SCN;return{v:1,ver:VERSION,mode:sc?'scn':'random',id:sc?SCN.id:null,seed:MAP.seed,tk:MAP.tk,camp:GAME.camp||null,turn:GAME.turn,maxTurn:GAME.maxTurn,phase:GAME.phase,
  ctrl:[...GAME.ctrl],ids:GAME.ids||null,start:GAME.start,tiers:GAME.tiers||null,fort:sc?[...MAP.fort]:null,pact:GAME.pact,vpAdj:GAME.vpAdj,countries:MAP.countries.map(c=>({gone:!!c.gone,owner:c.owner||0})),
  over:GAME.over||null,redMode:GAME.redMode,fog:opt.fog,summary:GAME.summary||'',log:GAME.log.slice(-400),
@@ -1379,6 +1384,7 @@ const DZN={cols:65,rows:45,lon0:-1.97,dlon:2.598/72.8,lat0:49.74,dlat:3/111.2};
 const GXn=(lon,lat)=>{const c=(lon-DZN.lon0)/DZN.dlon,rr=(DZN.lat0-lat)/DZN.dlat;return[M+R+c*1.5*R,M+H/2+rr*H]};
 const NORM={
  coast:[[0.45,49.44],[0.30,49.43],[0.23,49.42],[0.16,49.40],[0.08,49.365],[0.01,49.33],[-0.06,49.30],[-0.12,49.29],[-0.18,49.285],[-0.23,49.285],[-0.26,49.29],[-0.30,49.30],[-0.34,49.31],[-0.39,49.33],[-0.45,49.335],[-0.50,49.34],[-0.54,49.34],[-0.58,49.345],[-0.62,49.345],[-0.68,49.35],[-0.76,49.355],[-0.83,49.365],[-0.88,49.375],[-0.93,49.39],[-0.99,49.40],[-1.04,49.39],[-1.08,49.375],[-1.10,49.35],[-1.11,49.33],[-1.13,49.325],[-1.16,49.335],[-1.17,49.36],[-1.17,49.39],[-1.18,49.42],[-1.21,49.45],[-1.25,49.49],[-1.28,49.52],[-1.29,49.56],[-1.27,49.59],[-1.25,49.62],[-1.26,49.66],[-1.27,49.70],[-1.33,49.69],[-1.40,49.69],[-1.47,49.70],[-1.54,49.67],[-1.60,49.65],[-1.66,49.65],[-1.71,49.67],[-1.78,49.69],[-1.85,49.71],[-1.94,49.72],[-1.94,49.70],[-1.88,49.66],[-1.85,49.62],[-1.85,49.56],[-1.88,49.53],[-1.83,49.48],[-1.79,49.42],[-1.79,49.37],[-1.72,49.34],[-1.70,49.31],[-1.66,49.27],[-1.62,49.22],[-1.60,49.17],[-1.59,49.12],[-1.58,49.05],[-1.58,49.00],[-1.57,48.94],[-1.58,48.88],[-1.61,48.84],[-1.57,48.78],[-1.56,48.74],[-1.50,48.70],[-1.44,48.68],[-1.38,48.67],[-1.40,48.65],[-1.45,48.635],[-1.51,48.63],[-1.60,48.62],[-1.70,48.61],[-1.80,48.64],[-1.85,48.68],[-1.86,48.71],[-1.95,48.68],[-2.05,48.65]],
+ caux:[[0.07,49.505],[0.10,49.49],[0.20,49.47],[0.32,49.46],[0.45,49.46],[0.45,49.80],[0.14,49.80],[0.10,49.63],[0.07,49.55]],
  marsh:[[[-1.46,49.36],[-1.36,49.375],[-1.27,49.34],[-1.19,49.335],[-1.20,49.28],[-1.27,49.23],[-1.36,49.25],[-1.44,49.30]],[[-1.38,49.44],[-1.33,49.44],[-1.335,49.36],[-1.38,49.36]],[[-1.24,49.44],[-1.20,49.46],[-1.175,49.40],[-1.21,49.37]],
   [[-1.06,49.325],[-0.95,49.325],[-0.95,49.295],[-1.06,49.295]],[[-0.20,49.275],[-0.10,49.28],[-0.09,49.15],[-0.17,49.15]]],
  open:[[[-0.62,49.27],[-0.20,49.27],[-0.03,49.10],[-0.08,48.95],[-0.25,48.86],[-0.42,48.95],[-0.55,49.10]],[[-0.15,48.82],[0.28,48.86],[0.30,48.65],[-0.10,48.66]],[[-0.95,49.365],[-0.55,49.33],[-0.62,49.29],[-0.95,49.31]],[[-1.30,49.55],[-1.22,49.62],[-1.30,49.68],[-1.45,49.66],[-1.45,49.58]]],
@@ -1422,15 +1428,15 @@ const NORM={
   ['Bayeux','Port-en-Bessin'],['Bayeux',[-0.60,49.33],'Courseulles','Ouistreham','Cabourg'],['Ste-Mère-Église',[-1.20,49.415]],['Trévières',[-0.87,49.36]],['Creully',[-0.555,49.335]],['Ranville','Troarn'],['Caen','Ranville'],
   ['Mortain','Vire'],['Thury-Harcourt','Falaise'],['Mézidon','Lisieux'],
   ['Lisieux',[0.31,49.15]],['Lisieux',[0.31,49.30]],['Vimoutiers',[0.31,48.93]],['Chambois',[0.31,48.80]],['Argentan',[0.05,48.555]],['Flers',[-0.42,48.555]],['Domfront',[-0.65,48.555]],['St-Hilaire',[-1.10,48.555]],['Pontaubault',[-1.40,48.555]]],
- places:[['Pointe du Hoc',-0.99,49.394],['La Fière',-1.355,49.405],['Pegasus Bridge',-0.274,49.242],['Hill 112',-0.53,49.13],['Hill 192',-0.99,49.12],['Mont Castre',-1.49,49.27],['Mont Pinçon',-0.63,48.97],
+ places:[['Le Havre',0.12,49.495],['Pointe du Hoc',-0.99,49.394],['La Fière',-1.355,49.405],['Pegasus Bridge',-0.274,49.242],['Hill 112',-0.53,49.13],['Hill 192',-0.99,49.12],['Mont Castre',-1.49,49.27],['Mont Pinçon',-0.63,48.97],
   ['Bourguébus Ridge',-0.30,49.105],['Verrières Ridge',-0.34,49.09],['Hill 317',-0.94,48.655],['Mont Ormel',0.13,48.83],['St-Lambert',0.06,48.82],['Cheux',-0.52,49.17],['Merville',-0.20,49.27],['Lingèvres',-0.68,49.18]],
  regions:[['C O T E N T I N',-1.55,49.56],['B E S S I N',-0.86,49.23],['P L A I N E   D E   C A E N',-0.20,49.03],['S U I S S E   N O R M A N D E',-0.56,48.90],['P A Y S   D ’ A U G E',0.12,49.20],['T H E   B O C A G E',-1.05,48.98],['B R I T T A N Y',-1.85,48.57]],
- seas:[['BAIE DE LA SEINE',-0.55,49.55,22],['La Manche',-1.10,49.72,14],['GOLFE DE SAINT-MALO',-1.85,49.05,18],['Baie du Mont-Saint-Michel',-1.68,48.665,11],['Baie des Veys',-1.12,49.40,10],
+ seas:[['BAIE DE LA SEINE',-0.55,49.55,22],['Estuaire de la Seine',0.16,49.445,10],['La Manche',-1.10,49.72,14],['GOLFE DE SAINT-MALO',-1.85,49.05,18],['Baie du Mont-Saint-Michel',-1.68,48.665,11],['Baie des Veys',-1.12,49.40,10],
   ['UTAH',-1.10,49.445,13],['OMAHA',-0.88,49.405,13],['GOLD',-0.58,49.38,13],['JUNO',-0.44,49.37,13],['SWORD',-0.29,49.345,13]]};
 function buildNormandy(){
  const P=a=>a.map(([lo,la])=>GXn(lo,la)),land=P(NORM.coast.concat([[-2.05,48.40],[0.45,48.40]])),hx=(lo,la,ok)=>{const[x,y]=GXn(lo,la);return nearHex(x,y,ok)};
  const terr=new Array(N).fill('forest'),salt=new Uint8Array(N),fort=new Uint8Array(N),wood=new Uint8Array(N);
- for(const h of HX)if(!inPoly(h.x,h.y,land))terr[h.i]='lake';
+ const caux=P(NORM.caux);for(const h of HX)if(!inPoly(h.x,h.y,land)&&!inPoly(h.x,h.y,caux))terr[h.i]='lake';
  const isLand=h=>terr[h]!=='lake';
  // bocage everywhere, with open patches among the hedges
  for(const h of HX)if(isLand(h.i)&&fbm(h.x/90+11,h.y/90+3,1944,3)>.68)terr[h.i]='clear';
@@ -1850,7 +1856,7 @@ function endTurn(){const t=GAME.turn;
    if(!gr.contact&&us.some(u=>HX[u.hex].nb.some(n=>UNITS.some(x=>x.hex===n&&x.side==='B'))))gr.contact=t;
    if(gr.landed&&((cur<=gr.landed*(SCN.breakAt||.5)&&gr.landed>=gr.total*.6)||(SCN.stall!==0&&gr.contact&&t-gr.contact>=(SCN.stall||4))||!cur)){gr.broken=true;for(const u of us)u.grp.withdraw=true;
     if(us.length){const txt=`Prisoners and patrols report that a ${SCN.adj.R} attack has broken. ${us.length} unit${us.length>1?'s are':' is'} falling back${SCN.island?' toward the beaches':''}.`;GAME.log.push({turn:t,side:'R',why:'sup',code:'EV',h:us[0].hex,txt});GAME.summary=(GAME.summary||'')+' '+txt}}}}
- const over=checkEnd(t);if(over){GAME.over=over;GAME.phase='over';GAME.log.push({turn:t,side:over.winner||'X',why:'pact',code:'END',h:0,txt:SCN?`${SCN.title}: ${over.level.toLowerCase()}. ${over.reason}`:`${over.winner?`${sideName(over.winner)} ${over.level.toLowerCase()}`:'Draw'}. ${over.reason}`});GAME.summary=SCN?`Game over. ${SCN.title}: ${over.level.toLowerCase()}.`:`Game over. ${over.winner?`${sideName(over.winner)} ${over.level.toLowerCase()}.`:'A draw.'}`;refreshPlans();renderLog();uiPhase();paint();showEnd();saveGame();return}
+ const over=checkEnd(t);if(over){GAME.over=over;if(SCN&&SCN.campaign)campRecord(over);GAME.phase='over';GAME.log.push({turn:t,side:over.winner||'X',why:'pact',code:'END',h:0,txt:SCN?`${SCN.title}: ${over.level.toLowerCase()}. ${over.reason}`:`${over.winner?`${sideName(over.winner)} ${over.level.toLowerCase()}`:'Draw'}. ${over.reason}`});GAME.summary=SCN?`Game over. ${SCN.title}: ${over.level.toLowerCase()}.`:`Game over. ${over.winner?`${sideName(over.winner)} ${over.level.toLowerCase()}.`:'A draw.'}`;refreshPlans();renderLog();uiPhase();paint();showEnd();saveGame();return}
  if(SCN&&GAME.opOf&&GAME.opOf[t+1]!==undefined&&GAME.opOf[t+1]!==GAME.opOf[t]){let rf=0,st=0;const dB=supplyOf('B'),dR=supplyOf('R');
   for(const u of UNITS){if(u.side==='B'&&u.red&&dB[u.hex]<=SUPPLY_RANGE){u.red=false;rf++}if(u.side==='R'&&dR[u.hex]>SUPPLY_RANGE){u.dead=true;st++}u.oos=0;u.halt=null}UNITS=UNITS.filter(u=>!u.dead);
   const op=SCN.ops[GAME.opOf[t+1]],txt=`${SCN.island?'Weeks pass. ':''}${op.name} begins on ${dateOf(t+1)}. ${rf} reduced unit${rf===1?'':'s'} refitted${st?`, and ${st} cut-off ${SCN.adj.R} unit${st>1?'s':''} ${SCN.island?'starved':'surrendered'}`:''}.`;
