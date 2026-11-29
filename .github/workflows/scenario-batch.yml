@@ -6,10 +6,10 @@ on:
   workflow_dispatch:
     inputs:
       scenario:
-        description: 'Scenario id (normandy, tunisia, bulge)'
+        description: 'Scenario id (normandy, tunisia, bulge, sicily, italy)'
         default: 'normandy'
       mode:
-        description: 'Player side: ai (the computer plays it), static (it holds in place) or drop (static, airborne set down deep inland)'
+        description: 'Player side: ai (the computer plays it), static (it holds in place), drop (static, airborne set down deep inland) or push (marches on the nearest scorecard town)'
         default: 'ai'
 
 permissions:

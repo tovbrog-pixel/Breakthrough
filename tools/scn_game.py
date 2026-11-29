@@ -2,7 +2,8 @@
 usage: python tools/scn_game.py SCENARIO SEED MODE OUT.json [CHROME]
 MODE: static = the player's units hold where they stand or arrive and attack when the odds allow
          ai     = the game's own computer player moves the player's side
-         drop   = static, with the airborne divisions set down beside German units deep inland (tests cut-off airborne)"""
+         drop   = static, with the airborne divisions set down beside German units deep inland (tests cut-off airborne)
+         push   = a simple attacker: each unit marches on the nearest enemy-held scorecard town, artillery follows, and units attack when the odds allow"""
 import asyncio, json, os, sys
 from playwright.async_api import async_playwright
 SCNID = sys.argv[1]; SEED = int(sys.argv[2]); US = sys.argv[3]; OUT = sys.argv[4]
@@ -10,6 +11,16 @@ CHROME = sys.argv[5] if len(sys.argv) > 5 else '/usr/bin/google-chrome'
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = 'file://' + os.path.join(root, 'build', 'demo.html')
 INIT = """(()=>{let a=%d>>>0;Math.random=function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}})()""" % SEED
+
+PUSH = """()=>{const U=__d.units,S=__d.SCN,G=__d.GAMEX,M=__d.map,d=__d.dist;
+ const objs=new Set([...(S.hist||[]).filter(b=>b.town).map(b=>b.town),...(S.need||[])]);
+ const pick=f=>M.setts.filter(s=>G.ctrl[s.center]!==1&&f(s)).map(s=>s.center);
+ const obj=pick(s=>objs.has(s.name)),any=pick(()=>true),foes=U.filter(u=>u.side==='R').map(u=>u.hex),load=new Map();
+ const mine=U.filter(u=>u.side==='B'&&u.type!=='art');
+ for(const u of mine){const cand=obj.length?obj:any.length?any:foes;let best=-1,bs=1e9;
+  for(const h of cand){const sc=d(u.hex,h)+(load.get(h)||0)*2;if(sc<bs){bs=sc;best=h}}
+  if(best<0)continue;load.set(best,(load.get(best)||0)+1);u.ord=best===u.hex?null:{wps:[best]}}
+ for(const u of U.filter(u=>u.side==='B'&&u.type==='art')){const f=mine.slice().sort((a,b)=>d(a.hex,u.hex)-d(b.hex,u.hex))[0];u.ord=f&&d(f.hex,u.hex)>1?{wps:[f.hex]}:null}}"""
 
 async def settle(pg):
     for _ in range(3000):
@@ -35,6 +46,7 @@ async def main():
         for _ in range(60):
             if await pg.evaluate("()=>!!__d.GAMEX.over"): break
             if US == 'ai': await pg.evaluate("()=>__d.aiPlot('B')")
+            if US == 'push': await pg.evaluate(PUSH)
             await pg.evaluate("()=>__d.execute()"); await settle(pg)
             if await pg.evaluate("()=>__d.GAMEX.phase") == 'combat':
                 await pg.evaluate("()=>__d.aiAttacks('B')"); await pg.evaluate("()=>__d.resolve()"); await settle(pg)
