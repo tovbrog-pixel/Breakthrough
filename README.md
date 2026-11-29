@@ -2,7 +2,7 @@
 
 A simplified hex wargame in the style of the early Avalon Hill games, in one HTML file (`index.html`). Open it in a browser to play.
 
-Scenarios: random maps, the Mediterranean campaign (five desert offensives, Torch to Tunis, Sicily, then Salerno to Rome), Guadalcanal, Normandy, the Battle of the Bulge, and the Six Day War of June 1967 (Sinai, the West Bank and the Golan on one map, with ceasefires that come front by front). Sicily and Salerno to Rome can also be played on their own from their historical start.
+Scenarios: random maps, the Mediterranean campaign (five desert offensives, Torch to Tunis, Sicily, then Salerno to Rome), Guadalcanal, Normandy, the Battle of the Bulge, the Fall of Berlin, and the Six Day War of June 1967 (Sinai, the West Bank and the Golan on one map, with ceasefires that come front by front). Sicily and Salerno to Rome can also be played on their own from their historical start.
 
 ## Test batches
 
