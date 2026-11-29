@@ -207,6 +207,7 @@ ul.log{list-style:none;margin:0;padding:0;display:grid;gap:4px}
         <p>The coastal ranges of Algeria, the Aurès and the two Tunisian dorsals are djebel: mountains crossed only at the passes, such as Kasserine, Faïd and Fondouk. The Medjerda valley, the high plateaus and the Sahel along the east coast are open. The chotts in the south are salt flats no army can cross, so the coast road at Gabès and the Tebaga Gap are the only ways north from Libya.</p>
         <p>You trace supply to the west edge and to the ports you hold: Algiers, Bougie, Philippeville and Bône, later Sousse, Sfax and Gabès. The Eighth Army also draws on its road from Tripoli at Medenine from mid-February. The Axis lives on the Tunisian ports, plus the road from Tripoli until it falls on 23 January.</p>
         <p>Axis attacks more than 15 hexes from an Axis-held port go in at half strength for lack of fuel. Axis units in towns, hills and djebel do not fall back: a retreat result costs them a step instead. Cut off, they hold out four turns, then lose a step each turn. Allied aircraft give your battles outside the djebel one column from 1 March. If the Axis holds Bône or Constantine for two turns running, you lose.</p>
+        <p>Reinforcements by sea land at a named port. If the enemy holds that port, they sail for the nearest port their side still holds and arrive a turn late. The Allies use Algiers, Bougie, Philippeville and Bône; the Axis uses Tunis, Bizerte, Sousse, Sfax and Gabès. If every port is lost, the reinforcement never arrives.</p>
         <p>In the North Africa campaign this is the last chapter. Your Alamein result decides when the Eighth Army reaches Medenine, from eight days early to sixteen days late.</p>
       </div>
       <div id="tecNormandy" class="legend" hidden><h3>Normandy</h3>
@@ -911,6 +912,16 @@ function divertSpawn(d,t,evs){const side=d.side;if(!(SCN&&SCN.divert===side)||d.
  GAME.log.push({turn:t,side,why:'sup',code:'EV',h:pts[0],txt});GAME.summary=(GAME.summary||'')+' '+txt;
  evs.push({turn:t+late,side,arrive:[Object.assign({},d,{atHex:to.h,tries,blockedOnce:true})],txt:`${d.name} arrives after its detour.`});return null}
 const DIV={cancel:0};
+/* units due by sea at a port the enemy holds sail for another port their side holds and arrive a turn late */
+function portSpawn(d,t,evs){const side=d.side,P=SCN&&SCN.seaPorts&&SCN.seaPorts[side];
+ if(!P||d.atHex!==undefined||!Array.isArray(d.at)||!d.at.length||!d.at.every(x=>typeof x==='string'&&P.includes(x)))return divertSpawn(d,t,evs);
+ const me=code(side),en=side==='B'?'R':'B',occ=occMap(),stOf=n=>MAP.setts.find(x=>x.name===n),held=n=>{const st=stOf(n);return!!st&&GAME.ctrl[st.center]===me&&!(occ[st.center]&&occ[st.center]!==me)};
+ if(d.at.some(held))return spawnAt(d);
+ const h0=stOf(d.at[0]).center,alt=P.filter(n=>!d.at.includes(n)&&held(n)).sort((a,b)=>dist(stOf(a).center,h0)-dist(stOf(b).center,h0)),tries=(d.portTries||0)+1,lost=d.at.join(' and ');
+ if(alt.length&&tries<=3){const txt=`The ${SCN.names[en]} hold ${lost}. ${d.name} sails for ${alt[0]} and arrives a turn late.`;GAME.log.push({turn:t,side,why:'sup',code:'EV',h:h0,txt});GAME.summary=(GAME.summary||'')+' '+txt;
+  evs.push({turn:t+1,side,arrive:[Object.assign({},d,{at:[alt[0]],portTries:tries})],txt:`${d.name} lands at ${alt[0]}.`});return null}
+ GAME.log.push({turn:t,side,why:'sup',code:'EV',h:h0,txt:`${d.name} has no port left to land at: the ${SCN.names[en]} hold every one. It never arrives.`});DIV.cancel++;
+ if(GAME.isl)(GAME.isl.heldBack=GAME.isl.heldBack||[]).push({side,lab:d.lab,name:d.name,type:d.type,q:d.q,f:d.f,turn:t});GAME.summary=(GAME.summary||'')+` ${d.name} never arrives.`;return null}
 /* keep the computer's free units within reach of their own supply ports */
 function leashAI(side){const lim=SCN.leash[side];if(!lim)return;const hd=headD(side);for(const u of UNITS){if(u.side!==side||u.grp||!u.ord||!u.ord.wps||!u.ord.wps.length)continue;const dest=u.ord.wps[u.ord.wps.length-1];if(hd[dest]>lim&&hd[dest]>hd[u.hex])u.ord=null}}
 /* the landing plan: each force comes ashore at the port you chose, at that port's risk */
@@ -927,7 +938,7 @@ function scnEvents(t){const out=[],evs=GAME.events||[];
  for(let i=0;i<evs.length;i++){const ev=evs[i];if(ev.turn!==t||ev.done)continue;ev.done=true;
   if(ev.withdraw)for(const l of ev.withdraw){const u=UNITS.find(x=>x.lab===l&&x.side===ev.side);if(u){if(GAME.isl)GAME.isl.sOut[u.side]+=stepsNow(u);u.dead=true;PLANS.delete(u)}}
   UNITS=UNITS.filter(u=>!u.dead);let h=0;
-  if(ev.arrive)for(const d of ev.arrive){const u=divertSpawn(d,t,evs);if(u){u.moveStart=u.hex;u.start=u.hex;h=u.hex}}
+  if(ev.arrive)for(const d of ev.arrive){const u=portSpawn(d,t,evs);if(u){u.moveStart=u.hex;u.start=u.hex;h=u.hex}}
   if(ev.air==='on'&&GAME.isl)GAME.isl.airFrom=t;
   if(ev.airOff&&GAME.isl)GAME.isl.airOff=t+ev.airOff-1;
   if(ev.fort)for(const ll of ev.fort){const fh=hexLL(ll[0],ll[1],landH);if(!UNITS.some(u=>u.hex===fh&&u.side!==ev.side))MAP.fort[fh]=1}
@@ -943,7 +954,7 @@ function scnEvents(t){const out=[],evs=GAME.events||[];
    for(const u of UNITS)if(u.side!==ev.side&&dist(u.hex,ch)<=c.r){const nn=[];loseStep(u,nn);hit++}UNITS=UNITS.filter(u=>!u.dead);if(hit)out.push(`${hit} German unit${hit>1?'s':''} under the bombs lose a step.`)}
   if(ev.escape&&GAME.isl){const eh=hexLL(ev.escape.lon,49.0,landH);GAME.isl.esc={t,col:HX[eh].c,lost0:stepsLost('R'),steps:0,units:0}}
   if(ev.endAssaults){for(const u of UNITS)if(u.side==='R'&&u.grp&&!u.grp.withdraw)u.grp=null;for(const g of Object.values(GAME.isl.grp||{}))g.broken=true}
-  if(ev.txt&&!none&&!(ev.arrive&&ev.side==='R'&&(SCN.island||SCN.divert)&&!h)){GAME.log.push({turn:t,side:ev.side,why:'sup',code:ev.arrive?'IN':'EV',h,txt:ev.txt});out.push(ev.txt)}}
+  if(ev.txt&&!none&&!(ev.arrive&&!h&&((ev.side==='R'&&(SCN.island||SCN.divert))||SCN.seaPorts))){GAME.log.push({turn:t,side:ev.side,why:'sup',code:ev.arrive?'IN':'EV',h,txt:ev.txt});out.push(ev.txt)}}
  return out}
 /* the front: split the coast chain where it best separates Axis-held from Commonwealth-held towns */
 function frontsOf(cb){let best=0,bm=1e9;for(let k=0;k<=CHAIN.length;k++){let m=0;CHAIN.forEach((n,i)=>{if(i<k&&cb[n]==='cw')m++;if(i>=k&&cb[n]==='ax')m++});if(m<bm||(m===bm&&k>best&&0)){bm=m;best=k}}return{ax:best-1,cw:best}}
@@ -1062,7 +1073,7 @@ function loadIsland(id,opt={}){const S=SCENS[id];SCN=S;const Z=S.map==='ardennes
  flash(opt.resume?`Resumed ${S.title}, turn ${GAME.turn}.`:(S.flashMsg||'Guadalcanal. Read the briefing, then bring the division ashore.'));fitted=false;if(cw){fit();fitted=true}}
 /* ---- campaign record and saved games ---- */
 const SAVEK='breakthrough-save-v1';
-const VERSION='2026-11-29l';
+const VERSION='2026-11-29m';
 function snapshot(){const sc=!!SCN;return{v:1,ver:VERSION,mode:sc?'scn':'random',id:sc?SCN.id:null,seed:MAP.seed,tk:MAP.tk,camp:GAME.camp||null,turn:GAME.turn,maxTurn:GAME.maxTurn,phase:GAME.phase,
  ctrl:[...GAME.ctrl],ids:GAME.ids||null,start:GAME.start,tiers:GAME.tiers||null,fort:sc?[...MAP.fort]:null,pact:GAME.pact,vpAdj:GAME.vpAdj,countries:MAP.countries.map(c=>({gone:!!c.gone,owner:c.owner||0})),
  over:GAME.over||null,redMode:GAME.redMode,fog:opt.fog,summary:GAME.summary||'',log:GAME.log.slice(-400),
@@ -1671,6 +1682,7 @@ SCENS.tunisia={id:'tunisia',title:'Torch to Tunis',menu:'Torch to Tunis, Nov 194
  holdB:['Algiers','Bouira','Bougie','Bordj Bou Arréridj','Sétif','Djidjelli','Constantine','Philippeville','Batna','Biskra','Khenchela','Aïn Beïda','Guelma','Bône','La Calle','Souk Ahras','Tébessa',
   'Tabarka','Souk el Arba','Le Kef','Béja','Thala','Sbiba','Kasserine','Fériana','Gafsa','El Guettar','Sbeitla','Maktar','Siliana','Tozeur'],
  air:{side:'B',onTxt:'Allied air superiority',offTxt:'Contested skies: no Allied air support'},aggr:{side:'R',thr:2},starve:'R',starveAfter:4,breakAt:.4,stall:3,holdFast:'R',divert:'R',stretch:{R:15},leash:{R:12},
+ seaPorts:{B:['Bône','Philippeville','Bougie','Algiers'],R:['Tunis','Bizerte','Sousse','Sfax','Gabès']},
  supply:[{ll:[10.50,33.36],side:'R',until:[1943,0,23],name:'the road from Tripoli'},{ll:[10.50,33.36],side:'B',from:[1943,1,15],name:'the Eighth Army’s road from Tripoli'}],
  lose:{towns:['Bône','Constantine'],txt:'Axis troops have held Bône or Constantine for two turns running. The Allied base in Algeria is lost.'},
  status:'Torch to Tunis · 8 November 1942 to 13 May 1943 · 4-day, weekly, 2-day and 3-day turns · you command the Allies · one hex is 10 km',flashMsg:'Operation Torch. Read the briefing: the race for Tunis is on.',
