@@ -2,7 +2,7 @@
 
 A simplified hex wargame in the style of the early Avalon Hill games, in one HTML file (`index.html`). Open it in a browser to play.
 
-Scenarios: random maps, the North Africa campaign (five desert offensives, then Torch to Tunis), Guadalcanal, Normandy, and the Battle of the Bulge.
+Scenarios: random maps, the North Africa campaign (five desert offensives, then Torch to Tunis), Guadalcanal, Normandy, and the Battle of the Bulge, and the Six Day War of June 1967 (Sinai, the West Bank and the Golan on one map, with ceasefires that come front by front).
 
 ## Test batches
 

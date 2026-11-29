@@ -126,7 +126,7 @@ ul.log{list-style:none;margin:0;padding:0;display:grid;gap:4px}
   <h1>Breakthrough<span id="sub">Fog of war</span></h1>
   <div class="ctl">
     <label class="f" for="game">Game
-      <select id="game"><option value="random">Random map</option><option value="camp">North Africa campaign, 1940 to 1943</option><option value="compass">Compass, Dec 1940</option><option value="sonnenblume">Rommel’s first offensive, Mar 1941</option><option value="crusader">Crusader, Nov 1941</option><option value="gazala">Gazala, May 1942</option><option value="alamein">Second Alamein, Oct 1942</option><option value="tunisia">Torch to Tunis, 1942 to 1943</option><option value="guadal">Guadalcanal, 1942 to 1943</option><option value="normandy">Normandy, June to August 1944</option><option value="bulge">The Battle of the Bulge, 1944 to 1945</option></select>
+      <select id="game"><option value="random">Random map</option><option value="camp">North Africa campaign, 1940 to 1943</option><option value="compass">Compass, Dec 1940</option><option value="sonnenblume">Rommel’s first offensive, Mar 1941</option><option value="crusader">Crusader, Nov 1941</option><option value="gazala">Gazala, May 1942</option><option value="alamein">Second Alamein, Oct 1942</option><option value="tunisia">Torch to Tunis, 1942 to 1943</option><option value="guadal">Guadalcanal, 1942 to 1943</option><option value="normandy">Normandy, June to August 1944</option><option value="bulge">The Battle of the Bulge, 1944 to 1945</option><option value="sixday">The Six Day War, June 1967</option></select>
     </label>
   </div>
   <div class="ctl" id="rndCtl">
@@ -210,6 +210,13 @@ ul.log{list-style:none;margin:0;padding:0;display:grid;gap:4px}
         <p>Reinforcements by sea land at a named port. If the enemy holds that port, they sail for the nearest port their side still holds and arrive a turn late. The Allies use Algiers, Bougie, Philippeville and Bône; the Axis uses Tunis, Bizerte, Sousse, Sfax and Gabès. If every port is lost, the reinforcement never arrives.</p>
         <p>In the North Africa campaign this is the last chapter. Your Alamein result decides when the Eighth Army reaches Medenine, from eight days early to sixteen days late.</p>
       </div>
+      <div id="tecSixday" class="legend" hidden><h3>Sinai, the West Bank and the Golan</h3>
+        <p>Each turn covers 12 hours, day or night. The sand dunes of northern Sinai cost 3 on foot and 4 for vehicles, and they defend as clear ground, though armor attacks into them at half strength. Towns here are small; armor attacks them at full strength, and only cities and mountains halve it. The Mitla and Giddi passes are the only ways through the mountains to the southern canal crossings. The Golan escarpment is a line of mountain hexes broken at the Bnot Yaakov bridge and the road up to Qala. The Suez Canal and the Jordan are major rivers, crossed at the bridges and ferries.</p>
+        <p>Israeli aircraft rule the sky from the first morning. By day your battles get one column from them, except against cities, mountains and fortifications, and Arab attacks lose one. Arab units moving by day get no road bonus. At night nobody flies.</p>
+        <p>You may not cross the Suez Canal or the Jordan, or enter Lebanon. You trace supply to the cities of Israel. Egyptians trace supply over the canal, Jordanians and Syrians to the east edge. Arab units in towns hold out three turns cut off, others two.</p>
+        <p>On the afternoon of 6 June Field Marshal Amer ordered the Egyptian army out of Sinai. In the game the order comes on the night of 6 June, or a turn after you hold both El Arish and Abu Ageila if that comes sooner. Egyptian units then lose a grade of quality and head for the crossings at Qantara, Ismailia and Suez. Units that get across escape. The same night King Hussein orders his army back over the Jordan, and Jordanian units head for the Allenby, Damiya and Sheikh Hussein bridges.</p>
+        <p>Ceasefires come front by front. A front whose army breaks accepts at once, and the ceasefire takes effect at the end of the next turn: Jordan when you hold the Old City and three of Ramallah, Nablus, Jenin, Hebron, Jericho and Bethlehem, or when it has lost half its strength; Egypt when you reach the canal with its strength below 60 percent, or when its strength in Sinai falls below 25 percent; Syria when Quneitra falls, or at half strength. The UN also presses: from the night of 7 June for Egypt and Jordan and the night of 9 June for Syria, each night a front still fighting has a 25 percent chance of closing, rising 25 points every night. Once a front closes, neither side attacks there, though your troops may still move into towns the enemy has left. The game ends when every front is quiet, or on the night of 11 June.</p>
+      </div>
       <div id="tecNormandy" class="legend" hidden><h3>Normandy</h3>
         <p>Bocage, the small fields boxed in by high hedgerows, covers most of the country. It works like forest: units see only the next hex, defenders count double and armor attacks at half strength. The plain from Caen to Falaise and the country around Argentan are open. The marshes behind Utah and around Carentan are flooded.</p>
         <p>Allied aircraft fly every day. Your battles outside bocage and forest get one column from them. Until 15 July, battles within 9 km of the sea also get one column from naval gunfire.</p>
@@ -291,7 +298,7 @@ const code=s=>s==='B'?1:s==='R'?2:3;
 const pactOn=()=>!!(GAME.pact&&GAME.pact.active);
 const surpriseOf=()=>GAME.pact&&GAME.pact.surpriseTurn===GAME.turn?GAME.pact.brokenBy:null;
 const mayAttack=(side,tSide)=>tSide==='N'||(!pactOn()&&!(surpriseOf()&&surpriseOf()!==side));
-const rowL=i=>i<26?String.fromCharCode(65+i):String.fromCharCode(65+i-26).repeat(2);
+const rowL=i=>i<26?String.fromCharCode(65+i):i<52?String.fromCharCode(65+i-26).repeat(2):String.fromCharCode(65+i-52).repeat(3);
 const TNAME={clear:'Clear',forest:'Forest',hills:'Hills',mountain:'Mountains',marsh:'Marsh',lake:'Lake',town:'Town',city:'City'};
 const pk=(a,b)=>a<b?a*4096+b:b*4096+a;
 const ek=(a,b)=>a<b?a*65536+b:b*65536+a;
@@ -605,6 +612,7 @@ const FILLI={clear:'#e4e0a8',marsh:'#cdd6b2',forest:'#a2b97c',hills:'#dccb8c',mo
 const FILLN={clear:'#ebe7cc',marsh:'#d3d9bd',forest:'#c9d3a3',hills:'#ddd0a4',mountain:'#c2ad86',lake:'#a3c3d3',city:'#e3c5a8'};
 const FILLT={clear:'#ecdfb4',marsh:'#e2dcc0',forest:'#b9c992',hills:'#dcc38e',mountain:'#c6a676',lake:'#a6c4d2',city:'#e3c5a8'};
 const FILLD={clear:'#efdfb1',marsh:'#e7e0c3',forest:'#c3d09a',hills:'#e1c48c',mountain:'#caa673',lake:'#a9c6d3',city:'#e3c5a8'};
+const FILLS={clear:'#efe2bb',marsh:'#ecdcae',forest:'#c3d09a',hills:'#dfc690',mountain:'#c8a674',lake:'#a6c4d2',city:'#e3c5a8'};
 const FILL={clear:'#efe6c8',marsh:'#dfe4c0',forest:'#c3d09a',hills:'#e4ca91',mountain:'#caa673',lake:'#a7c6d6',city:'#e3c5a8'};
 const INK='#2b2116';
 function makeTexture(){const t=document.createElement('canvas');t.width=t.height=320;const c=t.getContext('2d'),r=mulberry32(1234);
@@ -632,7 +640,7 @@ function hedges(c,x,y,rnd){c.strokeStyle='#5b7234';c.lineWidth=1.05;const w=R*.4
  c.fillStyle='#4e6a2c';for(let k=0;k<5;k++){c.beginPath();c.arc(x+(rnd()-.5)*R*.95,y+(rnd()-.5)*R*.8,1.15,0,Math.PI*2);c.fill()}}
 function curveSeg(c,x1,y1,x2,y2,amp,k){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,o=(h2(k,k>>>7,77)-.5)*amp;c.moveTo(x1,y1);c.quadraticCurveTo((x1+x2)/2-dy/L*o,(y1+y2)/2+dx/L*o,x2,y2)}
 
-function renderMap(map,S){const F=map.desert?FILLD:map.island?FILLI:map.ardennes?FILLA:map.normandy?FILLN:map.tunisia?FILLT:FILL,isSea=h=>map.terr[h]==='lake'&&!(map.salt&&map.salt[h]);const cv=document.createElement('canvas');cv.width=Math.round(MAPW*S);cv.height=Math.round(MAPH*S);const c=cv.getContext('2d');c.scale(S,S);
+function renderMap(map,S){const F=map.desert?FILLD:map.island?FILLI:map.ardennes?FILLA:map.normandy?FILLN:map.tunisia?FILLT:map.sinai?FILLS:FILL,isSea=h=>map.terr[h]==='lake'&&!(map.salt&&map.salt[h]);const cv=document.createElement('canvas');cv.width=Math.round(MAPW*S);cv.height=Math.round(MAPH*S);const c=cv.getContext('2d');c.scale(S,S);
  const VX=new Float32Array(NV),VY=new Float32Array(NV);
  for(let v=0;v<NV;v++){const j=VT[v].hexes.length<3?.6:3.4;VX[v]=VT[v].x+(h2(v,1,map.seed)-.5)*j;VY[v]=VT[v].y+(h2(v,2,map.seed)-.5)*j}
  const poly=h=>{const cs=HX[h].corners;c.beginPath();for(let k=0;k<6;k++){const v=cs[k];k?c.lineTo(VX[v],VY[v]):c.moveTo(VX[v],VY[v])}c.closePath()};
@@ -651,7 +659,7 @@ function renderMap(map,S){const F=map.desert?FILLD:map.island?FILLI:map.ardennes
  for(let h=0;h<N;h++){const t=drawT(h);if(t==='forest'||t==='hills'||t==='mountain'){const r=mulberry32(map.seed*13+h);const x=HX[h].x+(r()-.5)*16,y=HX[h].y+(r()-.5)*16,g=c.createRadialGradient(x,y,0,x,y,R*.9);const col=t==='forest'?'90,120,50':'140,100,50';g.addColorStop(0,`rgba(${col},.16)`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(x-R,y-R,2*R,2*R)}}
  // symbols
  c.lineCap='round';
- for(let h=0;h<N;h++){const t=drawT(h);if(map.terr[h]==='town'||t==='city'||((map.desert||map.island||map.normandy||map.tunisia)&&t==='lake'))continue;if(map.normandy&&t==='forest'&&!map.wood[h]){hedges(c,HX[h].x,HX[h].y,mulberry32(map.seed*7+h*3));continue}symbols(c,t,HX[h].x,HX[h].y,mulberry32(map.seed*7+h*3))}
+ for(let h=0;h<N;h++){const t=drawT(h);if(map.terr[h]==='town'||t==='city'||((map.desert||map.island||map.normandy||map.tunisia||map.sinai)&&t==='lake'))continue;if(map.sinai&&t==='marsh'){const r=mulberry32(h*31+5);c.strokeStyle='rgba(150,112,58,.55)';c.lineWidth=1;for(let k=0;k<3;k++){const x=HX[h].x+(r()-.5)*R*1.1,y=HX[h].y+(r()-.5)*R*.9;c.beginPath();c.moveTo(x-6,y+1);c.quadraticCurveTo(x-2,y-3.5,x+1,y);c.quadraticCurveTo(x+3,y+2,x+6,y-1);c.stroke()}continue}if(map.normandy&&t==='forest'&&!map.wood[h]){hedges(c,HX[h].x,HX[h].y,mulberry32(map.seed*7+h*3));continue}symbols(c,t,HX[h].x,HX[h].y,mulberry32(map.seed*7+h*3))}
  // lake shores and city outlines
  const edgeStroke=(test,style,w)=>{c.strokeStyle=style;c.lineWidth=w;c.beginPath();for(const[k,ed]of G.edges){if(ed.hexes.length!==2)continue;const[a,b]=ed.hexes;if(test(a,b))curveSeg(c,VX[ed.a],VY[ed.a],VX[ed.b],VY[ed.b],1.4,k%1e6)}c.stroke()};
  edgeStroke((a,b)=>isSea(a)!==isSea(b),'#3d6d93',1.6);if(map.salt)edgeStroke((a,b)=>!!map.salt[a]!==!!map.salt[b]&&!isSea(a)&&!isSea(b),'#8a7650',1.4);
@@ -695,7 +703,7 @@ function renderMap(map,S){const F=map.desert?FILLD:map.island?FILLI:map.ardennes
   else{c.strokeStyle='rgba(246,238,214,.8)';c.lineWidth=1.6;c.beginPath();c.moveTo(X-R*.7,Y+(r()-.5)*8);c.lineTo(X+R*.7,Y+(r()-.5)*8);c.moveTo(X+(r()-.5)*8,Y-R*.6);c.lineTo(X+(r()-.5)*8,Y+R*.6);c.stroke();
    c.fillStyle='#8a3424';for(let k=0;k<11;k++){const w=3.5+r()*4.5,hh=3+r()*3.5,x=X+(r()-.5)*R*1.2,y=Y+(r()-.5)*R*1.05;c.save();c.translate(x,y);c.rotate((r()-.5)*.35);c.fillRect(-w/2,-hh/2,w,hh);c.restore()}}}}
  // grid
- c.strokeStyle='rgba(58,42,26,.5)';c.lineWidth=.85;c.beginPath();for(const[k,ed]of G.edges){if((map.desert||map.island||map.normandy||map.tunisia)&&ed.hexes.every(isSea))continue;curveSeg(c,VX[ed.a],VY[ed.a],VX[ed.b],VY[ed.b],1.3,k%1e6)}c.stroke();
+ c.strokeStyle='rgba(58,42,26,.5)';c.lineWidth=.85;c.beginPath();for(const[k,ed]of G.edges){if((map.desert||map.island||map.normandy||map.tunisia||map.sinai)&&ed.hexes.every(isSea))continue;curveSeg(c,VX[ed.a],VY[ed.a],VX[ed.b],VY[ed.b],1.3,k%1e6)}c.stroke();
  // labels
  const label=(txt,x,y,font,fill)=>{c.font=font;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.strokeStyle='rgba(244,236,212,.92)';c.lineWidth=3.6;c.strokeText(txt,x,y);c.fillStyle=fill;c.fillText(txt,x,y)};
  for(const s of map.setts){if(s.type==='obj'){const h=s.center;label(s.name,HX[h].x,HX[h].y+R*.55,'italic 11px "IM Fell English SC", Georgia, serif','#4a2c14');continue}if(s.type==='city'||s.type==='field'){let x=0,y=0;for(const h of s.hexes){x+=HX[h].x;y+=HX[h].y}x/=s.hexes.length;y/=s.hexes.length;label(s.name,x,y+2,'italic 17px "IM Fell English SC", Georgia, serif','#3b130b')}
@@ -709,6 +717,12 @@ function renderMap(map,S){const F=map.desert?FILLD:map.island?FILLI:map.ardennes
   c.fillStyle='rgba(60,90,130,.10)';for(let h=0;h<N;h++)if(map.beyond[h]){poly(h);c.fill()}
   for(const[n,lo,la]of BULGE.places){const[x,y]=GXb(lo,la);label(n,x,y,'italic 10.5px "IM Fell English", Georgia, serif','#3d2f1e')}
   for(const[n,lo,la]of BULGE.regions){const[x,y]=GXb(lo,la);label(n,x,y,'italic 15px "IM Fell English SC", Georgia, serif','rgba(74,44,20,.6)')}}
+ if(map.sinai){c.fillStyle='rgba(110,90,60,.13)';for(let h=0;h<N;h++)if(map.beyond[h]&&map.terr[h]!=='lake'){poly(h);c.fill()}
+  c.strokeStyle='rgba(74,44,20,.8)';c.lineWidth=1.8;c.setLineDash([9,3,1.6,3]);for(const b of SINAI.borders){c.beginPath();b.map(([lo,la])=>GXs(lo,la)).forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()}c.setLineDash([]);
+  c.strokeStyle='#6b2416';c.lineWidth=1.7;for(let h=0;h<N;h++)if(map.fort[h]){const X=HX[h].x,Y=HX[h].y,rr=R*.8;c.beginPath();for(let k=0;k<6;k++){const a=Math.PI/3*k;k?c.lineTo(X+rr*Math.cos(a),Y+rr*Math.sin(a)):c.moveTo(X+rr*Math.cos(a),Y+rr*Math.sin(a))}c.closePath();c.stroke();c.beginPath();for(let k=0;k<6;k++){const a=Math.PI/3*k+Math.PI/6,q=rr*.87;c.moveTo(X+q*Math.cos(a),Y+q*Math.sin(a));c.lineTo(X+(q+4.5)*Math.cos(a),Y+(q+4.5)*Math.sin(a))}c.stroke()}
+  for(const[n,lo,la]of SINAI.places){const[x,y]=GXs(lo,la);c.fillStyle=INK;c.beginPath();c.arc(x,y,1.8,0,Math.PI*2);c.fill();label(n,x,y+R*.42,'italic 10px "IM Fell English", Georgia, serif','#3d2f1e')}
+  for(const[n,lo,la]of SINAI.regions){const[x,y]=GXs(lo,la);label(n,x,y,'italic 15px "IM Fell English SC", Georgia, serif','rgba(74,44,20,.6)')}
+  for(const[n,lo,la,sz]of SINAI.seas){const[x,y]=GXs(lo,la);c.font=`italic ${sz}px "IM Fell English SC", Georgia, serif`;c.textAlign='center';c.textBaseline='middle';c.fillStyle='rgba(30,70,104,.78)';c.fillText(n,x,y)}}
  if(map.tunisia){for(const[n,lo,la]of TUN.places){const[x,y]=GXt(lo,la);c.fillStyle=INK;c.beginPath();c.arc(x,y,1.8,0,Math.PI*2);c.fill();label(n,x,y+R*.42,'italic 10px "IM Fell English", Georgia, serif','#3d2f1e')}
   for(const[n,lo,la]of TUN.regions){const[x,y]=GXt(lo,la);label(n,x,y,'italic 15px "IM Fell English SC", Georgia, serif','rgba(74,44,20,.6)')}
   for(const[n,lo,la,sz]of TUN.seas){const[x,y]=GXt(lo,la);c.font=`italic ${sz}px "IM Fell English SC", Georgia, serif`;c.textAlign='center';c.textBaseline='middle';c.fillStyle='rgba(30,70,104,.78)';c.fillText(n,x,y)}}
@@ -731,13 +745,13 @@ function renderMap(map,S){const F=map.desert?FILLD:map.island?FILLI:map.ardennes
  for(let col=0;col<COLS;col++)if(col===0||(col+1)%5===0){const x=M+R+col*1.5*R;c.fillText(String(col+1),x,M-16);c.fillText(String(col+1),x,MAPH-M+16)}
  for(let r=0;r<ROWS;r+=2){const y=M+H/2+r*H;c.fillText(rowL(r),M-18,y);c.fillText(rowL(r),MAPW-M+18,y)}
  const cx=MAPW-M-40,cy=M-24;c.save();c.translate(cx,cy);c.strokeStyle=INK;c.fillStyle=INK;c.lineWidth=1.1;c.beginPath();c.moveTo(0,-13);c.lineTo(4,4);c.lineTo(0,1);c.lineTo(-4,4);c.closePath();c.fill();c.beginPath();c.arc(0,0,9,0,Math.PI*2);c.stroke();c.font='italic 12px "IM Fell English", Georgia, serif';c.fillText('N',14,-8);c.restore();
- c.font='italic 13px "IM Fell English", Georgia, serif';c.textAlign='left';c.fillStyle='#4a3a26';c.fillText(map.tunisia?'Algeria and Tunisia, 1942 to 1943 · Algiers to Gabès · one hex is 10 km':map.normandy?'Normandy, summer 1944 · Cherbourg to Lisieux · one hex is 3 km':map.ardennes?'The Ardennes, December 1944 · the Meuse to the West Wall · one hex is 3 km':map.island?'Guadalcanal, the north coast · Cape Esperance to Taivu Point · one hex is about 1.2 km':map.desert?'The Western Desert · El Agheila to Alexandria · one hex is 15 km':`Sector map · seed ${map.seed} · ${THEMES[map.tk].name}`,M+2,MAPH-M+31);
- c.textAlign='right';c.fillText(map.tunisia?'Allied supply comes from the west edge and the Algerian ports, Axis supply through the Tunisian ports':map.normandy?'Allied supply comes over the beaches and through Cherbourg, German supply from the south and east edges':map.ardennes?'Americans trace supply to the north, west and south edges, Germans to the east edge':map.island?'Supply comes by sea: Americans through Red Beach and Kukum, Japanese through the beaches they hold':map.desert?'Axis supply comes from the west edge (Tripoli), Commonwealth supply from the east (the Nile Delta)':'Blue enters from the west edge, Red from the east',MAPW-M-2,MAPH-M+31);
+ c.font='italic 13px "IM Fell English", Georgia, serif';c.textAlign='left';c.fillStyle='#4a3a26';c.fillText(map.sinai?'Sinai, Israel, the West Bank and the Golan, June 1967 · the Suez Canal to Quneitra · one hex is 7 km':map.tunisia?'Algeria and Tunisia, 1942 to 1943 · Algiers to Gabès · one hex is 10 km':map.normandy?'Normandy, summer 1944 · Cherbourg to Lisieux · one hex is 3 km':map.ardennes?'The Ardennes, December 1944 · the Meuse to the West Wall · one hex is 3 km':map.island?'Guadalcanal, the north coast · Cape Esperance to Taivu Point · one hex is about 1.2 km':map.desert?'The Western Desert · El Agheila to Alexandria · one hex is 15 km':`Sector map · seed ${map.seed} · ${THEMES[map.tk].name}`,M+2,MAPH-M+31);
+ c.textAlign='right';c.fillText(map.sinai?'Israeli supply comes from the cities of Israel, Egyptian supply over the canal, Jordanian and Syrian from the east edge':map.tunisia?'Allied supply comes from the west edge and the Algerian ports, Axis supply through the Tunisian ports':map.normandy?'Allied supply comes over the beaches and through Cherbourg, German supply from the south and east edges':map.ardennes?'Americans trace supply to the north, west and south edges, Germans to the east edge':map.island?'Supply comes by sea: Americans through Red Beach and Kukum, Japanese through the beaches they hold':map.desert?'Axis supply comes from the west edge (Tripoli), Commonwealth supply from the east (the Nile Delta)':'Blue enters from the west edge, Red from the east',MAPW-M-2,MAPH-M+31);
  c.save();c.globalCompositeOperation='multiply';c.fillStyle=c.createPattern(TEX,'repeat');c.fillRect(0,0,MAPW,MAPH);c.restore();
  return cv}
 
 /* ================= scenarios: North Africa, the attacker is always the player ================= */
-const NAT={us:{face:'#93a9ba',gface:'#b9c3c8',ink:'#14212d',box:'#c9d6df',sc:'#1f456b'},jp:{face:'#d99a6c',gface:'#e6c0a4',ink:'#2a1206',box:'#f0d0b8',sc:'#8a3412'},cw:{face:'#d9a273',gface:'#e8c9ab',ink:'#2a1608',box:'#f2d6bd',sc:'#8a4416'},it:{face:'#aebb86',gface:'#ccd4b0',ink:'#1b240c',box:'#dde4c4',sc:'#3c5216'},de:{face:'#a6abaa',gface:'#c7cbca',ink:'#121618',box:'#dadddc',sc:'#353d42'},fr:{face:'#a9b2d4',gface:'#c9cfe4',ink:'#141a30',box:'#d5daee',sc:'#2a3a78'}};
+const NAT={us:{face:'#93a9ba',gface:'#b9c3c8',ink:'#14212d',box:'#c9d6df',sc:'#1f456b'},jp:{face:'#d99a6c',gface:'#e6c0a4',ink:'#2a1206',box:'#f0d0b8',sc:'#8a3412'},cw:{face:'#d9a273',gface:'#e8c9ab',ink:'#2a1608',box:'#f2d6bd',sc:'#8a4416'},it:{face:'#aebb86',gface:'#ccd4b0',ink:'#1b240c',box:'#dde4c4',sc:'#3c5216'},de:{face:'#a6abaa',gface:'#c7cbca',ink:'#121618',box:'#dadddc',sc:'#353d42'},fr:{face:'#a9b2d4',gface:'#c9cfe4',ink:'#141a30',box:'#d5daee',sc:'#2a3a78'},il:{face:'#a7bfd8',gface:'#c8d6e4',ink:'#0f2238',box:'#d9e5f1',sc:'#1d4c86'},eg:{face:'#d8b77a',gface:'#e6d2ac',ink:'#2b1d07',box:'#f0e2c4',sc:'#7a5414'},jo:{face:'#c99a8c',gface:'#dcbcb2',ink:'#2a110b',box:'#ecd3cb',sc:'#7d2e1e'},sy:{face:'#b9a7c4',gface:'#d1c5d9',ink:'#1e1226',box:'#e2d9e8',sc:'#4f2f63'},iq:{face:'#a9c0a2',gface:'#c6d4c1',ink:'#13230f',box:'#d9e5d5',sc:'#2f5a26'}};
 const U=(side,nat,type,q,lab,name,at,o={})=>Object.assign({side,nat,type,q,lab,name,at,sz:'X'},o);
 const FAC=d=>d.nat==='cw'?'cw':'ax',FACN={cw:'Commonwealth',ax:'Axis'};
 const CHAIN=['El Agheila','Mersa Brega','Agedabia','Benghazi','Barce','Derna','Gazala','Tobruk','Bardia','Sollum','Sidi Barrani','Mersa Matruh','El Alamein','Alexandria'];
@@ -870,8 +884,8 @@ const SCENS={
 let SCN=null;
 const homeW=s=>SCN?SCN.home[s]==='W':s==='B';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const dateOf=t=>{const d=GAME.dates&&GAME.dates[t]?GAME.dates[t]:new Date(Date.UTC(SCN.start[0],SCN.start[1],SCN.start[2]+7*(t-1)));return`${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`};
-const tnm=(t,h)=>MAP&&MAP.tunisia?({clear:'Plain and steppe',forest:'Cork forest',hills:'Hills',mountain:'Djebel',marsh:'Marsh',lake:h!==undefined&&MAP.salt[h]?'Chott (salt flat)':'Sea',town:'Town',city:'City'}[t]||TNAME[t]):MAP&&MAP.normandy?({clear:'Open fields',forest:h!==undefined&&MAP.wood[h]?'Forest':'Bocage',hills:'Hills',marsh:'Flooded marsh',lake:'Sea',town:'Town',city:'City'}[t]||TNAME[t]):MAP&&MAP.ardennes?({clear:'Open farmland',forest:'Forest',hills:'Hills',marsh:'High fen',town:'Town',city:'Town'}[t]||TNAME[t]):MAP&&MAP.island?({clear:'Kunai grass and plantation',forest:'Jungle',hills:'Kunai ridge',mountain:'Mountains',marsh:'Swamp',lake:'Sea'}[t]||TNAME[t]):MAP&&MAP.desert?(t==='lake'?(h!==undefined&&MAP.salt[h]?'Qattara Depression':'Sea'):{clear:'Desert',hills:'Broken ground',marsh:'Salt marsh'}[t]||TNAME[t]):TNAME[t];
+const dateOf=t=>{const d=GAME.dates&&GAME.dates[t]?GAME.dates[t]:new Date(Date.UTC(SCN.start[0],SCN.start[1],SCN.start[2]+7*(t-1)));return`${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}${SCN&&SCN.hours?(d.getUTCHours()>=18?', night':', day'):''}`};
+const tnm=(t,h)=>MAP&&MAP.sinai?({clear:'Desert and plain',forest:'Orchards',hills:'Hills',mountain:'Mountains',marsh:'Sand dunes',lake:h!==undefined&&MAP.inl[h]?'Lake':'Sea',town:'Town',city:'City'}[t]||TNAME[t]):MAP&&MAP.tunisia?({clear:'Plain and steppe',forest:'Cork forest',hills:'Hills',mountain:'Djebel',marsh:'Marsh',lake:h!==undefined&&MAP.salt[h]?'Chott (salt flat)':'Sea',town:'Town',city:'City'}[t]||TNAME[t]):MAP&&MAP.normandy?({clear:'Open fields',forest:h!==undefined&&MAP.wood[h]?'Forest':'Bocage',hills:'Hills',marsh:'Flooded marsh',lake:'Sea',town:'Town',city:'City'}[t]||TNAME[t]):MAP&&MAP.ardennes?({clear:'Open farmland',forest:'Forest',hills:'Hills',marsh:'High fen',town:'Town',city:'Town'}[t]||TNAME[t]):MAP&&MAP.island?({clear:'Kunai grass and plantation',forest:'Jungle',hills:'Kunai ridge',mountain:'Mountains',marsh:'Swamp',lake:'Sea'}[t]||TNAME[t]):MAP&&MAP.desert?(t==='lake'?(h!==undefined&&MAP.salt[h]?'Qattara Depression':'Sea'):{clear:'Desert',hills:'Broken ground',marsh:'Salt marsh'}[t]||TNAME[t]):TNAME[t];
 const STRETCH=28;
 let HDC={k:''};
 function headD(side){const k=`${GAME.turn}|${GAME.phase}|${UNITS.length}`;if(HDC.k!==k)HDC={k};if(HDC[side])return HDC[side];
@@ -885,15 +899,15 @@ function headD(side){const k=`${GAME.turn}|${GAME.phase}|${UNITS.length}`;if(HDC
 const stretched=u=>!!(MAP&&GAME.ctrl&&u.side!=='N'&&(MAP.desert?headD(u.side)[u.hex]>STRETCH:!!(SCN&&SCN.stretch&&SCN.stretch[u.side])&&headD(u.side)[u.hex]>SCN.stretch[u.side]));
 function placeNear(h0,side){const occ=occMap(),cnt=new Map();for(const u of UNITS)cnt.set(u.hex,(cnt.get(u.hex)||0)+1);const cap=h=>MAP.terr[h]==='city'?3:2;
  const ez=zocOf(side==='B'?'R':'B',null,true);let best=-1,bs=1e9;
- for(let h=0;h<N;h++){if(MAP.terr[h]==='lake'||(occ[h]&&occ[h]!==code(side))||(cnt.get(h)||0)>=cap(h))continue;const s=dist(h,h0)+(ez[h]?3:0);if(s<bs){bs=s;best=h}}return best}
+ for(let h=0;h<N;h++){if(MAP.terr[h]==='lake'||(occ[h]&&occ[h]!==code(side))||(cnt.get(h)||0)>=cap(h))continue;const s=dist(h,h0)+(ez[h]&&!(SCN&&SCN.sixday)?3:0);if(s<bs){bs=s;best=h}}return best}
 const landH=h=>MAP.terr[h]!=='lake';
 function spawn(d,ids,xf){const side=d.side,fac=FAC(d),list=Array.isArray(d.at)&&(typeof d.at[0]==='string'||Array.isArray(d.at[0])),pts=list?d.at:[d.at];let h0=d.atHex!==undefined?d.atHex:-1;const occ=occMap(),ez=zocOf(side==='B'?'R':'B',null,true),me=code(side);
  for(let i=0;i<pts.length&&h0<0;i++){const p=pts[i],last=i===pts.length-1;
-  if(typeof p==='string'){const st=MAP.setts.find(x=>x.name===p);if(!st)continue;if(GAME.ctrl[st.center]===me&&!(occ[st.center]&&occ[st.center]!==me)){h0=st.center;break}if(list)continue;const t=(MAP.island?GUADAL:MAP.ardennes?BULGE:MAP.normandy?NORM:MAP.tunisia?TUN:DESERT).towns.find(x=>x.n===p);const[lo,la]=xf?xf(t.ll,fac):t.ll;h0=hexLL(lo,la,landH);break}
+  if(typeof p==='string'){const st=MAP.setts.find(x=>x.name===p);if(!st)continue;if(GAME.ctrl[st.center]===me&&!(occ[st.center]&&occ[st.center]!==me)){h0=st.center;break}if(list)continue;const t=(MAP.island?GUADAL:MAP.ardennes?BULGE:MAP.normandy?NORM:MAP.tunisia?TUN:MAP.sinai?SINAI:DESERT).towns.find(x=>x.n===p);const[lo,la]=xf?xf(t.ll,fac):t.ll;h0=hexLL(lo,la,landH);break}
   else{const[lo,la]=xf?xf(p,fac):p;const hh=hexLL(lo,la,landH);if(list&&!last&&((occ[hh]&&occ[hh]!==me)||ez[hh]))continue;h0=hh;break}}
  if(h0<0){const edge=homeW(side)?0:COLS-1;h0=nearHex(M+R+edge*1.5*R,MAPH/2,h=>HX[h].c===edge&&landH(h))}
  const h=placeNear(h0,side);if(h<0)return null;
- const u={side,nat:d.nat,type:d.type,q:d.q,f:(d.f||QF[d.type][d.q]).slice(),id:ids[side]++,lab:d.lab,name:d.name,sz:d.sz,hex:h};if(d.rng)u.rng=d.rng;if(d.carry)u.carry=d.carry;if(d.abn)u.abn=true;if(d.red)u.red=true;
+ const u={side,nat:d.nat,type:d.type,q:d.q,f:(d.f||QF[d.type][d.q]).slice(),id:ids[side]++,lab:d.lab,name:d.name,sz:d.sz,hex:h};if(d.rng)u.rng=d.rng;if(d.fr)u.fr=d.fr;if(GAME.isl&&GAME.isl.fIn&&side==='R')GAME.isl.fIn[frOf(u)]+=stepsNow(u);if(d.carry)u.carry=d.carry;if(d.abn)u.abn=true;if(d.red)u.red=true;
  if(d.grp){const g=d.grp;u.grp={route:(g.route||[]).map(ll=>hexLL(ll[0],ll[1],landH)),wp:0,target:typeof g.target==='string'?MAP.setts.find(x=>x.name===g.target).center:g.target?hexLL(g.target[0],g.target[1],landH):h,hold:!!g.hold,flee:!!g.flee,ap:g.ap||'',gid:g.gid||'',home:g.home?hexLL(g.home[0],g.home[1],landH):h}}
  UNITS.push(u);if(GAME.isl){GAME.isl.sIn[side]+=stepsNow(u);if(u.grp&&u.grp.gid&&GAME.isl.grp&&GAME.isl.grp[u.grp.gid])GAME.isl.grp[u.grp.gid].landed+=stepsNow(u)}return u}
 /* reinforcements whose entry points are overrun turn along the edge, or switch edges, and arrive late */
@@ -945,6 +959,8 @@ function scnEvents(t){const out=[],evs=GAME.events||[];
   let none=false;if(ev.assault){const c0=DIV.cancel;launchAssault(ev.assault,t,evs);none=DIV.cancel-c0>=SCN.assaults[ev.assault].pool.length}
   if(ev.evac)doEvac(ev.evac);
   if(ev.retreatAll)orderRetreat(ev.retreatAll);
+  if(ev.amer){const tx=sdwAmer(t);if(tx)out.push(tx)}
+  if(ev.jwd){const tx=sdwJordan(t);if(tx)out.push(tx)}
   if(ev.order){const o=ev.order,I=GAME.isl,us=UNITS.filter(u=>u.side===ev.side&&o.labs.includes(u.lab));I.grp=I.grp||{};I.assaults=I.assaults||[];
    const tg=typeof o.target==='string'?MAP.setts.find(x=>x.name===o.target).center:hexLL(o.target[0],o.target[1],landH),rt=(o.route||[]).map(ll=>hexLL(ll[0],ll[1],landH)),tot=us.reduce((a,u)=>a+stepsNow(u),0);
    I.grp[o.gid]={landed:tot,total:tot,contact:0,broken:!us.length};I.assaults.push({id:o.gid,turn:t,approaches:[o.ap||o.gid]});
@@ -968,8 +984,8 @@ function scnEnd(t){if(SCN.ops)return islandEnd(t);const A=SCN.att,D=A==='B'?'R':
  if(t<GAME.maxTurn)return null;
  for(const[i,tr]of GAME.tiers.entries())if(tr.hold.every(held))return{winner:i<2?A:null,level:tr.lvl,reason:tr.txt||`You hold ${tr.hold.join(' and ')}.`};
  return{winner:D,level:'Failed',reason:`You did not take ${GAME.tiers[2].hold.join(' and ')}.`}}
-const H0=Date.UTC(1944,11,16),hDay=d=>Math.round(((d instanceof Date?d.getTime():Date.UTC(d[0],d[1],d[2]))-H0)/864e5),hFmt=n=>{const d=new Date(H0+n*864e5);return`${d.getUTCDate()} ${MON[d.getUTCMonth()]}`};
-const endDay=t=>t<1?-1:hDay(GAME.dates[t])+SCN.ops[GAME.opOf[t]].days-1;
+const H0=Date.UTC(1944,11,16),hDay=d=>{const T=d instanceof Date?d.getTime():Date.UTC(d[0],d[1],d[2],d[3]||0);return SCN&&SCN.hours?Math.floor((T-H0-216e5)/(SCN.hours*36e5)):Math.round((T-H0)/864e5)},hFmt=n=>{if(SCN&&SCN.hours){const d=new Date(H0+216e5+n*SCN.hours*36e5);return`${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCHours()>=18?'night':'day'}`}const d=new Date(H0+n*864e5);return`${d.getUTCDate()} ${MON[d.getUTCMonth()]}`};
+const endDay=t=>t<1?-1:SCN.hours?hDay(GAME.dates[Math.min(t,GAME.dates.length-1)]):hDay(GAME.dates[t])+SCN.ops[GAME.opOf[t]].days-1;
 function meuseD(){if(MAP._md)return MAP._md;const d=new Array(N).fill(99),q=[],mt=MAP.setts.filter(x=>SCN.meuse.includes(x.name)).map(x=>x.center);
  for(let h=0;h<N;h++)if(MAP.beyond[h]||mt.includes(h)){d[h]=0;q.push(h)}
  for(let k=0;k<q.length;k++)for(const n of HX[q[k]].nb)if(d[n]>d[q[k]]+1){d[n]=d[q[k]]+1;q.push(n)}return MAP._md=d}
@@ -999,7 +1015,7 @@ function campRecord(o){const Z=SCN.map==='normandy'?DZN:SCN.map==='ardennes'?DZA
   held:MAP.setts.filter(st=>GAME.ctrl[st.center]===1).map(st=>st.name),heldBack:GAME.isl.heldBack||[],escaped:(GAME.isl.esc&&GAME.isl.esc.list)||[],units:UNITS.map(u=>({side:u.side,lab:u.lab,name:u.name,type:u.type,q:u.q,f:u.f,red:!!u.red,ll:ll(u.hex)}))};
  GAME.isl.record=rec;try{localStorage.setItem(`breakthrough-${SCN.campaign}-v1`,JSON.stringify(rec))}catch(e){}}
 function histCard(fin){const I=GAME.isl,hb=I.hb||{fell:{},since:{},cut:false,minD:99},now=fin?999:endDay(GAME.turn-1);
- return SCN.hist.map(b=>{const W=b.w||2;const f=b.town?hb.fell[b.town]:undefined,sn=b.town?(b.town in hb.since?hb.since[b.town]:-1):0,d=b.d?hDay(b.d):0;let you='',r=null,lbl=b.lbl,hist=b.hist;
+ return SCN.hist.map(b=>{const W=b.w||SCN.histW||2;const f=b.town?hb.fell[b.town]:undefined,sn=b.town?(b.town in hb.since?hb.since[b.town]:-1):0,d=b.d?hDay(b.d):0;let you='',r=null,lbl=b.lbl,hist=b.hist;
   if(b.k==='cut'){if(f!==undefined){you=`Taken ${hFmt(f)}`;r=-1}else if(hb.cut){you='Cut off but held';r=fin?0:null}else{you=fin?'Never cut off':'Not cut off';r=fin?1:null}}
   else if(b.k==='falls'){if(f!==undefined){you=`Lost ${hFmt(f)}`;r=f<d?-1:f<=d+W?0:1}else{you='Held';r=fin||now>d+W?1:null}}
   else if(b.k==='never'){if(f!==undefined){you=`Lost ${hFmt(f)}`;r=-1}else{you='Held';r=fin?0:null}}
@@ -1011,10 +1027,12 @@ function histCard(fin){const I=GAME.isl,hb=I.hb||{fell:{},since:{},cut:false,min
   else if(b.k==='clear'){if(hb.clear!==undefined){you=`Last Axis unit gone ${hFmt(hb.clear)}`;r=hb.clear<d-W?1:hb.clear<=d+W?0:-1}else{const n=UNITS.filter(u=>u.side==='R').length;you=`${n} Axis unit${n===1?'':'s'} still fighting`;r=fin?-1:null}}
   else if(b.k==='take'){lbl=`${b.town} taken`;hist=`${hFmt(d)}${b.note?`, ${b.note}`:''}`;
    if(sn!==null&&sn!==-1){you=`Taken ${hFmt(sn)}`;r=sn<d-W?1:sn<=d+W?0:-1}else if(sn===-1&&f===undefined){you='Not yet taken';r=null}
-   else{you=fin?'Still German':'Not yet taken';r=fin||now>d+W?-1:null}}
+   else{you=fin?(SCN.still||'Still German'):'Not yet taken';r=fin||now>d+W?-1:null}}
   else if(b.k==='keep'){const l2=(hb.lost2||{})[b.town];if(l2!==undefined){you=`Lost ${hFmt(l2)}`;r=-1}else if(sn!==null&&sn!==-1){you='Held';r=fin?0:null}else{you='Not yet taken';r=fin?-1:null}}
   else if(b.k==='escape'){const E=I.esc;if(!E){you='The pocket has not formed yet';r=null}else{const rem=UNITS.filter(u=>u.side==='R').reduce((a,u)=>a+stepsNow(u),0),dead=stepsLost('R')-E.lost0,fr=E.steps/Math.max(1,E.steps+dead+rem);
     const shut=!b.gap||(()=>{const st=MAP.setts.find(x=>x.name===b.gap);return!!st&&GAME.ctrl[st.center]===1})();you=`${E.units} unit${E.units===1?'':'s'} escaped, ${Math.round(fr*100)}% of German strength${shut?'':'; the gap at '+b.gap+' never closed'}`;r=!fin?null:!shut?-1:fr<=b.lo?1:fr<=b.hi?0:-1}}
+  else if(b.k==='canal'){hist=b.hist;const c=hb.canal;if(c!==undefined){you=`Reached ${hFmt(c)}`;r=c<d-W?1:c<=d+W?0:-1}else{you='Not yet';r=fin||now>d+W?-1:null}}
+  else if(b.k==='destroy'){const J=I.fIn?I:{fIn:{eg:1},fEsc:{eg:0}},fd=Math.max(0,J.fIn.eg-J.fEsc.eg-frSteps('eg'))/Math.max(1,J.fIn.eg);you=`${Math.round(fd*100)}% of its strength destroyed or captured, ${J.fEsc.eg} steps got away`;r=!fin?null:fd>=b.hi?1:fd>=b.lo?0:-1}
   else if(b.k==='loss'){const R=stepsLost('R'),B=stepsLost('B'),q=R/Math.max(1,B),lo=b.lo||.67,hi=b.hi||1.5;you=`Germans lost ${R} steps, you lost ${B}`;r=!fin?null:q>=hi?1:q>=lo?0:-1}
   return{lbl,hist,you,r}})}
 function histEnd(){const c=histCard(true),up=c.filter(x=>x.r===1).length,dn=c.filter(x=>x.r===-1).length,ev=c.length-up-dn,sc=up-dn,held=n=>{const st=MAP.setts.find(x=>x.name===n);return!!st&&GAME.ctrl[st.center]===1};
@@ -1026,6 +1044,7 @@ function islandEnd(t){const I=GAME.isl;
  if(SCN.lose&&I.loseT&&t-I.loseT>=1)return{winner:'R',level:'Defeat',reason:SCN.lose.txt};
  if(SCN.beachDefeat&&I.beachT&&t-I.beachT>=1)return{winner:'R',level:'Defeat',reason:'German troops have held three of the five landing beaches for two turns running. The invasion has failed.'};
  if(SCN.island&&I.fieldLost&&t-I.fieldLost>=1)return{winner:'R',level:'Defeat',reason:'Japanese troops have held Henderson Field for two turns running. Without the field the island cannot be held.'};
+ if(SCN.sixday&&I.closed&&['eg','jo','sy'].every(f=>I.closed[f]))return histEnd();
  if(t<GAME.maxTurn)return null;if(SCN.hist)return histEnd();const held=n=>{const st=MAP.setts.find(x=>x.name===n);return!!st&&GAME.ctrl[st.center]===1},lost=stepsLost('B');
  for(const tr of GAME.tiers)if(tr.hold.every(held)&&(!tr.losses||lost<=SCN.baseLoss))return{winner:tr.lvl==='Short of history'?null:'B',level:tr.lvl,reason:tr.txt};
  return{winner:'R',level:'Failed',reason:SCN.fail}}
@@ -1050,21 +1069,22 @@ function loadScenario(id,opt={}){if(SCENS[id].ops)return loadIsland(id,opt);cons
  setMode();statusEl.textContent=`${camp?`Campaign, offensive ${camp.i+1} of ${CAMP.length} · `:''}${S.title} · ${S.date} · ${S.weeks} weekly turns · you command the ${S.names[S.att]} · one hex is 15 km`;
  document.getElementById('endDlg').hidden=true;refreshPlans();sel=-1;report(-1);renderLog();uiPhase();buildSheet();
  flash(opt.resume?`Resumed ${S.title}, turn ${GAME.turn}.`:`${S.title}. Read the briefing, then plot your first moves.`);fitted=false;if(cw){fit();fitted=true}}
-function loadIsland(id,opt={}){const S=SCENS[id];SCN=S;const Z=S.map==='ardennes'?DZA:S.map==='normandy'?DZN:S.map==='tunisia'?DZT:DZI;setGrid(Z.cols,Z.rows);mkZones();HDC={k:''};
- MAP=S.map==='ardennes'?buildArdennes():S.map==='normandy'?buildNormandy():S.map==='tunisia'?buildTunisia():buildIsland();SC.B=NAT[S.nat.B].sc;SC.R=NAT[S.nat.R].sc;
+function loadIsland(id,opt={}){const S=SCENS[id];SCN=S;const Z=S.map==='ardennes'?DZA:S.map==='normandy'?DZN:S.map==='tunisia'?DZT:S.map==='sinai'?DZS:DZI;setGrid(Z.cols,Z.rows);mkZones();HDC={k:''};
+ MAP=S.map==='ardennes'?buildArdennes():S.map==='normandy'?buildNormandy():S.map==='tunisia'?buildTunisia():S.map==='sinai'?buildSinai():buildIsland();SC.B=NAT[S.nat.B].sc;SC.R=NAT[S.nat.R].sc;
  const ctrl=new Int8Array(N);for(const st of MAP.setts)for(const h of st.hexes)ctrl[h]=S.holdB.includes(st.name)?1:2;
- GAME.dates=[null];GAME.opOf=[null];S.ops.forEach((o,i)=>{for(let k=0;k<o.turns;k++){GAME.dates.push(new Date(Date.UTC(o.date[0],o.date[1],o.date[2]+(o.days||S.days||2)*k)));GAME.opOf.push(i)}});
- const tOf=dt=>{const T=Date.UTC(dt[0],dt[1],dt[2]);for(let t=1;t<GAME.dates.length;t++)if(GAME.dates[t].getTime()+(S.ops[GAME.opOf[t]].days||S.days||2)*864e5>T)return t;return GAME.dates.length};
+ GAME.dates=[null];GAME.opOf=[null];S.ops.forEach((o,i)=>{for(let k=0;k<o.turns;k++){GAME.dates.push(new Date(o.hours?Date.UTC(o.date[0],o.date[1],o.date[2],6+o.hours*k):Date.UTC(o.date[0],o.date[1],o.date[2]+(o.days||S.days||2)*k)));GAME.opOf.push(i)}});
+ const tOf=dt=>{const T=Date.UTC(dt[0],dt[1],dt[2],dt[3]||0);for(let t=1;t<GAME.dates.length;t++)if(GAME.dates[t].getTime()+(S.hours?S.hours*36e5:(S.ops[GAME.opOf[t]].days||S.days||2)*864e5)>T)return t;return GAME.dates.length};
  const camp=opt.camp||null,prev=camp&&(camp.scores||[]).find(x=>x.id==='alamein'),sh=prev?({'Beat history':-8,'Matched history':0,'Short of history':8,'Failed':16}[prev.level]||0):0;
  GAME.events=(S.events||[]).map(e=>{const o=Object.assign({},e);if(prev&&e.eighth&&sh)o.date=[e.date[0],e.date[1],e.date[2]+sh];if(prev&&e.libya&&prev.level==='Beat history')o.arrive=(e.arrive||[]).map(d=>Object.assign({},d,{red:true}));return Object.assign(o,{turn:tOf(o.date)})});
  for(const sp of S.supply||[])MAP.ports.push({h:hexLL(sp.ll[0],sp.ll[1],landH),name:sp.name,major:true,fixed:sp.side,fromT:sp.from?tOf(sp.from):0,untilT:sp.until?tOf(sp.until):0});
 
  GAME.isl={airFrom:0,airOff:0,airTurns:0,fieldLost:0,fieldHeld:false,sIn:{B:0,R:0},sOut:{B:0,R:0},escaped:0,seed:Math.floor(Math.random()*1e9),assaults:[],navalT:S.naval?tOf(S.naval.until):0,dropFrom:S.drops?tOf(S.drops.from):0,dropTo:S.drops?tOf(S.drops.until):0,short:{},carpet:[]};
  UNITS=[];GAME.ctrl=ctrl;const ids={B:1,R:1};for(const d of S.units)spawn(d,ids,null);
- OFF=renderMap(MAP,S.map==='ardennes'?1.7:S.map==='normandy'?1.45:S.map==='tunisia'?1.3:1.5);
+ OFF=renderMap(MAP,S.map==='ardennes'?1.7:S.map==='normandy'?1.45:S.map==='tunisia'||S.map==='sinai'?1.3:1.5);
  Object.assign(GAME,{maxTurn:GAME.dates.length-1,over:null,start:{B:UNITS.filter(u=>u.side==='B').length,R:UNITS.filter(u=>u.side==='R').length},pact:{active:false,end:0,brokenBy:S.surpriseBy||null,surpriseTurn:S.surpriseBy?1:0},vpAdj:{1:0,2:0},ai:{B:{},R:{}},ids,turn:1,busy:false,phase:'orders',plotSide:'B',selHex:-1,sel:new Set(),pending:[],wpMode:false,log:[],summary:'',turnEvents:[],attacks:[],draft:null,bt:[],marks:[],ctrl,tiers:S.tiers.map(t=>Object.assign({},t)),camp:opt.camp||null,shifted:false,recorded:false,cseed:Math.floor(Math.random()*1e6)});ANIM=null;PREVIEW=[];GAME.carry=prev?`Your Alamein result (${prev.level.toLowerCase()}) carries forward: the Eighth Army arrives ${sh<0?`${-sh} days early`:sh>0?`${sh} days late`:'on the historical schedule'}${prev.level==='Beat history'?', and Rommel\u2019s divisions reach Tunisia already worn down':''}.`:'';
  if(S.landing)GAME.isl.landing={plan:Object.assign({},S.landing.plan),done:false};
  if(S.hist){const hb=GAME.isl.hb={fell:{},since:{},cut:false,minD:99},d0=hDay(GAME.dates[1])-1;for(const b of S.hist){if(!b.town)continue;const st=MAP.setts.find(x=>x.name===b.town);if(!st)continue;if(ctrl[st.center]===1)hb.since[b.town]=-1;else{hb.since[b.town]=null;hb.fell[b.town]=d0}}}
+ if(S.sixday)sdwSetup();
  scnEvents(1);
  if(opt.resume)restoreSave(opt.resume);
  if(GAME.redMode==='auto')GAME.redMode='ai';document.getElementById('redMode').value=GAME.redMode;
@@ -1073,7 +1093,7 @@ function loadIsland(id,opt={}){const S=SCENS[id];SCN=S;const Z=S.map==='ardennes
  flash(opt.resume?`Resumed ${S.title}, turn ${GAME.turn}.`:(S.flashMsg||'Guadalcanal. Read the briefing, then bring the division ashore.'));fitted=false;if(cw){fit();fitted=true}}
 /* ---- campaign record and saved games ---- */
 const SAVEK='breakthrough-save-v1';
-const VERSION='2026-11-29p';
+const VERSION='2026-11-29s';
 function snapshot(){const sc=!!SCN;return{v:1,ver:VERSION,mode:sc?'scn':'random',id:sc?SCN.id:null,seed:MAP.seed,tk:MAP.tk,camp:GAME.camp||null,turn:GAME.turn,maxTurn:GAME.maxTurn,phase:GAME.phase,
  ctrl:[...GAME.ctrl],ids:GAME.ids||null,start:GAME.start,tiers:GAME.tiers||null,fort:sc?[...MAP.fort]:null,pact:GAME.pact,vpAdj:GAME.vpAdj,countries:MAP.countries.map(c=>({gone:!!c.gone,owner:c.owner||0})),
  over:GAME.over||null,redMode:GAME.redMode,fog:opt.fog,summary:GAME.summary||'',log:GAME.log.slice(-400),
@@ -1129,7 +1149,7 @@ function recordChapter(o){if(!GAME.camp||GAME.recorded)return;GAME.recorded=true
  c.ctrl=cb;c.scores=c.scores||[];c.scores.push({id:S.id,title:S.title,side:S.names[S.att],level:o.level,pts:PTS[o.level]||0});if(o.edge)c.over=true;
 }
 function nextChapter(){const c=GAME.camp;const n={i:c.i+1,scores:c.scores,ctrl:c.ctrl};loadScenario(CAMP[n.i],{camp:n})}
-function setMode(){const s=!!SCN;for(const id of['rndCtl','rndCtl2','zLbl'])document.getElementById(id).hidden=s;document.getElementById('gPact').hidden=s;document.getElementById('tecDesert').hidden=!s||!!SCN.ops;document.getElementById('tecIsland').hidden=!(s&&SCN.island);document.getElementById('tecBulge').hidden=!(s&&SCN.bulge);document.getElementById('tecNormandy').hidden=!(s&&SCN.normandy);document.getElementById('tecTunisia').hidden=!(s&&SCN.tunisia);
+function setMode(){const s=!!SCN;for(const id of['rndCtl','rndCtl2','zLbl'])document.getElementById(id).hidden=s;document.getElementById('gPact').hidden=s;document.getElementById('tecDesert').hidden=!s||!!SCN.ops;document.getElementById('tecIsland').hidden=!(s&&SCN.island);document.getElementById('tecBulge').hidden=!(s&&SCN.bulge);document.getElementById('tecNormandy').hidden=!(s&&SCN.normandy);document.getElementById('tecTunisia').hidden=!(s&&SCN.tunisia);document.getElementById('tecSixday').hidden=!(s&&SCN.sixday);
  document.getElementById('redLbl').textContent=s?sideName('R'):'Red';
  const bs=document.querySelectorAll('#sideSw button');bs[0].textContent=`Plot ${sideName('B')}`;bs[1].textContent=`Plot ${sideName('R')}`;
  document.getElementById('sub').textContent=s?SCN.title:'Fog of war';
@@ -1205,7 +1225,7 @@ function artN(s,target){const ez=zocOf(s==='B'?'R':'B');return Math.min(SCN&&SCN
 function townHold(u){const T=h=>MAP.terr[h]==='town'||MAP.terr[h]==='city';if(T(u.hex))return true;const c=code(u.side);return HX[u.hex].nb.some(n=>T(n)&&GAME.ctrl[n]===c)}
 function cutLimit(u){const s=u.side;if(SCN&&SCN.fortHold&&u.type!=='arm'&&MAP.fort&&MAP.fort[u.hex])return SCN.fortHold;return SCN&&SCN.holdOut&&SCN.holdOut[s]&&townHold(u)?SCN.holdOut[s]:(SCN&&SCN.starve===s&&SCN.starveAfter)||2}
 function airState(){const A=SCN&&SCN.air,I=GAME.isl;if(!A||!I||!MAP)return{on:false,why:''};const st=A.field?MAP.setts.find(s=>s.name===A.field):null,c=code(A.side);
- if(!I.airFrom||GAME.turn<I.airFrom)return{on:false,why:'no aircraft yet'};
+ if(!I.airFrom||GAME.turn<I.airFrom)return{on:false,why:'no aircraft yet'};if(isNight(GAME.turn))return{on:false,why:'night'};
  if(st&&!st.hexes.every(h=>GAME.ctrl[h]===c&&!UNITS.some(u=>u.hex===h&&u.side!==A.side)))return{on:false,why:'the field is not in your hands'};
  if(I.airOff>=GAME.turn)return{on:false,why:'wrecked by the battleship bombardment'};
  const ez=zocOf(A.side),gun=st&&UNITS.find(u=>u.side!==A.side&&u.type==='art'&&(u.rng||0)>=10&&dist(u.hex,st.center)<=u.rng&&!ez[u.hex]);
@@ -1745,6 +1765,223 @@ SCENS.tunisia={id:'tunisia',title:'Torch to Tunis',menu:'Torch to Tunis, Nov 194
   {date:[1943,2,19],side:'B',eighth:true,arrive:[CU('1Ar','1st Armoured Division','arm','V',[6,4,6],{at:T_SE})],txt:'The 1st Armoured Division joins the Eighth Army.'},
   {date:[1943,3,8],side:'R',fort:[[10.36,36.15],[10.22,36.25],[9.70,36.72],[9.42,36.98]],txt:'The Axis digs in on its last line: Enfidaville, Longstop Hill and Hill 609.'}]};
 
+/* ================= The Six Day War, 5 to 10 June 1967 ================= */
+const DZS={cols:61,rows:63,lon0:32.17,dlon:6.062/94.9,lat0:33.40,dlat:7/111.2};
+const GXs=(lon,lat)=>{const c=(lon-DZS.lon0)/DZS.dlon,rr=(DZS.lat0-lat)/DZS.dlat;return[M+R+c*1.5*R,M+H/2+rr*H]};
+const SINAI={
+ coast:[[31.9,31.40],[32.30,31.28],[32.42,31.18],[32.55,31.08],[32.75,31.02],[33.00,31.04],[33.25,31.06],[33.50,31.09],[33.70,31.12],[33.80,31.14],[34.05,31.22],[34.24,31.32],[34.36,31.42],[34.45,31.52],[34.55,31.65],[34.64,31.80],[34.72,31.95],[34.77,32.08],[34.83,32.25],[34.86,32.40],[34.90,32.55],[34.94,32.70],[34.96,32.83],[35.03,32.81],[35.07,32.90],[35.08,33.00],[35.10,33.10],[35.15,33.25],[35.22,33.50]],
+ gulfs:[[[32.47,29.99],[32.58,29.97],[32.63,29.85],[32.67,29.70],[32.72,29.55],[32.76,29.40],[32.30,29.40],[32.38,29.75]],[[34.88,29.50],[34.95,29.545],[35.00,29.53],[34.99,29.40],[34.84,29.40]]],
+ lakes:[{n:'Dead Sea',p:[[35.45,31.78],[35.56,31.77],[35.59,31.55],[35.57,31.30],[35.53,31.05],[35.40,31.05],[35.38,31.30],[35.42,31.55]]},{n:'Sea of Galilee',p:[[35.53,32.88],[35.60,32.89],[35.65,32.82],[35.64,32.72],[35.58,32.70],[35.52,32.78]]},
+  {n:'Great Bitter Lake',p:[[32.33,30.43],[32.42,30.41],[32.48,30.31],[32.51,30.22],[32.43,30.23],[32.35,30.32]]},{n:'Little Bitter Lake',p:[[32.48,30.24],[32.54,30.19],[32.56,30.10],[32.51,30.12]]}],
+ canal:[[32.31,31.30],[32.32,31.05],[32.32,30.85],[32.31,30.70],[32.30,30.58],[32.33,30.47],[32.38,30.38],[32.45,30.28],[32.52,30.17],[32.55,30.08],[32.56,29.98],[32.53,29.92]],
+ westEnd:[[32.58,29.97],[32.63,29.85],[32.67,29.70],[32.72,29.55],[32.76,29.40],[32.78,29.2],[31.9,29.2],[31.9,31.5]],
+ jordanE:[[35.57,32.645],[35.75,32.705],[35.90,32.715],[36.30,32.75],[36.30,29.2],[34.97,29.2],[34.985,29.53],[35.08,29.95],[35.14,30.30],[35.20,30.55],[35.30,30.85],[35.40,31.05],[35.49,31.30],[35.50,31.55],[35.52,31.77],[35.55,31.77],[35.55,31.90],[35.545,32.10],[35.555,32.30],[35.565,32.50]],
+ lebanon:[[34.9,33.6],[35.10,33.09],[35.20,33.08],[35.37,33.06],[35.50,33.10],[35.56,33.24],[35.58,33.28],[35.64,33.30],[35.82,33.45],[35.9,33.6]],
+ mountains:[[[35.72,33.30],[36.30,33.30],[36.30,33.6],[35.72,33.6]],[[34.6,29.2],[34.95,29.2],[34.95,29.6],[34.65,29.6]],[[34.85,29.56],[35.02,29.56],[35.08,29.95],[34.88,29.95]],[[34.70,30.55],[34.95,30.55],[34.95,30.66],[34.70,30.66]],
+  [[33.15,30.62],[33.55,30.64],[33.55,30.78],[33.15,30.76]],[[33.32,30.28],[33.62,30.28],[33.62,30.45],[33.32,30.45]],[[35.27,31.35],[35.40,31.40],[35.46,31.80],[35.36,31.83],[35.30,31.60]],[[35.33,32.94],[35.45,32.94],[35.45,33.04],[35.33,33.04]]],
+ hills:[[[32.7,29.2],[35.0,29.2],[34.95,29.62],[34.55,29.78],[33.9,29.72],[33.4,29.68],[32.75,29.72]],[[34.60,30.30],[35.12,30.30],[35.15,30.95],[34.80,30.98],[34.62,30.65]],[[33.92,30.58],[34.20,30.60],[34.20,30.74],[33.92,30.72]],
+  [[34.98,31.38],[35.27,31.38],[35.36,31.85],[35.42,32.00],[35.40,32.30],[35.32,32.45],[35.10,32.45],[35.03,32.25],[35.05,31.85],[34.95,31.70],[34.92,31.50]],[[34.98,31.70],[35.18,31.74],[35.20,31.83],[35.00,31.86]],
+  [[34.97,32.60],[35.15,32.66],[35.10,32.79],[34.98,32.76]],[[35.15,32.74],[35.50,32.74],[35.56,33.08],[35.18,33.08]],[[35.64,32.98],[35.90,32.98],[35.95,33.30],[35.64,33.30]],[[35.65,31.0],[36.3,31.0],[36.3,32.6],[35.70,32.6]],[[35.12,33.10],[35.60,33.10],[35.70,33.6],[35.12,33.6]]],
+ dunes:[[32.45,30.95],[33.00,30.98],[33.60,31.02],[34.20,31.12],[34.28,31.06],[34.22,30.96],[33.80,30.90],[33.30,30.86],[32.45,30.83]],
+ chains:[{pts:[[35.64,32.70],[35.67,32.78],[35.66,32.90],[35.65,33.00],[35.66,33.10],[35.68,33.20]],gaps:[[35.64,33.01],[35.67,33.17]]},{pts:[[32.78,29.80],[32.88,29.95],[32.97,30.10],[33.04,30.22],[33.10,30.32]],gaps:[[32.92,30.03],[33.03,30.21]]}],
+ rivers:[{n:'Suez Canal',lvl:2,canal:1,pts:null},{n:'Jordan',lvl:2,pts:[[35.55,31.77],[35.55,31.90],[35.545,32.10],[35.555,32.30],[35.565,32.50],[35.57,32.645],[35.57,32.71]]},
+  {n:'Yarmouk',lvl:1,pts:[[35.57,32.645],[35.66,32.68],[35.75,32.705],[35.90,32.715],[36.05,32.72]]},{n:'Upper Jordan',lvl:1,pts:[[35.64,33.25],[35.63,33.10],[35.62,33.00],[35.61,32.90]]}],
+ towns:[{n:'Tel Aviv',ll:[34.78,32.08],type:'city',fr:'il'},{n:'Haifa',ll:[35.00,32.80],type:'city',fr:'il'},{n:'West Jerusalem',ll:[35.18,31.785],type:'city',fr:'il'},{n:'Beersheba',ll:[34.79,31.25],fr:'il'},{n:'Ashkelon',ll:[34.57,31.67],fr:'il'},
+  {n:'Netanya',ll:[34.86,32.32],fr:'il'},{n:'Hadera',ll:[34.92,32.44],fr:'il'},{n:'Kfar Saba',ll:[34.91,32.18],fr:'il'},{n:'Ramla',ll:[34.87,31.93],fr:'il'},{n:'Afula',ll:[35.29,32.61],fr:'il'},{n:'Beit Shean',ll:[35.50,32.50],fr:'il'},
+  {n:'Tiberias',ll:[35.53,32.79],fr:'il'},{n:'Safed',ll:[35.50,32.965],fr:'il'},{n:'Kiryat Shmona',ll:[35.57,33.21],fr:'il'},{n:'Nahariya',ll:[35.10,33.01],fr:'il'},{n:'Dimona',ll:[35.03,31.07],fr:'il'},{n:'Eilat',ll:[34.95,29.56],fr:'il'},{n:'Nitzana',ll:[34.43,30.88],fr:'il'},
+  {n:'Gaza',ll:[34.46,31.50],type:'city',fr:'eg'},{n:'Khan Yunis',ll:[34.31,31.35],fr:'eg'},{n:'Rafah',ll:[34.25,31.29],fr:'eg'},{n:'Sheikh Zuweid',ll:[34.11,31.21],fr:'eg'},{n:'El Arish',ll:[33.80,31.13],fr:'eg'},{n:'Bir Lahfan',ll:[33.86,31.00],fr:'eg'},
+  {n:'Abu Ageila',ll:[34.20,30.85],fr:'eg'},{n:'Kusseima',ll:[34.37,30.66],fr:'eg'},{n:'Jebel Libni',ll:[33.87,30.75],fr:'eg'},{n:'Bir Hasana',ll:[33.78,30.47],fr:'eg'},{n:'Bir Gifgafa',ll:[33.15,30.42],fr:'eg'},{n:'Bir Thamada',ll:[33.45,30.15],fr:'eg'},
+  {n:'Nakhl',ll:[33.75,29.92],fr:'eg'},{n:'Themed',ll:[34.44,29.67],fr:'eg'},{n:'Kuntilla',ll:[34.68,29.99],fr:'eg'},{n:'Romani',ll:[32.65,31.00],fr:'eg'},{n:'Bir el Abd',ll:[33.00,31.02],fr:'eg'},
+  {n:'Qantara',ll:[32.35,30.86],fr:'eg',cross:1},{n:'Ismailia ferry',ll:[32.345,30.58],fr:'eg',cross:1},{n:'Suez ferry',ll:[32.59,29.96],fr:'eg',cross:1},{n:'Mitla Pass',ll:[32.92,30.03],type:'obj',fr:'eg'},{n:'Giddi Pass',ll:[33.03,30.21],type:'obj',fr:'eg'},
+  {n:'Old City',ll:[35.24,31.777],type:'city',fr:'jo'},{n:'Latrun',ll:[34.98,31.84],fr:'jo'},{n:'Ramallah',ll:[35.20,31.90],fr:'jo'},{n:'Bethlehem',ll:[35.20,31.705],fr:'jo'},{n:'Hebron',ll:[35.10,31.53],fr:'jo'},{n:'Jericho',ll:[35.45,31.86],fr:'jo'},
+  {n:'Nablus',ll:[35.26,32.22],fr:'jo'},{n:'Jenin',ll:[35.30,32.46],fr:'jo'},{n:'Tulkarm',ll:[35.03,32.31],fr:'jo'},{n:'Qalqilya',ll:[34.97,32.19],fr:'jo'},
+  {n:'Banias',ll:[35.69,33.25],fr:'sy'},{n:'Mas’ada',ll:[35.755,33.23],fr:'sy'},{n:'Qala',ll:[35.715,33.15],fr:'sy'},{n:'Quneitra',ll:[35.825,33.125],fr:'sy'},{n:'Naffakh',ll:[35.75,33.03],fr:'sy'},{n:'Khushniya',ll:[35.79,32.99],fr:'sy'},
+  {n:'Rafid',ll:[35.92,32.95],fr:'sy'},{n:'Fiq',ll:[35.70,32.78],fr:'sy'},{n:'Tawfiq',ll:[35.655,32.72],fr:'sy'}],
+ forts:[[34.25,31.29],[33.95,31.14],[34.27,30.84],[34.20,30.85],[34.37,30.66],[35.24,31.777],[35.68,33.21],[35.69,33.25],[35.715,33.15],[35.64,33.02],[35.655,32.72],[35.70,32.78]],
+ roads:[['Tel Aviv','Ramla',[34.99,31.81],'West Jerusalem'],['Tel Aviv','Netanya','Hadera','Haifa','Nahariya'],['Tel Aviv','Kfar Saba'],['Hadera','Afula','Beit Shean'],['Haifa','Afula'],['Afula','Tiberias','Safed','Kiryat Shmona'],['Haifa',[35.25,32.88],'Safed'],
+  ['Tel Aviv','Ashkelon','Gaza','Khan Yunis','Rafah','Sheikh Zuweid',[33.95,31.14],'El Arish','Bir el Abd','Romani','Qantara'],['Ramla',[34.80,31.60],'Beersheba'],['Ashkelon',[34.62,31.45],'Beersheba'],
+  ['Beersheba','Dimona',[35.15,30.85],[35.12,30.40],[35.05,29.95],'Eilat'],['Beersheba',[34.80,30.80],[34.85,30.45],[34.95,30.10],'Eilat'],['Beersheba',[34.72,31.02],'Nitzana','Abu Ageila','Jebel Libni','Bir Gifgafa',[32.70,30.55],'Ismailia ferry'],
+  ['El Arish','Bir Lahfan','Abu Ageila','Kusseima','Kuntilla',[34.85,29.75],'Eilat'],['Bir Lahfan','Jebel Libni','Bir Hasana','Bir Thamada',[33.05,30.05],'Mitla Pass',[32.75,29.98],'Suez ferry'],['Kusseima','Bir Hasana','Nakhl'],['Kuntilla','Themed','Nakhl',[33.05,30.05]],
+  ['Bir Gifgafa','Bir Thamada'],['Bir Thamada','Giddi Pass',[32.62,30.14]],['Bir Gifgafa',[32.90,30.75],'Romani'],['Qantara','Ismailia ferry',[32.40,30.45],[32.52,30.35],[32.57,30.20],[32.62,30.14],'Suez ferry'],
+  ['Qantara',[31.9,30.86]],['Ismailia ferry',[31.9,30.58]],['Suez ferry',[31.9,29.98]],
+  ['West Jerusalem','Old City'],['Old City','Ramallah','Nablus','Jenin','Afula'],['Old City','Bethlehem','Hebron','Beersheba'],['Old City','Jericho',[35.57,31.87],[36.3,31.95]],['Jericho',[35.50,32.05],[35.56,32.10],[36.3,32.05]],['Nablus',[35.45,32.12],[35.56,32.10]],
+  ['Nablus','Tulkarm','Netanya'],['Nablus','Qalqilya','Kfar Saba'],['Ramla','Latrun','Ramallah'],['Jenin',[35.45,32.48],'Beit Shean'],['Tulkarm','Hadera'],['Beit Shean',[35.58,32.50],[36.3,32.55]],
+  ['Kiryat Shmona',[35.63,33.24],'Banias','Mas’ada','Quneitra',[36.3,33.22]],['Safed',[35.63,33.00],'Naffakh','Quneitra'],['Kiryat Shmona',[35.63,33.13],'Qala','Mas’ada'],['Tiberias',[35.59,32.70],'Tawfiq','Fiq','Khushniya','Naffakh'],['Fiq',[35.83,32.85],'Rafid',[36.3,32.95]],['Khushniya','Rafid']],
+ supplyB:['Tel Aviv','Haifa','West Jerusalem','Beersheba','Eilat','Afula','Safed','Ramla','Dimona'],
+ places:[['Jiradi',33.95,31.10],['Umm Katef',34.27,30.81],['Parker’s Memorial',33.05,30.02],['Tel Fakhr',35.68,33.185],['Bnot Yaakov Bridge',35.625,33.00],['Allenby Bridge',35.56,31.87],['Damiya Bridge',35.56,32.10],['Ammunition Hill',35.23,31.81],['Mount Hermon',35.86,33.38],['Gaza Strip',34.40,31.45]],
+ regions:[['S I N A I',33.55,30.05],['N E G E V',34.88,30.62],['W E S T   B A N K',35.27,32.05],['G O L A N',35.83,33.06],['G A L I L E E',35.33,32.88],['J O R D A N',35.95,31.50],['L E B A N O N',35.32,33.32],['E G Y P T',32.02,30.30],['T I H   P L A T E A U',33.55,29.50],['I S R A E L',34.90,31.55]],
+ seas:[['MEDITERRANEAN SEA',33.6,31.85,22],['Gulf of Suez',32.52,29.62,11],['Gulf of Aqaba',34.90,29.43,10],['Dead Sea',35.485,31.45,11],['Galilee',35.585,32.80,9],['Bitter Lakes',32.43,30.30,9]],
+ borders:[[[34.27,31.22],[34.38,30.95],[34.42,30.85],[34.53,30.50],[34.64,30.20],[34.72,29.98],[34.90,29.50]],[[34.49,31.60],[34.56,31.54],[34.38,31.36],[34.27,31.22]],
+  [[35.555,32.40],[35.40,32.48],[35.28,32.53],[35.10,32.48],[35.05,32.40],[35.03,32.30],[34.96,32.18],[34.97,32.05],[35.00,31.95],[34.94,31.88],[34.93,31.83],[35.02,31.81],[35.20,31.80],[35.22,31.78],[35.18,31.75],[35.05,31.72],[34.97,31.65],[34.90,31.55],[34.88,31.42],[35.00,31.36],[35.15,31.35],[35.30,31.36],[35.39,31.40]],
+  [[35.40,31.05],[35.30,30.85],[35.20,30.55],[35.14,30.30],[35.08,29.95],[34.985,29.53]],[[35.62,33.27],[35.69,33.25],[35.65,33.12],[35.63,33.0],[35.63,32.90],[35.66,32.83],[35.65,32.72],[35.62,32.68]],
+  [[35.10,33.09],[35.20,33.08],[35.37,33.06],[35.50,33.10],[35.56,33.24],[35.58,33.28],[35.62,33.27]]]};
+function buildSinai(){
+ const P=a=>a.map(([lo,la])=>GXs(lo,la)),land=P(SINAI.coast.concat([[36.3,33.6],[36.3,29.2],[31.9,29.2]])),hx=(lo,la,ok)=>{const[x,y]=GXs(lo,la);return nearHex(x,y,ok)};
+ const terr=new Array(N).fill('clear'),fort=new Uint8Array(N),beyond=new Uint8Array(N),inl=new Uint8Array(N),dune=new Uint8Array(N),canalH=new Uint8Array(N),wood=new Uint8Array(N),salt=new Uint8Array(N);
+ for(const h of HX)if(!inPoly(h.x,h.y,land))terr[h.i]='lake';
+ for(const g of SINAI.gulfs){const pp=P(g);for(const h of HX)if(inPoly(h.x,h.y,pp))terr[h.i]='lake'}
+ const isLand=h=>terr[h]!=='lake';
+ const west=P(SINAI.canal.concat(SINAI.westEnd)),jor=P(SINAI.jordanE),leb=P(SINAI.lebanon);
+ for(const h of HX){if(inPoly(h.x,h.y,west)||inPoly(h.x,h.y,jor)||inPoly(h.x,h.y,leb))beyond[h.i]=1}
+ for(const h of HX){if(!isLand(h.i))continue;const f=fbm(h.x/110+5,h.y/110+2,1967,3);terr[h.i]=f>.76?'hills':'clear'}
+ for(const pg of SINAI.hills){const pp=P(pg);for(const h of HX)if(isLand(h.i)&&inPoly(h.x,h.y,pp))terr[h.i]=fbm(h.x/50,h.y/50,67,2)>.66?'clear':'hills'}
+ for(const pg of SINAI.mountains){const pp=P(pg);for(const h of HX)if(isLand(h.i)&&inPoly(h.x,h.y,pp))terr[h.i]=fbm(h.x/45,h.y/45,68,2)>.6?'hills':'mountain'}
+ {const pp=P(SINAI.dunes);for(const h of HX)if(isLand(h.i)&&inPoly(h.x,h.y,pp)&&terr[h.i]==='clear'&&fbm(h.x/40,h.y/40,69,2)<.62){terr[h.i]='marsh';dune[h.i]=1}}
+ for(const d of SINAI.chains){const pp=P(d.pts),gp=d.gaps.map(([lo,la])=>hx(lo,la,isLand));for(const h of HX){if(!isLand(h.i))continue;let near=1e9;for(let i=0;i<pp.length-1;i++){const[ax,ay]=pp[i],[bx,by]=pp[i+1],vx=bx-ax,vy=by-ay,t=Math.max(0,Math.min(1,((h.x-ax)*vx+(h.y-ay)*vy)/(vx*vx+vy*vy)));near=Math.min(near,Math.hypot(h.x-ax-t*vx,h.y-ay-t*vy))}
+  if(near<R*.95&&!gp.includes(h.i))terr[h.i]='mountain'}}
+ for(const L of SINAI.lakes){const pp=P(L.p);for(const h of HX)if(inPoly(h.x,h.y,pp)){terr[h.i]='lake';inl[h.i]=1}}
+ const riverSide=new Map(),riv=[];
+ for(const r of SINAI.rivers){const pts=P(r.canal?SINAI.canal:r.pts);for(const ed of G.edges.values()){if(ed.hexes.length!==2)continue;const[a,b]=ed.hexes;if(!isLand(a)||!isLand(b))continue;
+  const A=[HX[a].x,HX[a].y],B=[HX[b].x,HX[b].y];let hit=false;for(let i=0;i<pts.length-1&&!hit;i++)hit=segX(A,B,pts[i],pts[i+1]);if(!hit)continue;
+  const k=pk(a,b);if((riverSide.get(k)||0)<r.lvl)riverSide.set(k,r.lvl);riv.push({a,b,ed,lvl:r.lvl,n:r.n});if(r.canal){canalH[a]=1;canalH[b]=1}}}
+ for(let h=0;h<N;h++)if(isLand(h)&&!beyond[h]&&HX[h].nb.some(n=>inl[n]&&HX[n].x<MAPW*.15))canalH[h]=1;
+ for(let h=0;h<N;h++)if(beyond[h])canalH[h]=0;
+ const settle=new Int16Array(N).fill(-1),setts=[],ports=[],base=terr.slice();
+ for(const t of SINAI.towns){const h=hx(t.ll[0],t.ll[1],x=>isLand(x)&&settle[x]<0&&!beyond[x]),type=t.type||'town';settle[h]=setts.length;base[h]=terr[h]==='mountain'?'hills':terr[h]==='marsh'?'clear':terr[h];if(type!=='obj')terr[h]=type;else if(terr[h]==='mountain'||terr[h]==='marsh')terr[h]='clear';
+  setts.push({type,name:t.n,hexes:[h],center:h,country:-1,port:0,fr:t.fr,cross:t.cross||0})}
+ for(const[lo,la]of SINAI.forts)fort[hx(lo,la,isLand)]=1;
+ const where=w=>typeof w==='string'?setts.find(s=>s.name===w).center:hx(w[0],w[1],isLand);
+ function astar(s,goal,cost){const g=new Float64Array(N).fill(Infinity),Pp=new Int32Array(N).fill(-1),cl=new Uint8Array(N),hp=new Heap();g[s]=0;hp.push(s,0);
+  while(hp.size){const a=hp.pop();if(cl[a])continue;cl[a]=1;if(goal(a)){const p=[];for(let u=a;u!==-1;u=Pp[u])p.push(u);return p.reverse()}
+   for(const b of HX[a].nb){const c=cost(a,b);if(!isFinite(c))continue;const ng=g[a]+c;if(ng<g[b]){g[b]=ng;Pp[b]=a;hp.push(b,ng)}}}return null}
+ const roadSegs=new Set(),railSegs=new Set(),RCT={clear:1,forest:1.6,hills:1.8,marsh:3,mountain:4,town:.8,city:.8,lake:Infinity};
+ const cost=(a,b)=>{const k=pk(a,b);if(roadSegs.has(k))return .3;return(RCT[terr[b]]||1)+(riverSide.get(k)?2.5:0)};
+ for(const r of SINAI.roads)for(let i=0;i<r.length-1;i++){const t=where(r[i+1]),p=astar(where(r[i]),h=>h===t,cost);if(p)for(let j=0;j<p.length-1;j++)roadSegs.add(pk(p[j],p[j+1]))}
+ const road=new Uint8Array(N),rail=new Uint8Array(N);for(const k of roadSegs){road[Math.floor(k/4096)]=1;road[k%4096]=1}
+ const bridges=riv.filter(e=>roadSegs.has(pk(e.a,e.b))).map(e=>({a:e.a,b:e.b,kind:'road'}));
+ // the canal crossings: the beyond-side hex of each bridge is where retreating Egyptians get away
+ const exitsW=[],exitsE=[];for(const b of bridges){if(!!beyond[b.a]===!!beyond[b.b])continue;const w=beyond[b.a]?b.a:b.b;if(HX[w].x<MAPW*.3){if(!exitsW.includes(w))exitsW.push(w)}else if(!exitsE.includes(w))exitsE.push(w)}
+ for(const s of setts)if(s.cross)canalH[s.center]=1;
+ return{seed:1967,tk:null,sinai:true,proj:GXs,e:new Float32Array(N),m:new Float32Array(N),base,terr,settle,setts,country:new Int8Array(N).fill(-1),countries:[],riverSide,rivers:[],riv,roadSegs,trackSegs:new Set(),railSegs,road,rail,bridges,exits:[],ratio:1,vp:0,fort,salt,wood,esc:[],ports,rdc:.75,beyond,inl,dune,canalH,exitsW,exitsE}}
+const IL=(lab,name,type,q,f,at,o={})=>Object.assign({side:'B',nat:'il',type,q,lab,name,f,at,sz:'X'},o);
+const EG=(lab,name,type,q,f,at,o={})=>Object.assign({side:'R',nat:'eg',fr:'eg',type,q,lab,name,f,at,sz:'X'},o);
+const JO=(lab,name,type,q,f,at,o={})=>Object.assign({side:'R',nat:'jo',fr:'jo',type,q,lab,name,f,at,sz:'X'},o);
+const SY=(lab,name,type,q,f,at,o={})=>Object.assign({side:'R',nat:'sy',fr:'sy',type,q,lab,name,f,at,sz:'X'},o);
+const FRN={eg:'Egypt',jo:'Jordan',sy:'Syria'},FRA={eg:'Egyptian',jo:'Jordanian',sy:'Syrian'},FRP={eg:'the Sinai and Gaza',jo:'the West Bank',sy:'the Golan'};
+SCENS.sixday={id:'sixday',title:'The Six Day War',menu:'The Six Day War, Jun 1967',map:'sinai',sixday:true,date:'5 June 1967',att:'B',surprise:false,hours:12,histW:1,
+ names:{B:'Israelis',R:'Arab armies'},adj:{B:'Israeli',R:'Arab'},nat:{B:'il',R:'eg'},fac:{B:'cw',R:'ax'},home:{B:'W',R:'E'},edges:{B:[],R:['W','E']},bases:{B:[],R:[]},
+ holdB:['Tel Aviv','Haifa','West Jerusalem','Beersheba','Ashkelon','Netanya','Hadera','Kfar Saba','Ramla','Afula','Beit Shean','Tiberias','Safed','Kiryat Shmona','Nahariya','Dimona','Eilat','Nitzana'],
+ air:{side:'B',no:['city','mountain'],onTxt:'Israeli air superiority',offTxt:'Night: no air support'},interdict:'R',holdOut:{R:3},assaults:{},stall:3,breakAt:.5,
+ supply:[],lose:{towns:['Tel Aviv','Haifa','West Jerusalem','Beersheba'],txt:'Arab troops have held an Israeli city for two turns running. The war is lost.'},
+ status:'The Six Day War · 5 to 11 June 1967 · 12-hour turns, day and night · you command the Israelis · one hex is 7 km',flashMsg:'5 June 1967, 07:45. Operation Focus has begun. Read the briefing.',
+ ops:[{name:'The Six Day War',date:[1967,5,5],turns:14,hours:12,brief:''}],
+ cfStart:{eg:[1967,5,7,18],jo:[1967,5,7,18],sy:[1967,5,9,18]},
+ cfTowns:{jo:['Ramallah','Nablus','Jenin','Hebron','Jericho','Bethlehem']},still:'Still in Arab hands',
+ history:'At 07:45 on 5 June 1967 the Israeli Air Force struck the Egyptian airfields and destroyed most of Egypt’s air force on the ground. Tal’s division broke through at Rafah and reached El Arish, and Sharon took the Abu Ageila position in a night attack. Jordan opened fire that morning. Israeli troops took Latrun and Jenin on 6 June and the Old City of Jerusalem on 7 June. On the afternoon of 6 June Field Marshal Amer ordered the Egyptian army out of Sinai, and Israeli brigades raced to the Mitla and Giddi passes to catch it. Jordan accepted the UN ceasefire on 7 June and Egypt on 8 June, with Israeli troops on the Suez Canal. On 9 June Israel attacked the Golan Heights; it took Quneitra on 10 June, and Syria accepted the ceasefire that evening. Egypt lost about 80 percent of its military equipment.',
+ tiers:[],need:['El Arish','Old City'],won:'You hold El Arish and the Old City',fail:'El Arish and the Old City are not both in Israeli hands.',
+ hist:[{k:'take',town:'El Arish',d:[1967,5,6,6],note:'Tal’s division'},{k:'take',town:'Abu Ageila',d:[1967,5,6,6],note:'Sharon’s night attack'},{k:'take',town:'Gaza',d:[1967,5,6,6]},
+  {k:'take',town:'Latrun',d:[1967,5,6,6]},{k:'take',town:'Jenin',d:[1967,5,6,6],note:'Peled’s division'},{k:'take',town:'Old City',d:[1967,5,7,6],note:'55th Paratroop Brigade'},{k:'take',town:'Nablus',d:[1967,5,7,6]},
+  {k:'take',town:'Mitla Pass',d:[1967,5,7,18],note:'the race to the passes'},{k:'canal',lbl:'Israeli troops reach the Suez Canal',d:[1967,5,8,6],hist:'7 and 8 June'},{k:'take',town:'Hebron',d:[1967,5,8,6]},
+  {k:'take',town:'Qala',d:[1967,5,9,18],note:'8th Armored Brigade'},{k:'take',town:'Quneitra',d:[1967,5,10,6]},
+  {k:'destroy',lbl:'The Egyptian army in Sinai destroyed',hist:'about 80 percent of Egypt’s military equipment lost',lo:.5,hi:.75}],
+ units:[IL('7','7th Armored Brigade','arm','E',[7,4,7],[34.40,31.30]),IL('60','60th Armored Brigade','arm','V',[6,4,7],[34.36,31.22]),IL('202','202nd Paratroop Brigade','mot','E',[5,5,6],[34.42,31.27]),
+  IL('200','200th Armored Brigade','arm','V',[6,4,7],[34.45,31.06]),IL('520','520th Armored Brigade','arm','V',[6,4,7],[34.48,31.00]),
+  IL('14','14th Armored Brigade','arm','V',[6,4,7],[34.47,30.92]),IL('99','99th Infantry Brigade','inf','L',[3,4,4],[34.50,30.86]),IL('80','80th Paratroop Brigade','inf','E',[5,5,4],[34.52,30.95]),IL('214','214th Artillery Regiment','art','L',[3,1,4],[34.50,30.90],{rng:2}),
+  IL('8','8th Armored Brigade','arm','V',[6,4,7],[34.78,30.05]),IL('11','11th Mechanized Brigade','mot','V',[4,4,6],[34.56,31.56]),IL('35','35th Paratroop Brigade','inf','E',[5,5,4],[34.52,31.45]),
+  IL('16','16th Jerusalem Brigade','inf','L',[3,4,4],'West Jerusalem'),IL('10','10th Harel Mechanized Brigade','mot','V',[5,4,6],[34.90,31.92]),IL('55','55th Paratroop Brigade','inf','E',[5,5,4],[34.82,32.02]),
+  IL('4','4th Infantry Brigade','inf','L',[3,4,4],[34.93,31.89]),IL('5','5th Infantry Brigade','inf','L',[3,4,4],[34.92,32.20]),
+  IL('37','37th Armored Brigade','arm','V',[6,4,7],[35.27,32.57]),IL('45','45th Armored Brigade','arm','V',[6,4,7],[35.18,32.53]),IL('9','9th Infantry Brigade','inf','L',[3,4,4],[35.08,32.40]),
+  IL('1','1st Golani Brigade','inf','E',[5,5,4],[35.59,33.17]),IL('2','2nd Infantry Brigade','inf','L',[3,4,4],[35.57,32.97]),IL('3','3rd Infantry Brigade','inf','L',[3,4,4],[35.57,32.68]),
+  EG('7R','7th Infantry Division, Rafah defenses','inf','L',[2,3,3],'Rafah'),EG('7J','7th Infantry Division, Jiradi defile','inf','L',[2,3,3],[33.95,31.14]),EG('20G','20th Palestinian Division, Gaza','inf','G',[1,2,2],'Gaza'),EG('20K','20th Palestinian Division, Khan Yunis','inf','G',[1,2,2],'Khan Yunis'),
+  EG('2U','2nd Infantry Division, Umm Katef','inf','L',[2,4,3],[34.27,30.84]),EG('2A','2nd Infantry Division, Abu Ageila','inf','L',[2,3,3],'Abu Ageila'),EG('2K','2nd Infantry Division, Kusseima','inf','L',[2,3,3],'Kusseima'),
+  EG('3A','3rd Infantry Division, El Arish','inf','L',[2,3,3],'El Arish'),EG('3L','3rd Infantry Division, Jebel Libni','inf','L',[2,3,3],'Jebel Libni'),EG('3T','3rd Infantry Division, armor','arm','L',[4,3,6],[33.92,30.80]),
+  EG('6K','6th Mechanized Division, Kuntilla','mot','L',[3,3,6],[34.55,30.0]),EG('6N','6th Mechanized Division, Nakhl','mot','L',[3,3,6],'Nakhl'),EG('6T','6th Mechanized Division, armor','arm','L',[4,3,6],[34.35,29.90]),
+  EG('4A','4th Armored Division, armored brigade','arm','L',[4,3,6],'Bir Gifgafa'),EG('4B','4th Armored Division, second armored brigade','arm','L',[4,3,6],[33.35,30.30]),EG('4M','4th Armored Division, mechanized brigade','mot','L',[3,3,6],'Bir Thamada'),
+  EG('Shz','Task Force Shazly','arm','L',[4,3,6],[34.25,30.50]),EG('Cdo','Egyptian commando battalions','inf','V',[2,2,4],[35.06,31.87],{fr:'jo',sz:'II'}),JO('Lat','Latrun garrison','inf','G',[1,2,2],'Latrun',{sz:'II'}),
+  JO('25','25th Khalid ibn al-Walid Brigade','inf','V',[3,4,3],'Jenin'),JO('1','1st Princess Alia Brigade','inf','L',[2,3,3],'Tulkarm'),JO('2','2nd Hashimi Brigade','inf','L',[2,3,3],'Ramallah'),
+  JO('3','3rd King Talal Brigade','inf','V',[3,4,3],'Old City'),JO('27','27th Imam Ali Brigade','inf','V',[3,4,3],'Jericho'),JO('29','29th Hittin Brigade','inf','L',[2,3,3],'Hebron'),JO('6','6th Qadisiya Brigade','inf','L',[2,3,3],'Nablus'),
+  JO('60','60th Armored Brigade','arm','V',[4,3,6],[35.40,31.82]),JO('40','40th Armored Brigade','arm','V',[4,3,6],[35.52,32.12]),
+  SY('11','11th Infantry Brigade','inf','L',[2,4,3],'Banias'),SY('132','132nd Reserve Brigade','inf','G',[1,2,2],[35.68,33.21]),SY('8','8th Infantry Brigade','inf','L',[2,4,3],'Qala'),SY('19','19th Infantry Brigade','inf','L',[2,4,3],[35.64,33.02]),
+  SY('32','32nd Infantry Brigade','inf','L',[2,4,3],'Fiq'),SY('25','25th Infantry Brigade','inf','L',[2,4,3],'Tawfiq'),SY('44','44th Armored Brigade','arm','L',[3,3,5],'Mas’ada'),SY('17','17th Mechanized Brigade','mot','L',[3,3,5],'Quneitra'),
+  SY('14','14th Armored Brigade','arm','L',[3,3,5],'Rafid'),SY('80','80th Reserve Brigade','inf','G',[1,2,2],'Naffakh'),SY('50','50th Reserve Brigade','inf','G',[1,2,2],'Khushniya')],
+ events:[{date:[1967,5,5,6],side:'B',air:'on',txt:'Operation Focus: Israeli jets destroy most of the Egyptian air force on the ground. From noon they strike the Jordanian and Syrian air bases too.'},
+  {date:[1967,5,5,6],side:'R',order:{gid:'j60',labs:['60','27'],route:[[35.30,31.80]],target:[35.27,31.78],home:[35.40,31.82],ap:'the Jordanian move on Jerusalem'},txt:'Jordanian guns open fire along the line. The 60th Armored and Imam Ali Brigades move up toward Jerusalem.'},
+  {date:[1967,5,5,18],side:'R',order:{gid:'j40',labs:['40'],route:[[35.38,32.35]],target:[35.30,32.42],home:[35.52,32.12],ap:'the 40th Armored Brigade’s march on Jenin'},txt:'The Jordanian 40th Armored Brigade marches north from the Damiya bridge toward Jenin.'},
+  {date:[1967,5,5,18],side:'R',order:{gid:'lah',labs:['3T'],route:[[33.86,31.00]],target:'El Arish',home:[33.92,30.80],ap:'the Bir Lahfan counterattack'},txt:'Egyptian armor from Jebel Libni drives north toward Bir Lahfan to relieve El Arish.'},
+  {date:[1967,5,5,18],side:'R',arrive:[Object.assign(EG('IQ8','Iraqi 8th Mechanized Brigade','mot','L',[3,3,6],[35.80,32.10],{fr:'jo',red:true}),{nat:'iq',grp:{route:[[35.56,32.10]],target:'Nablus',ap:'the Iraqi advance',gid:'iraq'}})],txt:'The Iraqi 8th Mechanized Brigade crosses into Jordan, badly hit by Israeli air strikes on the way.'},
+  {date:[1967,5,6,18],side:'R',amer:true,txt:''},{date:[1967,5,6,18],side:'R',jwd:true,txt:''}]};
+/* rules: day and night, ceasefires by front, Amer's withdrawal order, Egyptians getting back over the canal */
+const isNight=t=>!!(SCN&&SCN.hours&&GAME.dates&&GAME.dates[t]&&GAME.dates[t].getUTCHours()>=18);
+const dayAir=()=>!!(GAME.isl&&GAME.isl.airFrom&&GAME.turn>=GAME.isl.airFrom&&!isNight(GAME.turn));
+const frOf=u=>u.fr||(u.nat==='iq'?'jo':u.nat);
+const cfU=u=>!!(MAP&&MAP.sinai&&GAME.isl&&GAME.isl.closed&&u.side==='R'&&GAME.isl.closed[frOf(u)]);
+const cfHex=h=>UNITS.some(u=>u.hex===h&&cfU(u));
+const cfTown=h=>false;
+const sdwHeld=n=>{const st=MAP.setts.find(x=>x.name===n);return!!st&&GAME.ctrl[st.center]===1};
+const frSteps=fr=>UNITS.filter(u=>u.side==='R'&&frOf(u)===fr).reduce((t,u)=>t+stepsNow(u),0);
+function sdwSetup(){const I=GAME.isl;I.closed={};I.cfPend={};I.fIn={eg:0,jo:0,sy:0};I.fEsc={eg:0,jo:0,sy:0};I.escU=0;
+ for(const u of UNITS)if(u.side==='R'){I.fIn[frOf(u)]+=stepsNow(u);if(u.type==='inf'||MAP.fort[u.hex])u.dug=true}
+ for(const n of SINAI.supplyB){const st=MAP.setts.find(x=>x.name===n);if(st)MAP.ports.push({h:st.center,name:n,major:true,fixed:'B'})}}
+function sdwAmer(t){const I=GAME.isl;if(I.amerT)return;I.amerT=t;const dn={E:'V',V:'L',L:'G',G:'G'};let n=0;
+ for(const u of UNITS){if(u.side!=='R'||frOf(u)!=='eg'||cfU(u))continue;const was=steps(u);u.q=dn[u.q];if(u.red&&steps(u)<was)u.red=false;u.wd=true;u.grp=null;n++}
+ const txt=`Field Marshal Amer orders the Egyptian army out of Sinai. ${n} Egyptian units abandon their positions and head for the canal crossings at Qantara, Ismailia and Suez, through the Mitla and Giddi passes in the south. Their fighting quality drops.`;
+ GAME.log.push({turn:t,side:'R',why:'sup',code:'EV',h:0,txt});return txt}
+function sdwJordan(t){const I=GAME.isl;if(I.jwdT)return;I.jwdT=t;let n=0;for(const u of UNITS){if(u.side!=='R'||frOf(u)!=='jo'||cfU(u))continue;u.wd=true;u.grp=null;n++}
+ const txt=`King Hussein orders his army back across the Jordan. ${n} Jordanian, Iraqi and Egyptian units leave their positions for the Allenby, Damiya and Sheikh Hussein bridges.`;GAME.log.push({turn:t,side:'R',why:'sup',code:'EV',h:0,txt});return txt}
+function sdwClose(fr,t,why){const I=GAME.isl;if(I.closed[fr])return;I.closed[fr]=t;delete I.cfPend[fr];for(const u of UNITS)if(u.side==='R'&&frOf(u)===fr){u.ord=null;u.grp=null;u.wd=false}
+ const txt=`Ceasefire with ${FRN[fr]}: ${why} From now on there is no fighting in ${FRP[fr]}. Your troops there may still move into towns the enemy has left.`;GAME.log.push({turn:t,side:'X',why:'pact',code:'P',h:0,txt});GAME.summary=(GAME.summary||'')+' '+txt}
+function sdwTurnEnd(t){const I=GAME.isl,day=endDay(t),hb=I.hb;
+ // Egyptians across the canal are out of the fight
+ for(const u of UNITS)if(u.side==='R'&&MAP.beyond[u.hex]&&(HX[u.hex].x<MAPW*.3||u.wd)){const k=stepsNow(u);I.fEsc[frOf(u)]+=k;I.sOut.R+=k;I.escU++;u.dead=true;GAME.log.push({turn:t,side:'R',why:'sup',code:'EV',h:u.hex,txt:`${uname(u)} gets back across the ${HX[u.hex].x<MAPW*.3?'Suez Canal':'Jordan'}.`})}
+ UNITS=UNITS.filter(u=>!u.dead);
+ if(hb&&hb.canal===undefined&&UNITS.some(u=>u.side==='B'&&MAP.canalH[u.hex]))hb.canal=day;
+ // Amer can give his order early if both Sinai keys have fallen
+ if(!I.amerT&&t>=2&&t<4&&sdwHeld('El Arish')&&sdwHeld('Abu Ageila')){const ev=GAME.events.find(e=>e.amer&&!e.done);if(ev)ev.turn=t+1}
+ // ceasefires: armies that break accept at once and the ceasefire takes effect a turn later; the UN presses every front still fighting once a day
+ for(const fr of['jo','eg','sy']){if(I.closed[fr])continue;if(I.cfPend[fr]&&t>=I.cfPend[fr]){sdwClose(fr,t,`${FRN[fr]} accepted the ceasefire last turn, and it is now in force.`);continue}if(I.cfPend[fr])continue;
+  const str=frSteps(fr)/Math.max(1,I.fIn[fr]);let broke='';
+  if(fr==='jo'){const n=SCN.cfTowns.jo.filter(sdwHeld).length;if(sdwHeld('Old City')&&n>=3)broke='with the Old City and '+n+' of the main West Bank towns in Israeli hands';else if(str<.5)broke='with more than half its army gone'}
+  if(fr==='eg'){if(hb&&hb.canal!==undefined&&str<.6)broke='with Israeli troops on the Suez Canal';else if(str<.25)broke='with its army in Sinai broken'}
+  if(fr==='sy'){if(sdwHeld('Quneitra'))broke='with Quneitra lost';else if(str<.5)broke='with more than half its army gone'}
+  if(broke){I.cfPend[fr]=t+1;const txt=`${FRN[fr]} accepts the UN ceasefire ${broke}. It takes effect at the end of next turn.`;GAME.log.push({turn:t,side:'X',why:'pact',code:'P',h:0,txt});GAME.summary=(GAME.summary||'')+' '+txt;continue}
+  if(isNight(t)){const st=hDay(SCN.cfStart[fr]);if(day>=st){const k=Math.floor((day-st)/2),p=Math.min(1,.25*(k+1)),g=mulberry32((I.seed+t*7919+fr.charCodeAt(0)*104729)>>>0);g();g();const r=g();
+   if(r<p)sdwClose(fr,t,`the Security Council’s demand could not be put off any longer (a ${Math.round(p*100)} percent chance tonight).`)}}}}
+function sdwExitFor(u){const ex=frOf(u)==='jo'?MAP.exitsE:MAP.exitsW;if(!ex.length)return -1;return ex.slice().sort((a,b)=>dist(u.hex,a)-dist(u.hex,b))[0]}
+function sdwPlot(side){const mem=GAME.ai[side]||(GAME.ai[side]={}),occ=occFor(side),own=code(side),en=side==='B'?'R':'B',them=UNITS.filter(u=>u.side===en&&!cfU(u)),hid=hiddenFrom(side),seen=them.filter(u=>!(hid&&hid.has(u)));
+ const res=new Map(),cnt=h=>UNITS.filter(x=>x.hex===h&&x.side===side).length+(res.get(h)||0),free=h=>h>=0&&MAP.terr[h]!=='lake'&&!(occ[h]&&occ[h]!==own)&&cnt(h)<capOf(h)&&!(side==='B'&&(MAP.beyond[h]||cfTown(h)));
+ const go=(u,h)=>{if(h===undefined||h<0||h===u.hex){u.ord=null;return}u.ord={wps:[h]};res.set(h,(res.get(h)||0)+1)};
+ const near=(u,T)=>HX[T].nb.filter(free).sort((a,b)=>dist(a,u.hex)-dist(b,u.hex)+(defVal(b)-defVal(a))*.1)[0];
+ mem.flags=new Map();
+ if(side==='R'){const dS=supplyOf('R');
+  for(const u of UNITS){if(u.side!=='R')continue;if(cfU(u)){u.ord=null;continue}if(u.grp)continue;
+   if(u.wd){const adj=HX[u.hex].nb.some(n=>them.some(x=>x.hex===n));if(adj&&MAP.fort[u.hex]&&frOf(u)==='eg'){u.ord=null;continue}go(u,sdwExitFor(u));continue}
+   if(u.oos>0||dS[u.hex]>SUPPLY_RANGE){let best=-1,bd=1e9;for(let h=0;h<N;h++){if(dS[h]>4||!free(h))continue;const d=dist(u.hex,h);if(d<bd){bd=d;best=h}}go(u,best);continue}
+   const alone=MAP.settle[u.hex]>=0&&!UNITS.some(y=>y!==u&&y.side==='R'&&y.hex===u.hex);
+   if((u.type==='arm'||u.type==='mot')&&!alone){let best=null,bv=0;
+    for(const x of seen){const T=x.hex;if(dist(u.hex,T)>5)continue;const si=MAP.settle[T],lost=si>=0&&MAP.setts[si].fr===frOf(u),nearOwn=HX[T].nb.some(n=>MAP.settle[n]>=0&&GAME.ctrl[n]===2&&MAP.setts[MAP.settle[n]].fr===frOf(u));
+     if(!(lost||nearOwn||x.oos))continue;const defs=them.filter(y=>y.hex===T),D=defs.reduce((s,y)=>s+DF(y),0)*(TMULT[MAP.terr[T]]||1);
+     let A=0;for(const y of UNITS)if(y.side==='R'&&!cfU(y)&&!y.wd&&frOf(y)===frOf(u)&&(y.type!=='inf'&&dist(y.hex,T)<=5||HX[y.hex].nb.includes(T)))A+=AF(y);const v=A/Math.max(1,D)+(lost?1:0);if(v>=1.6&&v>bv){bv=v;best=T}}
+    if(best!==null){mem.flags.set(best,true);if(HX[u.hex].nb.includes(best))u.ord=null;else go(u,near(u,best));continue}}
+   u.ord=null}
+  return}
+ // the Israeli side, when the computer plays it: each brigade drives on the next objective of its front
+ const OBJ={eg:['Rafah','Khan Yunis','Gaza','Sheikh Zuweid','El Arish','Abu Ageila','Bir Lahfan','Kusseima','Jebel Libni','Bir Hasana','Kuntilla','Bir Gifgafa','Bir Thamada','Mitla Pass','Giddi Pass','Nakhl','Themed','Bir el Abd','Romani','Qantara','Ismailia ferry','Suez ferry'],
+  jo:['Latrun','Old City','Jenin','Qalqilya','Tulkarm','Ramallah','Nablus','Bethlehem','Jericho','Hebron'],sy:['Banias','Qala','Tawfiq','Fiq','Mas’ada','Naffakh','Quneitra','Khushniya','Rafid']};
+ const AX={7:['Rafah','Sheikh Zuweid','El Arish'],60:['Rafah','Sheikh Zuweid','El Arish'],202:['Rafah','Sheikh Zuweid','El Arish'],11:['Gaza','Khan Yunis'],35:['Gaza','Khan Yunis'],200:['Bir Lahfan','Jebel Libni'],520:['Bir Lahfan','Jebel Libni'],
+  14:['Abu Ageila','Kusseima'],99:['Abu Ageila','Kusseima'],80:['Abu Ageila','Kusseima'],214:['Abu Ageila'],8:['Kuntilla','Themed','Nakhl'],16:['Old City','Bethlehem','Hebron'],55:['Old City','Bethlehem','Hebron'],10:['Latrun','Ramallah','Jericho'],4:['Latrun','Ramallah'],
+  5:['Qalqilya','Tulkarm','Nablus'],37:['Jenin','Nablus'],45:['Jenin','Nablus','Jericho'],9:['Jenin','Tulkarm'],1:['Banias','Mas\u2019ada','Quneitra'],2:['Qala','Naffakh','Quneitra'],3:['Tawfiq','Fiq','Rafid']},
+  AX2={7:['El Arish','Bir Lahfan','Jebel Libni','Bir Gifgafa','Ismailia ferry'],60:['El Arish','Bir el Abd','Romani','Qantara'],202:['El Arish','Bir el Abd','Romani','Qantara'],200:['Jebel Libni','Bir Hasana','Bir Thamada','Mitla Pass'],520:['Jebel Libni','Bir Thamada','Giddi Pass'],
+  14:['Abu Ageila','Kusseima','Nakhl'],80:['Abu Ageila','Kusseima'],8:['Kuntilla','Themed','Nakhl','Mitla Pass']};
+ const I=GAME.isl,open=fr=>!I.closed[fr]&&OBJ[fr].some(n=>!sdwHeld(n)),stOf=n=>MAP.setts.find(x=>x.name===n).center,emptyT=n=>{const h=stOf(n);return!sdwHeld(n)&&!UNITS.some(x=>x.hex===h&&x.side==='R')};
+ const fronts=['eg','jo','sy'].filter(open),load=new Map();
+ for(const u of UNITS){if(u.side!=='B')continue;if(!u.af){let bf='eg',bd=1e9;for(const fr of['eg','jo','sy']){const d=Math.min(...OBJ[fr].map(n=>dist(u.hex,stOf(n))));if(d<bd){bd=d;bf=fr}}u.af=bf}
+  if(!open(u.af)&&!((AX[u.lab]||[]).some(n=>emptyT(n)))){u.axDone=true;const alt=fronts.slice().sort((a,b)=>Math.min(...OBJ[a].map(n=>dist(u.hex,stOf(n))))-Math.min(...OBJ[b].map(n=>dist(u.hex,stOf(n)))));if(alt.includes('sy')&&u.af!=='sy'&&alt.length)u.af='sy';else if(alt.length)u.af=alt[0]}
+  const axis=((I.amerT&&AX2[u.lab])||AX[u.lab]||[]).filter(n=>{const st=MAP.setts.find(x=>x.name===n);return!I.closed[st.fr]||emptyT(n)}).find(n=>!sdwHeld(n));let best=null;
+  if(axis&&!u.axDone)best={n:axis,h:stOf(axis)};
+  else{if(!open(u.af)){u.ord=null;continue}u.axDone=true;const cands=OBJ[u.af].map((n,i)=>({n,i,h:stOf(n)})).filter(o=>!sdwHeld(o.n));let bs=1e9;
+   for(const o of cands){const s=dist(u.hex,o.h)+o.i*.5+Math.max(0,(load.get(o.h)||0)-2)*2;if(s<bs){bs=s;best=o}}}if(!best){u.ord=null;continue}
+  load.set(best.h,(load.get(best.h)||0)+1);const T=best.h,occd=UNITS.some(x=>x.hex===T&&x.side==='R');
+  if(u.type==='art'){const ring=[];for(let h=0;h<N;h++)if(dist(h,T)===2&&free(h))ring.push(h);ring.sort((a,b)=>dist(a,u.hex)-dist(b,u.hex));go(u,ring[0]);continue}
+  if(occd){if(HX[u.hex].nb.includes(T))u.ord=null;else go(u,near(u,T))}else go(u,T)}}
+function sdwBrief(t){const d=GAME.dates[t],dd=d.getUTCDate(),nt=isNight(t);
+ return({5:nt?'Night falls on the first day. Sharon’s division attacks the Abu Ageila position in the dark, with paratroops brought in by helicopter against its guns. Jordanian armor is on the move toward Jerusalem and Jenin.':'Operation Focus has wrecked the Egyptian air force on the ground. Tal’s division strikes at Rafah and Khan Yunis, Yoffe pushes a brigade through the dunes no one thought tanks could cross, and Sharon closes on Abu Ageila. Jordan has opened fire along the whole line.',
+  6:nt?'Amer’s order to leave Sinai is reaching his divisions. Egyptian columns are on the roads to the canal, and King Hussein has ordered his army back over the Jordan.':'Day two. Latrun, Jenin and Gaza are within reach. Watch the Egyptian second line at Jebel Libni and Bir Gifgafa, and the 4th Armored Division behind it.',
+  7:nt?'The UN is demanding a ceasefire. Every front still fighting may close at the end of a night turn.':'Day three. Race for the Mitla and Giddi passes to trap the retreating Egyptians, and finish the West Bank before the UN stops you.',
+  8:nt?'Egypt and Jordan are under heavy pressure to stop. The Syrian front is still quiet.':'Day four. Reach the Suez Canal. In the north, the Golan fortifications look down on the Galilee.',
+  9:nt?'The Security Council has turned to Syria. The Golan front may close at the end of any night turn now.':'Day five. Storm the Golan escarpment. The forts at Tel Fakhr, Qala and Tawfiq stand in the way.',
+  10:'Day six. Take Quneitra before the ceasefire.',11:'The last day the world will allow. Hold what you have.'}[dd])||''}
+function sdwRows(row){const I=GAME.isl,fd=fr=>Math.max(0,I.fIn[fr]-I.fEsc[fr]-frSteps(fr));
+ return row('Ceasefires',['jo','eg','sy'].map(fr=>`${FRN[fr]}: ${I.closed[fr]?hFmt(endDay(I.closed[fr])):'still fighting'}`).join('; '))+row('Egyptian steps',`${I.fIn.eg} in Sinai at the start: ${fd('eg')} destroyed or captured, ${I.fEsc.eg} got back over the canal, ${frSteps('eg')} still east of it`)+row('Jordanian and Syrian steps destroyed',`${fd('jo')} of ${I.fIn.jo} and ${fd('sy')} of ${I.fIn.sy}`)+row('Your losses',`${stepsLost('B')} steps`)}
 /* ================= app state and view ================= */
 const fig=document.getElementById('fig'),cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 let MAP=null,OFF=null,UNITS=[],view={s:1,ox:0,oy:0},hover=-1,sel=-1,dpr=1,cw=0,ch=0,fitted=false,ANIM=null,PLANS=new Map(),PREVIEW=[];
@@ -1770,7 +2007,7 @@ const uname=u=>u.mem?andList(u.mem.map(nm1)):nm1(u);
 const plural=u=>u.mem&&u.mem.length>1;
 const hasBridge=k=>MAP.roadSegs.has(k)||MAP.railSegs.has(k);
 const majorCross=(a,b)=>{const k=pk(a,b);return MAP.riverSide.get(k)===2&&!hasBridge(k)};
-function stepCost(u,a,b){if(u.mem)return Math.max(...u.mem.map(x=>stepCost(x,a,b)));const k=pk(a,b),t=MAP.terr[b];if(t==='lake')return Infinity;if(pactOn()&&MAP.settle[b]>=0&&GAME.ctrl[b]&&GAME.ctrl[b]!==code(u.side)&&u.side!=='N')return Infinity;if(MAP.roadSegs.has(k))return MAP.rdc||.5;const rv=MAP.riverSide.get(k);let c=(u.type==='inf'?(MAP.foot||FOOT):TRK)[t];if(rv===1&&!hasBridge(k))c+=u.type==='inf'?1:2;return c}
+function stepCost(u,a,b){if(u.mem)return Math.max(...u.mem.map(x=>stepCost(x,a,b)));const k=pk(a,b),t=MAP.terr[b];if(t==='lake')return Infinity;if(MAP.sinai&&u.side==='B'&&(MAP.beyond[b]||cfTown(b)))return Infinity;if(pactOn()&&MAP.settle[b]>=0&&GAME.ctrl[b]&&GAME.ctrl[b]!==code(u.side)&&u.side!=='N')return Infinity;if(MAP.roadSegs.has(k))return SCN&&SCN.interdict===u.side&&dayAir()?1:MAP.rdc||.5;const rv=MAP.riverSide.get(k);let c=(u.type==='inf'?(MAP.foot||FOOT):TRK)[t];if(rv===1&&!hasBridge(k))c+=u.type==='inf'?1:2;return c}
 function zocOf(side,ign,noN){const z=new Uint8Array(N);for(const u of UNITS){if((u.side!==side&&(noN||u.side!=='N'))||u.dead||(ign&&ign.has(u)))continue;const h=u.hex;for(const n of HX[h].nb){if(MAP.terr[n]==='lake')continue;const k=pk(h,n);if(MAP.riverSide.get(k)===2&&!hasBridge(k))continue;z[n]=1}}return z}
 function occMap(){const o=new Int8Array(N);for(const u of UNITS)if(!u.dead)o[u.hex]=code(u.side);return o}
 /* fog of war: each side plans with what its units can see; the rules engine still uses the true positions */
@@ -1891,7 +2128,7 @@ const CRT=[['DR','AR','AR','AE','AE','AE'],['DR','DR','AR','AR','AE','AE'],['D1'
 const RESN={DE:'defender eliminated',D1:'defender loses a step and retreats',DR:'defender retreats',EX:'exchange, each side loses a step',AR:'attackers retreat',AE:'each attacker loses a step'};
 const fmtN=x=>Number.isInteger(x)?String(x):x.toFixed(1);
 function battleCalc(att,target){const side=att[0].side,defs=UNITS.filter(u=>!u.dead&&u.hex===target&&u.side!==side),t=MAP.terr[target];
- const short=!!(SCN&&GAME.isl&&GAME.isl.short&&GAME.isl.short[side]>=GAME.turn),atk=att.reduce((s,u)=>s+(u.type==='arm'&&HALF.has(t)?AF(u)/2:AF(u))/(stretched(u)?2:1),0)*(short?.5:1),river=att.every(u=>MAP.riverSide.has(pk(u.hex,target))),mult=Math.max((MAP.desert&&t==='city'?2:TMULT[t])||1,river?2:1),def=defs.reduce((s,u)=>s+DF(u),0)*mult;
+ const short=!!(SCN&&GAME.isl&&GAME.isl.short&&GAME.isl.short[side]>=GAME.turn),atk=att.reduce((s,u)=>s+(u.type==='arm'&&HALF.has(t)&&!(MAP.sinai&&t==='town')?AF(u)/2:AF(u))/(stretched(u)?2:1),0)*(short?.5:1),river=att.every(u=>MAP.riverSide.has(pk(u.hex,target))),mult=Math.max((MAP.desert&&t==='city'?2:TMULT[t])||1,river?2:1),def=defs.reduce((s,u)=>s+DF(u),0)*mult;
  let col;if(!def)col=-1;else{const r=atk/def;if(r>=1){const k=Math.floor(r+1e-9);col=k>=7?8:k+1}else{const n=Math.ceil(def/atk-1e-9);col=n<=2?1:n===3?0:-1}}
  const sh=[];let shift=0;
  if(att.some(u=>u.q==='E')){shift++;sh.push('elite +1')}
@@ -1899,7 +2136,7 @@ function battleCalc(att,target){const side=att[0].side,defs=UNITS.filter(u=>!u.d
  const hx=new Map();for(const u of att){if(!hx.has(u.hex))hx.set(u.hex,new Set());hx.get(u.hex).add(u.type)}if([...hx.values()].some(t=>t.has('arm')&&(t.has('inf')||t.has('mot')))){shift++;sh.push('combined arms +1')}
  if(att.some(stretched))sh.push('beyond supply range, half strength');if(short)sh.push('short of ammunition, half strength');
  if(SCN&&SCN.ops&&defs.length){const dS=defs[0].side,nA=artN(side,target),nD=artN(dS,target);if(nA){shift+=nA;sh.push(`artillery +${nA}`)}if(nD){shift-=nD;sh.push(`defending artillery −${nD}`)}
-  if(MAP.terr[target]!=='forest'&&airState().on){if(side===SCN.air.side){shift++;sh.push('air support +1')}else if(dS===SCN.air.side){shift--;sh.push('air support −1')}}
+  if(!(SCN.air.no||['forest']).includes(MAP.terr[target])&&!(SCN.air.no&&MAP.fort[target])&&airState().on){if(side===SCN.air.side){shift++;sh.push('air support +1')}else if(dS===SCN.air.side){shift--;sh.push('air support −1')}}
   if(SCN.infil===side&&att.every(u=>MAP.terr[u.hex]==='forest')){shift++;sh.push('attack from the jungle +1')}
   if(SCN.naval&&side==='B'&&MAP.seaD&&MAP.seaD[target]<=SCN.naval.r&&GAME.turn<=(GAME.isl.navalT||0)){shift++;sh.push('naval gunfire +1')}
   for(const cb of GAME.isl.carpet||[])if(side==='B'&&cb.until>=GAME.turn&&dist(target,cb.h)<=cb.r){shift+=cb.s;sh.push(`carpet bombing +${cb.s}`);break}}
@@ -1910,11 +2147,11 @@ function battleCalc(att,target){const side=att[0].side,defs=UNITS.filter(u=>!u.d
 const colName=b=>b.fin===8?'overrun':CN[b.fin];
 function oddsText(b){if(!b.defs.length)return'No defenders';if(b.col<0)return`${fmtN(b.atk)} : ${fmtN(b.def)}, below 1-3. Add attackers.`;return`${fmtN(b.atk)} : ${fmtN(b.def)} gives ${b.col===8?'over 6-1':CN[b.col]}${b.shifts.length?`; ${b.shifts.join(', ')}; final ${colName(b)}`:''}`}
 const committed=u=>GAME.attacks.some(a=>a.att.includes(u));
-const candAtt=(side,t)=>UNITS.filter(u=>u.side===side&&!u.dead&&u.type!=='art'&&HX[u.hex].nb.includes(t)&&!committed(u));
+const candAtt=(side,t)=>cfHex(t)?[]:UNITS.filter(u=>u.side===side&&!u.dead&&u.type!=='art'&&!cfU(u)&&HX[u.hex].nb.includes(t)&&!committed(u));
 function combatClick(h){const side=GAME.plotSide,en=side==='B'?'R':'B';
  if(h<0){GAME.draft=null;renderCombat();draw();return}
  const ex=GAME.attacks.find(a=>a.side===side&&a.target===h);if(ex){GAME.draft=null;sel=h;renderCombat();draw();return}
- const tgt=UNITS.find(u=>u.hex===h&&u.side!==side);if(tgt&&!mayAttack(side,tgt.side)){GAME.draft=null;sel=h;report(h);flash(pactOn()?`The pact forbids attacks between Blue and Red until it ends after turn ${GAME.pact.end-1}. Neutral countries may be attacked.`:`${sideName(side)} was caught by surprise and cannot attack ${sideName(surpriseOf())} this turn.`);draw();return}
+ const tgt=UNITS.find(u=>u.hex===h&&u.side!==side);if(tgt&&cfHex(h)){GAME.draft=null;sel=h;report(h);flash('A ceasefire is in force on that front. Those units may not be attacked.');draw();return}if(tgt&&!mayAttack(side,tgt.side)){GAME.draft=null;sel=h;report(h);flash(pactOn()?`The pact forbids attacks between Blue and Red until it ends after turn ${GAME.pact.end-1}. Neutral countries may be attacked.`:`${sideName(side)} was caught by surprise and cannot attack ${sideName(surpriseOf())} this turn.`);draw();return}
  if(UNITS.some(u=>u.hex===h&&u.side!==side)){const c=candAtt(side,h);if(c.length){const ng=c.filter(u=>u.q!=='G');GAME.draft={target:h,att:new Set(ng.length?ng:c)};sel=-1;renderCombat();draw();return}
   flash(`None of your units can attack ${hexId(h)}. Attackers must stand next to the target and not be committed to another attack.`)}
  GAME.draft=null;sel=h;report(h);draw()}
@@ -1923,7 +2160,7 @@ function clog(side,h,code,txt){GAME.log.push({turn:GAME.turn,side,why:'battle',c
 const lowest=us=>us.filter(u=>!u.dead).sort((a,b)=>rk(b)-rk(a)||AF(a)-AF(b))[0];
 function loseStep(u,notes){if(!u)return;if(steps(u)===2&&!u.red){u.red=true;notes.push(`${uname(u)} was reduced.`)}else{u.dead=true;notes.push(`${uname(u)} was destroyed.`)}}
 function retreat(u,from,frames,notes){const ez=u.side==='N'?(()=>{const a=zocOf('B',null,true),b=zocOf('R',null,true);for(let i=0;i<N;i++)a[i]|=b[i];return a})():zocOf(u.side==='B'?'R':'B'),occ=occMap(),own=code(u.side),capC=u.side==='N'?MAP.setts[MAP.countries[u.cty].capital].center:0,cnt=h=>UNITS.filter(x=>!x.dead&&x.hex===h).length;let best=-1,bs=-1e9;
- for(const n of HX[u.hex].nb){if(MAP.terr[n]==='lake'||(occ[n]&&occ[n]!==own)||majorCross(u.hex,n)||cnt(n)>=capOf(n)||(ez[n]&&occ[n]!==own))continue;
+ for(const n of HX[u.hex].nb){if(MAP.terr[n]==='lake'||(MAP.sinai&&u.side==='B'&&MAP.beyond[n])||(occ[n]&&occ[n]!==own)||majorCross(u.hex,n)||cnt(n)>=capOf(n)||(ez[n]&&occ[n]!==own))continue;
   const sc=Math.min(...from.map(f=>dist(n,f)))*3+(u.side!=='N'?(homeW(u.side)?HX[u.hex].c-HX[n].c:HX[n].c-HX[u.hex].c):dist(u.hex,capC)-dist(n,capC))*.6+defVal(n)*.3;if(sc>bs){bs=sc;best=n}}
  if(best<0){notes.push(`${uname(u)} had no line of retreat.`);loseStep(u,notes);return}
  frames.push({imp:1,moves:[{u,from:u.hex,to:best}]});u.hex=best;u.dug=false;u.retreated=true;notes.push(`${uname(u)} fell back to ${hexId(best)}.`)}
@@ -1938,7 +2175,7 @@ function applyResult(res,att,defs,t,frames,notes){const aH=[...new Set(att.map(u
 function resolveCombat(){if(GAME.phase!=='combat'||GAME.busy)return;GAME.draft=null;sel=-1;if(GAME.redMode==='ai'||GAME.redMode==='auto')aiAttacks('R');if(GAME.redMode==='auto')aiAttacks('B');
  const rnd=mulberry32((MAP.seed*7919+GAME.turn*104729+(GAME.cseed||0))>>>0),t0=GAME.log.length,frames=[];GAME.marks=[];GAME.bt=[];
  for(const u of UNITS)u.cstart=u.hex;
- GAME.attacks=GAME.attacks.filter(a=>{const d=UNITS.find(u=>u.hex===a.target&&u.side!==a.side);return!d||mayAttack(a.side,d.side)});
+ GAME.attacks=GAME.attacks.filter(a=>{const d=UNITS.find(u=>u.hex===a.target&&u.side!==a.side);return(!d||mayAttack(a.side,d.side))&&!cfHex(a.target)&&!a.att.some(cfU)});
  let bs=GAME.attacks.map(a=>({...a,att:[...a.att],calc:battleCalc(a.att,a.target)}));
  for(const x of bs)for(const y of bs){if(x.off||y.off||x===y||x.side===y.side)continue;
   if(x.att.some(u=>u.hex===y.target)&&y.att.some(u=>u.hex===x.target)){const lo=x.calc.fin>y.calc.fin||(x.calc.fin===y.calc.fin&&rnd()<.5)?y:x,hi=lo===x?y:x;lo.off=true;
@@ -2008,7 +2245,7 @@ function showEnd(){const o=GAME.over,d=document.getElementById('endDlg');if(!o){
   document.getElementById('endTitle').textContent=`${SCN.title}: ${o.level.toLowerCase()}`;document.getElementById('endTitle').className=o.winner==='B'?'b':o.winner==='R'?'r':'';
   document.getElementById('endWhy').innerHTML=`${esc(o.reason)}<br><br><b>History.</b> ${esc(SCN.history)}`;
   const RW={1:'<td class="hr up">Ahead</td>',0:'<td class="hr">Even</td>','-1':'<td class="hr dn">Behind</td>',null:'<td class="hr">—</td>'};
-  document.getElementById('endStats').innerHTML=`<thead><tr><th>Benchmark</th><th>You</th><th></th></tr></thead><tbody>${histCard(true).map(x=>`<tr class="hc"><th>${esc(x.lbl)}<small>History: ${esc(x.hist)}</small></th><td>${esc(x.you)}</td>${RW[x.r]}</tr>`).join('')}</tbody><tbody>${row('German thrusts',esc((I.assaults||[]).map(x=>x.approaches.join(' and ')).join('; ')))}${row('Turns played',`${Math.min(GAME.turn,GAME.maxTurn)} of ${GAME.maxTurn}`)}</tbody>`;
+  document.getElementById('endStats').innerHTML=`<thead><tr><th>Benchmark</th><th>You</th><th></th></tr></thead><tbody>${histCard(true).map(x=>`<tr class="hc"><th>${esc(x.lbl)}<small>History: ${esc(x.hist)}</small></th><td>${esc(x.you)}</td>${RW[x.r]}</tr>`).join('')}</tbody><tbody>${SCN.sixday?sdwRows(row):row('German thrusts',esc((I.assaults||[]).map(x=>x.approaches.join(' and ')).join('; ')))}${row('Turns played',`${Math.min(GAME.turn,GAME.maxTurn)} of ${GAME.maxTurn}`)}</tbody>`;
   if(GAME.camp){recordChapter(o);const c=GAME.camp,tot=c.scores.reduce((t,x)=>t+x.pts,0),last=c.over||c.i>=CAMP.length-1;
    document.getElementById('endStats').innerHTML+=`<tbody><tr><th colspan="3">Campaign</th></tr>${c.scores.map(x=>`<tr><th>${esc(x.title)} (${esc(x.side)})</th><td colspan="2">${esc(x.level)}, ${x.pts}</td></tr>`).join('')}<tr><th>Total</th><td colspan="2">${tot} of ${3*c.scores.length}${last?`. Matching history in every chapter scores ${2*c.scores.length}.`:''}</td></tr></tbody>`;
    document.getElementById('endAgain').textContent=last?'New campaign':`Next: ${SCENS[CAMP[c.i+1]].title}`}else document.getElementById('endAgain').textContent='Play again';
@@ -2041,7 +2278,7 @@ function endTurn(){const t=GAME.turn;
   for(const si of cty.setts)for(const h of MAP.setts[si].hexes)if(!UNITS.some(u=>!u.dead&&u.hex===h&&code(u.side)!==c))GAME.ctrl[h]=c;
   GAME.log.push({turn:t,side:c===1?'B':'R',why:'sup',code:'SU',h:cs.center,txt:`The ${cty.name} surrendered to ${c===1?'Blue':'Red'} when ${cs.name} fell.`});GAME.summary=(GAME.summary||'')+` The ${cty.name} surrendered to ${c===1?'Blue':'Red'}.`});
  let sur=0,cut=0;
- for(const side of['B','R']){const d=supplyOf(side),dz=dropHexes(side,d);for(const u of UNITS){if(u.side!==side)continue;
+ for(const side of['B','R']){const d=supplyOf(side),dz=dropHexes(side,d);for(const u of UNITS){if(u.side!==side||cfU(u))continue;
   if(d[u.hex]<=SUPPLY_RANGE){if(u.oos)GAME.log.push({turn:t,side,why:'sup',code:'OK',h:u.hex,txt:`${uname(u)} in ${hexId(u.hex)} is back in supply.`});u.oos=0}
   else if(SCN&&SCN.airdrop===side&&airState().on&&townHold(u)){if(u.oos)GAME.log.push({turn:t,side,why:'sup',code:'OK',h:u.hex,txt:`${uname(u)} in ${hexId(u.hex)} is cut off but supplied by air drop.`});u.oos=0}
   else if(dz&&u.abn&&dz.has(u.hex)){GAME.log.push({turn:t,side,why:'sup',code:'DR',h:u.hex,txt:`Troop carriers drop supplies to ${uname(u)} in ${hexId(u.hex)}. Its cut-off count starts again.`});u.oos=0}
@@ -2055,6 +2292,7 @@ function endTurn(){const t=GAME.turn;
   if(st){if(st.hexes.every(h=>GAME.ctrl[h]===1))I.fieldHeld=true;const jp=st.hexes.some(h=>UNITS.some(u=>u.hex===h&&u.side==='R'));I.fieldLost=jp&&I.fieldHeld?(I.fieldLost||t):0}
   if(SCN.meuse){const mt=MAP.setts.filter(x=>SCN.meuse.includes(x.name)).map(x=>x.center),bad=UNITS.some(u=>u.side==='R'&&(MAP.beyond[u.hex]||mt.includes(u.hex)));I.meuseT=bad?(I.meuseT||t):0}
   if(SCN.hist)histTrack(t);
+  if(SCN.sixday)sdwTurnEnd(t);
   if(I.esc){for(const u of UNITS)if(u.side==='R'&&HX[u.hex].c>=I.esc.col){const k=stepsNow(u);I.esc.steps+=k;I.esc.units++;I.sOut.R+=k;(I.esc.list=I.esc.list||[]).push({side:u.side,lab:u.lab,name:u.name,type:u.type,q:u.q,f:u.f,red:!!u.red});u.dead=true;GAME.log.push({turn:t,side:'R',why:'sup',code:'EV',h:u.hex,txt:`${uname(u)} escapes east toward the Seine.`})}UNITS=UNITS.filter(u=>!u.dead)}
   if(SCN.lose){const bad=SCN.lose.towns.some(n=>{const st=MAP.setts.find(x=>x.name===n);return st&&GAME.ctrl[st.center]===2});I.loseT=bad?(I.loseT||t):0}
   if(SCN.beachDefeat){const bp=MAP.ports.filter(p=>p.beach),lost=bp.filter(p=>UNITS.some(u=>u.hex===p.h&&u.side==='R')).length;I.beachT=lost>=SCN.beachDefeat?(I.beachT||t):0}
@@ -2100,7 +2338,7 @@ function aiPicture(side){const en=side==='B'?'R':'B',mine=side==='B'?1:2,enc=3-m
  let am=0;for(let h=0;h<N;h++)if(aven[h]>am)am=aven[h];if(am>0)for(let h=0;h<N;h++)aven[h]/=am;
  const dEh=dijk(them.map(u=>u.hex),(a,b)=>MAP.terr[b]==='lake'?Infinity:1);
  return{en,mine,enc,them,occ,threat,reach,dS,dF,aven,dEh}}
-function aiPlot(side){if(!MAP)return;const P=aiPicture(side),{mine,enc,them,occ,threat,dS,dF,aven,dEh}=P,my=UNITS.filter(u=>u.side===side),mem=GAME.ai[side]||(GAME.ai[side]={});
+function aiPlot(side){if(!MAP)return;if(SCN&&SCN.sixday)return sdwPlot(side);const P=aiPicture(side),{mine,enc,them,occ,threat,dS,dF,aven,dEh}=P,my=UNITS.filter(u=>u.side===side),mem=GAME.ai[side]||(GAME.ai[side]={});
  const fwd=h=>homeW(side)?HX[h].c:COLS-1-HX[h].c,sup=(h,r=SUPPLY_RANGE)=>dS[h]<=r||HX[h].nb.some(n=>dS[n]<r);
  // towns and cities lost since last turn are remembered as targets to retake
  mem.lost=mem.lost||new Set();if(mem.prev)for(let h=0;h<N;h++){if(mem.prev[h]===mine&&GAME.ctrl[h]===enc)mem.lost.add(h);if(GAME.ctrl[h]===mine)mem.lost.delete(h)}mem.prev=GAME.ctrl.slice();
@@ -2180,7 +2418,7 @@ function aiAttacks(side){const mem=GAME.ai[side]||{},flags=mem.flags||new Map(),
  const rel=!!(SCN&&(SCN.relentless===side||(SCN.aggr&&SCN.aggr.side===side)));
  const info=[...ts].map(t=>{const defs=UNITS.filter(u=>u.hex===t&&u.side!==side),out=UNITS.some(u=>u.side===side&&u.oos&&HX[u.hex].nb.includes(t)),key=flags.get(t)||defs.some(u=>u.oos)||out;
   const conq=(mem.conquest||[]).includes(t);return{t,thr:key?2:3,v:objVal(t)+(key?3:0)+(out?3:0)+(conq?2:0)+defs.filter(u=>u.oos).length}}).sort((a,b)=>b.v-a.v);
- for(const x of info){let c=candAtt(side,x.t).filter(u=>(u.q!=='G'||u.oos)&&!(u.grp&&(u.grp.withdraw||u.grp.flee)));if(!c.length)continue;const rl=rel&&c.some(u=>u.grp&&!u.grp.withdraw&&!u.grp.flee);let b=battleCalc(c,x.t);if(!b.allowed||b.fin<(rl?(SCN.relentless===side?0:SCN.aggr.thr):x.thr))continue;
+ for(const x of info){let c=candAtt(side,x.t).filter(u=>(u.q!=='G'||u.oos)&&!(u.grp&&(u.grp.withdraw||u.grp.flee))&&!(SCN&&SCN.sixday&&side==='R'&&u.type==='inf'&&(MAP.fort[u.hex]||!flags.get(x.t))&&!u.oos));if(!c.length)continue;const rl=rel&&c.some(u=>u.grp&&!u.grp.withdraw&&!u.grp.flee);let b=battleCalc(c,x.t);if(!b.allowed||b.fin<(rl?(SCN.relentless===side?0:SCN.aggr.thr):SCN&&SCN.sixday&&side==='B'?2:x.thr))continue;
   for(const u of[...c].sort((p,q)=>AF(p)-AF(q))){if(c.length<2||rl)break;const t2=c.filter(v=>v!==u),b2=battleCalc(t2,x.t);if(b2.allowed&&b2.fin>=b.fin){c=t2;b=b2}}
   GAME.attacks.push({side,target:x.t,att:c})}}
 function aiBreak(units){if(!units.length)return;const side=units[0].side,P=aiPicture(side),mine=P.mine,mem=GAME.ai[side]||{};
@@ -2210,11 +2448,11 @@ function paint(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#3a3f2f';ctx.f
   ctx.fillStyle=col;ctx.font='600 13px Oswald, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(sd==='B'?'Blue setup':'Red setup',sd==='B'?M+R+(BZ/2)*1.5*R:M+R+((RZ+COLS-1)/2)*1.5*R,M-30)}}
  const plotting=!ANIM;
  if(GAME.ctrl)for(const st of MAP.setts)for(const h of st.hexes){const c=GAME.ctrl[h];if(!c||!vis(h))continue;const x=HX[h].x-R*.62,y=HX[h].y-R*.5;ctx.fillStyle=c===1?(SCN?SC.B:'#2f5a85'):(SCN?SC.R:'#a3402a');ctx.strokeStyle='#f4ecd4';ctx.lineWidth=1.3;ctx.fillRect(x-4.5,y-4.5,9,9);ctx.strokeRect(x-4.5,y-4.5,9,9)}
- if(MAP.island||MAP.normandy||MAP.tunisia){ctx.strokeStyle='#6b2416';ctx.lineWidth=1.7;for(let h=0;h<N;h++)if(MAP.fort[h]&&vis(h)){const X=HX[h].x,Y=HX[h].y,rr=R*.8;ctx.beginPath();for(let k=0;k<6;k++){const a=Math.PI/3*k;k?ctx.lineTo(X+rr*Math.cos(a),Y+rr*Math.sin(a)):ctx.moveTo(X+rr*Math.cos(a),Y+rr*Math.sin(a))}ctx.closePath();ctx.stroke()}}
+ if(MAP.island||MAP.normandy||MAP.tunisia||MAP.sinai){ctx.strokeStyle='#6b2416';ctx.lineWidth=1.7;for(let h=0;h<N;h++)if(MAP.fort[h]&&vis(h)){const X=HX[h].x,Y=HX[h].y,rr=R*.8;ctx.beginPath();for(let k=0;k<6;k++){const a=Math.PI/3*k;k?ctx.lineTo(X+rr*Math.cos(a),Y+rr*Math.sin(a)):ctx.moveTo(X+rr*Math.cos(a),Y+rr*Math.sin(a))}ctx.closePath();ctx.stroke()}}
  const VW=viewer(),FV=fogRules()&&VW?visFor(VW,ANIM?u=>u.dh:u=>u.hex):null;
- if(FV){ctx.fillStyle='rgba(70,62,44,.16)';for(let h=0;h<N;h++)if(!FV[h]&&vis(h)&&!((MAP.desert||MAP.island||MAP.normandy||MAP.tunisia)&&MAP.terr[h]==='lake')){hexPath(ctx,h);ctx.fill()}}
+ if(FV){ctx.fillStyle='rgba(70,62,44,.16)';for(let h=0;h<N;h++)if(!FV[h]&&vis(h)&&!((MAP.desert||MAP.island||MAP.normandy||MAP.tunisia||MAP.sinai)&&MAP.terr[h]==='lake')){hexPath(ctx,h);ctx.fill()}}
  if(plotting&&GAME.showZoc&&opt.units){const z=zocVs(GAME.plotSide);ctx.fillStyle='rgba(160,50,25,.07)';for(let h=0;h<N;h++)if(z[h]&&vis(h)){hexPath(ctx,h);ctx.fill()}ctx.fillStyle=ctx.createPattern(HATCH,'repeat');for(let h=0;h<N;h++)if(z[h]&&vis(h)){hexPath(ctx,h);ctx.fill()}}
- if(opt.ids&&s*R>19){ctx.fillStyle='rgba(43,33,22,.5)';ctx.font='500 6.2px "Libre Franklin", sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';for(let h=0;h<N;h++)if(vis(h)&&!((MAP.desert||MAP.island||MAP.normandy||MAP.tunisia)&&MAP.terr[h]==='lake'))ctx.fillText(hexId(h),HX[h].x,HX[h].y-H*.39)}
+ if(opt.ids&&s*R>19){ctx.fillStyle='rgba(43,33,22,.5)';ctx.font='500 6.2px "Libre Franklin", sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';for(let h=0;h<N;h++)if(vis(h)&&!((MAP.desert||MAP.island||MAP.normandy||MAP.tunisia||MAP.sinai)&&MAP.terr[h]==='lake'))ctx.fillText(hexId(h),HX[h].x,HX[h].y-H*.39)}
  if(hover>=0&&hover!==sel){hexPath(ctx,hover);ctx.strokeStyle='rgba(43,33,22,.7)';ctx.lineWidth=1.8;ctx.stroke()}
  if(plotting&&GAME.showTrail&&opt.units)for(const u of UNITS)if(u.trail&&u.trail.length>1)pathLine(u.trail,SC[u.side],1.5,[2,3.5],.7);
  const showPlans=plotting&&opt.units&&(GAME.phase==='orders'||GAME.phase==='bt');
@@ -2365,6 +2603,11 @@ function renderSel(){if(!GAME.sel.size&&GAME.selHex<0){report(sel);return}
 function report(h){const p=document.getElementById('pHex');
  if(GAME.phase==='combat'&&h<0){renderCombat();return}
  if(GAME.phase==='bt'&&h<0&&!GAME.sel.size){p.innerHTML=`<h2>Breakthrough</h2><p class="hint">Armor that won its battle, marked with a gold chevron, may move two more impulses. Its route starts through the hex it won, and it ignores the zones of the units it beat. Click a marked stack, then the destination. Units you leave alone move into the hex they won. No second attack this turn.</p>`;return}
+ if(h<0&&SCN&&SCN.sixday&&GAME.phase==='orders'){const I=GAME.isl,a=airState(),fs=['eg','jo','sy'].map(fr=>`<li><b>${FRN[fr]}:</b> ${I.closed[fr]?'ceasefire since '+hFmt(endDay(I.closed[fr])):I.cfPend[fr]?'has accepted the ceasefire; it takes effect at the end of this turn':'fighting'}${I.closed[fr]?'':`, ${Math.round(100*frSteps(fr)/Math.max(1,I.fIn[fr]))}% of its starting strength left`}.</li>`).join('');p.innerHTML=`<h2>${isNight(GAME.turn)?'Night':'Day'} ${Math.min(6,Math.floor((GAME.turn-1)/2)+1)}</h2><p class="lead">${dateOf(GAME.turn)} · turn ${GAME.turn} of ${GAME.maxTurn}</p><p>${esc(sdwBrief(GAME.turn))}</p>
+ <h3>Air</h3><p class="hint">${a.on?'Israeli aircraft hold the sky. Your battles outside cities, mountains and fortifications get one column, Arab attacks there lose one, and Arab columns moving today get no road bonus.':'Night. Nobody flies, and Arab columns move at full road speed.'}</p>
+ <h3>The fronts</h3><ul class="tiers hlist">${fs}</ul><p class="hint">${I.amerT?'Amer has ordered the Egyptians out of Sinai. Cut them off at the passes and the canal crossings.':'Field Marshal Amer orders the Egyptians out of Sinai on the night of 6 June, sooner if El Arish and Abu Ageila both fall first.'} The Terrain tab has the ceasefire rules.</p>
+ <h3>Scored against history</h3><p class="hint">Each benchmark compares your result with what happened in June 1967. Twelve hours either side of the historical turn counts as even. At the end you need El Arish and the Old City. Then finishing three or more benchmarks ahead beats history, and three or more behind falls short.</p><ul class="tiers hlist">${histCard(false).map(x=>`<li><b>${esc(x.lbl)}.</b> History: ${esc(x.hist)}.${GAME.turn>1?` <span class="${x.r===1?'up':x.r===-1?'dn':''}">You: ${esc(x.you)}${x.r===1?', ahead':x.r===-1?', behind':x.r===0?', even':''}.</span>`:''}</li>`).join('')}</ul>
+ <h3>The enemy</h3><p class="hint">Egyptian, Jordanian and Syrian infantry hold their positions and dig in. Their armor counterattacks Israeli units that break into their towns or stand cut off. The Iraqi 8th Mechanized Brigade enters Jordan on the first night. Your general reserve, the 55th Paratroop and Harel brigades near Tel Aviv and Ramla, goes wherever you send it.</p>`;return}
  if(h<0&&SCN&&SCN.tunisia&&GAME.phase==='orders'){const op=SCN.ops[GAME.opOf[GAME.turn]],a=airState(),LS=GAME.isl&&GAME.isl.landing,LP=SCN.landing;p.innerHTML=`<h2>${esc(op.name)}</h2><p class="lead">${dateOf(GAME.turn)} · turn ${GAME.turn} of ${GAME.maxTurn}</p><p>${esc(op.brief)}</p>${GAME.carry?`<p class="hint"><b>Campaign.</b> ${esc(GAME.carry)}</p>`:''}
  ${LS&&!LS.done?`<h3>Your landing plan</h3><p class="hint">Choose where each force of the Eastern Task Force comes ashore. Planners wanted to land as far east as Bône or even Bizerte to win the race for Tunis, and held back for fear of Axis aircraft in Sicily and Sardinia. A hit costs a veteran or elite force a step and sinks any other force.</p><ul class="tiers hlist">${LP.ports.map(x=>`<li><b>${esc(x.n)}:</b> ${esc(x.note)}.</li>`).join('')}</ul>
  <div class="landf">${LP.forces.map(d=>`<label>${esc(d.name)}<select data-lab="${esc(d.lab)}">${LP.ports.filter(x=>!x.only||x.only.includes(d.lab)).map(x=>`<option${LS.plan[d.lab]===x.n?' selected':''}>${esc(x.n)}</option>`).join('')}</select></label>`).join('')}<button id="landGo" class="btn">Land</button></div><p class="hint">If you press Go without landing, the forces land where this plan shows.</p>`:''}
