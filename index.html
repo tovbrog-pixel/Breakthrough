@@ -1095,7 +1095,7 @@ function loadIsland(id,opt={}){const S=SCENS[id];SCN=S;const Z=S.map==='ardennes
  flash(opt.resume?`Resumed ${S.title}, turn ${GAME.turn}.`:(S.flashMsg||'Guadalcanal. Read the briefing, then bring the division ashore.'));fitted=false;if(cw){fit();fitted=true}}
 /* ---- campaign record and saved games ---- */
 const SAVEK='breakthrough-save-v1';
-const VERSION='2026-11-29r';
+const VERSION='2026-11-29s';
 function snapshot(){const sc=!!SCN;return{v:1,ver:VERSION,mode:sc?'scn':'random',id:sc?SCN.id:null,seed:MAP.seed,tk:MAP.tk,camp:GAME.camp||null,turn:GAME.turn,maxTurn:GAME.maxTurn,phase:GAME.phase,
  ctrl:[...GAME.ctrl],ids:GAME.ids||null,start:GAME.start,tiers:GAME.tiers||null,fort:sc?[...MAP.fort]:null,pact:GAME.pact,vpAdj:GAME.vpAdj,countries:MAP.countries.map(c=>({gone:!!c.gone,owner:c.owner||0})),
  over:GAME.over||null,redMode:GAME.redMode,fog:opt.fog,summary:GAME.summary||'',log:GAME.log.slice(-400),
@@ -1870,7 +1870,7 @@ SCENS.berlin={id:'berlin',title:'The Fall of Berlin',menu:'The Fall of Berlin, A
  tiers:[],need:['Berlin'],won:'You took the Reichstag',fail:'The Reichstag is still in German hands.',
  hist:[{k:'ring',lbl:'Berlin cut off',hist:'25 Apr, when Zhukov’s and Konev’s troops meet at Ketzin, west of the city',d:[1945,3,25]},
   {k:'take',town:'Berlin',lbl:'The Reichstag taken',d:[1945,3,30],note:'3rd Shock Army; the garrison surrenders on 2 May'},
-  {k:'loss',lbl:'Losses',hist:'The two Soviet fronts lost about 68,000 dead and missing. The Germans lost 92,000 to 100,000 dead and some 480,000 prisoners over the whole operation',lo:1.5,hi:3},
+  {k:'loss',lbl:'Losses',hist:'The two Soviet fronts lost about 68,000 dead and missing. The Germans lost 92,000 to 100,000 dead and some 480,000 prisoners over the whole operation',lo:1.5,hi:4},
   {k:'breakout',lbl:'Germans breaking out of the Halbe pocket',hist:'About 25,000 of some 80,000 trapped men reach Wenck, roughly a third',lo:.15,hi:.35}],
  units:[
   // 1st Belorussian Front
