@@ -214,9 +214,9 @@ ul.log{list-style:none;margin:0;padding:0;display:grid;gap:4px}
         <p>Brandenburg is pine forest and open farmland, broken by lakes. The Oderbruch below the Seelow Heights is marsh. The heights themselves are a ridge of high ground, fortified around Seelow, and Frankfurt on the Oder is a fortress. The Spreewald is marsh and forest. The Oder-Neisse line in the east and the Elbe in the west are major rivers; the Spree, the Havel, the Dahme and the canals are minor ones. Beyond the Elbe the Americans hold the ground, and nobody may enter it.</p>
         <p>Berlin covers thirteen city hexes, and in them nobody falls back. A D1 result costs the defenders two steps. DR and EX cost each side a step. AR costs the attackers a step, and AE costs every attacker a step. Armor that wins in Berlin gets no breakthrough. Tanks that attack into Berlin with no infantry or motorized infantry in the same attack lose a step to Panzerfausts. The government quarter around the Reichstag lies behind the Spree and the Landwehr Canal: attacked across them, it defends at ×4.</p>
         <p>Volkssturm and Hitler Youth defend at double strength in towns and city hexes and at half strength in the open.</p>
-        <p>German units in Berlin live on the city’s stocks while the government quarter stays German, even when the city is cut off. Every third day cut off costs each of them a step. Elsewhere, cut-off Germans hold out four turns, then lose a step each turn. Soviet units cut off for more than two turns surrender. Soviet supply comes from the east edge, German supply from the other edges.</p>
+        <p>German units in Berlin live on the city’s stocks while the government quarter stays German, even when the city is cut off. Every third day cut off costs each of them a step. Elsewhere, cut-off units of either side hold out four turns, then lose a step each turn. Soviet supply comes from the east edge, German supply from the other edges.</p>
         <p>Soviet aircraft give your battles outside forest one column. Each artillery counter within range of a battle shifts it one column, up to two. The German guns on the Seelow Heights and in the Berlin flak towers shift battles the other way. Until the 9th Army breaks out on 25 April, Germans in forest, hills, towns and the city hold their ground: a retreat result costs them a step.</p>
-        <p>From 25 April, units of the Halbe pocket that get west of Beelitz have escaped to Wenck’s 12th Army. The pocket is the 9th Army south of the Seelow Heights plus the V Corps of the 4th Panzer Army. The scorecard counts how much of it gets out.</p>
+        <p>The Halbe pocket is the 9th Army south of the Seelow Heights plus the V Corps of the 4th Panzer Army. On 20 April it falls back from the Oder into the forests south-east of Berlin, and on 25 April it breaks out west. Units falling back or breaking out slip through gaps in your line: they ignore your zones of control and exert none of their own. Each one that ends a turn next to your units loses a step one time in three. Pocket units that get west of Beelitz have escaped to Wenck’s 12th Army, and the scorecard counts how much of the pocket gets out.</p>
       </div>
       <div id="tecNormandy" class="legend" hidden><h3>Normandy</h3>
         <p>Bocage, the small fields boxed in by high hedgerows, covers most of the country. It works like forest: units see only the next hex, defenders count double and armor attacks at half strength. The plain from Caen to Falaise and the country around Argentan are open. The marshes behind Utah and around Carentan are flooded.</p>
@@ -961,11 +961,14 @@ function scnEvents(t){const out=[],evs=GAME.events||[];
   if(ev.order){const o=ev.order,I=GAME.isl,us=UNITS.filter(u=>u.side===ev.side&&o.labs.includes(u.lab));I.grp=I.grp||{};I.assaults=I.assaults||[];
    const tg=typeof o.target==='string'?MAP.setts.find(x=>x.name===o.target).center:hexLL(o.target[0],o.target[1],landH),rt=(o.route||[]).map(ll=>hexLL(ll[0],ll[1],landH)),tot=us.reduce((a,u)=>a+stepsNow(u),0);
    I.grp[o.gid]={landed:tot,total:tot,contact:0,broken:!us.length};I.assaults.push({id:o.gid,turn:t,approaches:[o.ap||o.gid]});
-   const hm=o.home?hexLL(o.home[0],o.home[1],landH):null;for(const u of us)u.grp={route:rt.slice(),wp:0,target:tg,hold:false,flee:false,ap:o.ap||'',gid:o.gid,home:hm===null?u.hex:hm};if(!us.length)continue}
+   const hm=o.home?hexLL(o.home[0],o.home[1],landH):null;for(const u of us){u.grp={route:rt.slice(),wp:0,target:tg,hold:false,flee:false,ap:o.ap||'',gid:o.gid,home:hm===null?u.hex:hm};if(o.brk)u.grp.brk=true}if(!us.length)continue}
   if(ev.short&&GAME.isl)GAME.isl.short[ev.side]=t+ev.short-1;
   if(ev.carpet&&GAME.isl){const c=ev.carpet,ch=hexLL(c.ll[0],c.ll[1],landH);GAME.isl.carpet.push({h:ch,r:c.r,s:c.shift,until:t+(c.turns||1)-1});let hit=0;
    for(const u of UNITS)if(u.side!==ev.side&&dist(u.hex,ch)<=c.r){const nn=[];loseStep(u,nn);hit++}UNITS=UNITS.filter(u=>!u.dead);if(hit)out.push(`${hit} German unit${hit>1?'s':''} under the bombs lose a step.`)}
   if(ev.escape&&GAME.isl){const eh=hexLL(ev.escape.lon,ev.escape.lat||49.0,landH);GAME.isl.esc={t,col:HX[eh].c,lost0:stepsLost('R'),steps:0,units:0};if(ev.escape.west){GAME.isl.esc.west=true;GAME.isl.esc.pk0=GAME.isl.pkStart||UNITS.filter(u=>u.side==='R'&&u.pk).reduce((a,u)=>a+stepsNow(u),0)}}
+  if(ev.regroup){const R0=ev.regroup,c0=hexLL(R0.ll[0],R0.ll[1],landH),occ=occMap(),me=code(ev.side),load=new Map();
+   for(const l of R0.labs){const u=UNITS.find(x=>x.lab===l&&x.side===ev.side);if(!u)continue;let best=-1,bs=1e9;for(let h=0;h<N;h++){if(dist(h,c0)>(R0.r||3)||MAP.terr[h]==='lake'||(occ[h]&&occ[h]!==me)||(load.get(h)||0)>=2)continue;const s=dist(h,c0)*.6+dist(h,u.hex)*.4;if(s<bs){bs=s;best=h}}if(best<0)continue;
+    load.set(best,(load.get(best)||0)+1);u.grp={route:[],wp:0,target:best,hold:true,flee:false,ap:R0.ap||'regrouping',gid:'',home:best,brk:!!R0.brk};u.ord=null}}
   if(ev.garrison){const st=MAP.setts.find(x=>x.name===ev.garrison.town),occ=occMap(),me=code(ev.side),load=new Map();if(st){for(const h of st.hexes)load.set(h,UNITS.filter(u=>u.hex===h&&u.side===ev.side).length);
    for(const l of ev.garrison.labs){const u=UNITS.find(x=>x.lab===l&&x.side===ev.side);if(!u)continue;const hs=st.hexes.filter(h=>!(occ[h]&&occ[h]!==me)&&(load.get(h)||0)<capOf(h)).sort((a,b)=>dist(u.hex,a)-dist(u.hex,b));if(!hs.length)continue;
     const h=hs[0];load.set(h,(load.get(h)||0)+1);u.grp={route:[],wp:0,target:h,hold:true,flee:false,ap:`the defense of ${st.name}`,gid:'',home:h};u.ord=null}}}
@@ -1092,7 +1095,7 @@ function loadIsland(id,opt={}){const S=SCENS[id];SCN=S;const Z=S.map==='ardennes
  flash(opt.resume?`Resumed ${S.title}, turn ${GAME.turn}.`:(S.flashMsg||'Guadalcanal. Read the briefing, then bring the division ashore.'));fitted=false;if(cw){fit();fitted=true}}
 /* ---- campaign record and saved games ---- */
 const SAVEK='breakthrough-save-v1';
-const VERSION='2026-11-29q';
+const VERSION='2026-11-29r';
 function snapshot(){const sc=!!SCN;return{v:1,ver:VERSION,mode:sc?'scn':'random',id:sc?SCN.id:null,seed:MAP.seed,tk:MAP.tk,camp:GAME.camp||null,turn:GAME.turn,maxTurn:GAME.maxTurn,phase:GAME.phase,
  ctrl:[...GAME.ctrl],ids:GAME.ids||null,start:GAME.start,tiers:GAME.tiers||null,fort:sc?[...MAP.fort]:null,pact:GAME.pact,vpAdj:GAME.vpAdj,countries:MAP.countries.map(c=>({gone:!!c.gone,owner:c.owner||0})),
  over:GAME.over||null,redMode:GAME.redMode,fog:opt.fog,summary:GAME.summary||'',log:GAME.log.slice(-400),
@@ -1222,7 +1225,7 @@ const stepsNow=u=>steps(u)-(u.red?1:0);
 function artN(s,target){const ez=zocOf(s==='B'?'R':'B');return Math.min(SCN&&SCN.artCap&&SCN.artCap[s]!==undefined?SCN.artCap[s]:2,UNITS.filter(u=>u.side===s&&!u.dead&&u.type==='art'&&dist(u.hex,target)<=(u.rng||0)&&(u.hex===target||!ez[u.hex])).length)}
 /* a unit in a town or city, or next to one its side holds, counts as part of the town's perimeter for hold-out and air drop */
 function townHold(u){const T=h=>MAP.terr[h]==='town'||MAP.terr[h]==='city';if(T(u.hex))return true;const c=code(u.side);return HX[u.hex].nb.some(n=>T(n)&&GAME.ctrl[n]===c)}
-function cutLimit(u){const s=u.side;if(SCN&&SCN.fortHold&&u.type!=='arm'&&MAP.fort&&MAP.fort[u.hex])return SCN.fortHold;return SCN&&SCN.holdOut&&SCN.holdOut[s]&&townHold(u)?SCN.holdOut[s]:(SCN&&SCN.starve===s&&SCN.starveAfter)||2}
+function cutLimit(u){const s=u.side;if(SCN&&SCN.fortHold&&u.type!=='arm'&&MAP.fort&&MAP.fort[u.hex])return SCN.fortHold;return SCN&&SCN.holdOut&&SCN.holdOut[s]&&townHold(u)?SCN.holdOut[s]:(SCN&&SCN.starve===s&&SCN.starveAfter)||(SCN&&SCN.starveAlso&&SCN.starveAlso[s])||2}
 function airState(){const A=SCN&&SCN.air,I=GAME.isl;if(!A||!I||!MAP)return{on:false,why:''};const st=A.field?MAP.setts.find(s=>s.name===A.field):null,c=code(A.side);
  if(!I.airFrom||GAME.turn<I.airFrom)return{on:false,why:'no aircraft yet'};
  if(st&&!st.hexes.every(h=>GAME.ctrl[h]===c&&!UNITS.some(u=>u.hex===h&&u.side!==A.side)))return{on:false,why:'the field is not in your hands'};
@@ -1244,6 +1247,7 @@ function doEvac(e){let n=0;const west=UNITS.filter(u=>u.side==='R'&&HX[u.hex].c<
  for(const u of west){if(e.max&&n>=e.max)break;GAME.isl.sOut.R+=stepsNow(u);GAME.isl.escaped=(GAME.isl.escaped||0)+1;u.dead=true;n++}UNITS=UNITS.filter(u=>!u.dead);return n}
 function aiAssault(side){const en=side==='B'?'R':'B',occ=occMap();
  for(const u of UNITS){if(u.side!==side||!u.grp)continue;const g=u.grp;
+  if(g.brk){while(g.wp<g.route.length&&dist(u.hex,g.route[g.wp])<=1)g.wp++;const d=g.wp<g.route.length?g.route[g.wp]:g.target;u.ord=d===u.hex?null:{wps:[d]};continue}
   if(g.withdraw){if(dist(u.hex,g.home)<=1){if(!g.stay)u.grp=null;u.ord=null;continue}u.ord={wps:[g.home]};continue}
   if(!g.flee&&HX[u.hex].nb.some(n=>UNITS.some(x=>x.hex===n&&x.side===en))&&!(SCN.slip===side&&(u.type==='arm'||u.type==='mot')&&!g.hold&&!u.red)&&!(g.gid==='ring'&&dist(u.hex,g.target)>1)){u.ord=null;continue}
   while(g.wp<g.route.length&&dist(u.hex,g.route[g.wp])<=1)g.wp++;
@@ -1856,8 +1860,8 @@ const BDRIVE={n:[[14.13,52.72],[13.59,52.68],[13.24,52.75],[12.88,52.61],[12.85,
 const B_LVI=['Mü','20PzG','9FJ','18PzG','Nord'],B_POCKET=['303','169','712','Kur','502','Ffo','286','32SS','391','342','275','35SS','36SS','21Pz'];
 SCENS.berlin={id:'berlin',title:'The Fall of Berlin',menu:'The Fall of Berlin, Apr 1945',map:'berlin',berlin:true,date:'16 April 1945',att:'B',surprise:false,days:1,
  names:{B:'Soviets',R:'Germans'},adj:{B:'Soviet',R:'German'},nat:{B:'su',R:'de'},fac:{B:'su',R:'de'},home:{B:'E',R:'W'},edges:{B:['E'],R:['W','N','S']},bases:{B:[],R:[]},
- holdB:['Küstrin'],air:{side:'B',onTxt:'Soviet air superiority',offTxt:'No Soviet air support'},aggr:{side:'R',thr:2},starve:'R',starveAfter:4,breakAt:.4,stall:0,holdFast:'R',slip:'R',divert:'R',
- urban:true,fortress:{town:'Berlin',side:'R',every:3},nogap:true,drive:{side:'B',thr:2,axes:BDRIVE},
+ holdB:['Küstrin'],air:{side:'B',onTxt:'Soviet air superiority',offTxt:'No Soviet air support'},aggr:{side:'R',thr:2},starve:'R',starveAfter:4,starveAlso:{B:4},breakAt:.4,stall:0,holdFast:'R',slip:'R',divert:'R',
+ urban:true,fortress:{town:'Berlin',side:'R',every:3},brkLoss:1/3,nogap:true,drive:{side:'B',thr:2,axes:BDRIVE},
  status:'The Fall of Berlin · 16 April to 5 May 1945 · daily turns · you command the 1st Belorussian and 1st Ukrainian Fronts · one hex is 4 km',flashMsg:'The Fall of Berlin. Read the briefing: the guns open fire before dawn.',
  ops:[{name:'Across the Oder and the Neisse',date:[1945,3,16],turns:4,days:1,brief:'Before dawn on 16 April 1945 Marshal Zhukov’s 1st Belorussian Front attacks out of the Küstrin bridgehead toward the Seelow Heights, the last major German line before Berlin. About 100 km to the south Marshal Konev’s 1st Ukrainian Front crosses the Neisse between Forst and Bad Muskau. You command both fronts. The German 9th Army holds the heights and the Oder line, and the 4th Panzer Army holds the Neisse. Break both lines, then turn your tank armies loose.'},
   {name:'The race for Berlin',date:[1945,3,20],turns:6,days:1,brief:'The fronts are open. Stalin drew the boundary between Zhukov and Konev only as far as Lübben, so either marshal may take Berlin. Swing armies north and south of the city to meet west of it, around Ketzin and Potsdam, and cut Berlin off. Most of the German 9th Army still holds the Oder south of the heights. Close the trap behind it in the forests south-east of the city.'},
@@ -1893,13 +1897,13 @@ SCENS.berlin={id:'berlin',title:'The Fall of Berlin',menu:'The Fall of Berlin, A
   GU('25PzG','25th Panzergrenadier Division','mot','V',[4,4,6],{at:[14.02,52.70]}),
   GU('9FJ','9th Parachute Division','inf','L',[3,4,4],{at:[14.32,52.60]}),GU('20PzG','20th Panzergrenadier Division','mot','V',[4,4,6],{at:[14.37,52.55]}),GU('Mü','Panzer Division Müncheberg','arm','V',[5,3,6],{at:[14.24,52.53]}),
   GU('LVIArt','LVI Panzer Corps artillery','art','L',[2,1,3],{sz:'X',rng:3,at:[14.26,52.57]}),GU('18PzG','18th Panzergrenadier Division','mot','V',[4,4,6],{at:[13.95,52.55]}),
-  GU('303','303rd Infantry Division Döberitz','inf','L',[3,4,4],{at:[14.43,52.48],pk:true}),GU('169','169th Infantry Division','inf','L',[3,4,4],{at:[14.49,52.43],pk:true}),GU('Kur','Panzergrenadier Division Kurmark','mot','V',[4,4,6],{at:[14.36,52.44],pk:true}),
+  GU('303','303rd Infantry Division Döberitz','inf','V',[3,4,4],{at:[14.43,52.48],pk:true}),GU('169','169th Infantry Division','inf','V',[3,4,4],{at:[14.49,52.43],pk:true}),GU('Kur','Panzergrenadier Division Kurmark','mot','V',[4,4,6],{at:[14.36,52.44],pk:true}),
   GU('502','502nd SS Heavy Panzer Battalion (King Tigers)','arm','E',[4,4,5],{sz:'II',at:[14.30,52.47],pk:true}),GU('Ffo','Frankfurt fortress garrison','inf','G',[1,4,1],{sz:'X',at:'Frankfurt',pk:true,grp:HOLD([14.53,52.345],'Fortress Frankfurt')}),
-  GU('712','712th Infantry Division','inf','L',[3,4,4],{at:[14.56,52.28],pk:true,grp:HOLD([14.56,52.28],'the Oder line')}),GU('286','286th Infantry Division','inf','L',[3,4,4],{at:[14.60,52.20],pk:true,grp:HOLD([14.60,52.20],'the Oder line')}),
-  GU('32SS','32nd SS Grenadier Division 30 Januar','inf','L',[3,4,4],{at:[14.64,52.10],pk:true,grp:HOLD([14.64,52.10],'the Oder line')}),GU('391','391st Security Division','inf','G',[2,3,3],{at:[14.66,52.00],pk:true,grp:HOLD([14.66,52.00],'the Neisse line')}),
+  GU('712','712th Infantry Division','inf','V',[3,4,4],{at:[14.56,52.28],pk:true,grp:HOLD([14.56,52.28],'the Oder line')}),GU('286','286th Infantry Division','inf','V',[3,4,4],{at:[14.60,52.20],pk:true,grp:HOLD([14.60,52.20],'the Oder line')}),
+  GU('32SS','32nd SS Grenadier Division 30 Januar','inf','V',[3,4,4],{at:[14.64,52.10],pk:true,grp:HOLD([14.64,52.10],'the Oder line')}),GU('391','391st Security Division','inf','G',[2,3,3],{at:[14.66,52.00],pk:true,grp:HOLD([14.66,52.00],'the Neisse line')}),
   // the 4th Panzer Army: V Corps from Guben to Forst, Panzer Corps Grossdeutschland around Bad Muskau and Spremberg
   GU('342','342nd Infantry Division','inf','L',[3,4,4],{at:[14.66,51.88],pk:true}),GU('275','275th Infantry Division','inf','L',[3,4,4],{at:[14.64,51.80],pk:true}),
-  GU('35SS','35th SS Police Grenadier Division','inf','L',[3,4,4],{at:[14.52,51.86],pk:true}),GU('36SS','36th SS Grenadier Division','inf','L',[3,4,4],{at:[14.45,51.95],pk:true}),GU('21Pz','21st Panzer Division','arm','L',[4,3,6],{at:[14.40,51.80],pk:true}),
+  GU('35SS','35th SS Police Grenadier Division','inf','V',[3,4,4],{at:[14.52,51.86],pk:true}),GU('36SS','36th SS Grenadier Division','inf','V',[3,4,4],{at:[14.45,51.95],pk:true}),GU('21Pz','21st Panzer Division','arm','L',[4,3,6],{at:[14.40,51.80],pk:true}),
   GU('Cot','Cottbus garrison','inf','G',[1,3,1],{sz:'X',at:'Cottbus',vs:true,grp:HOLD([14.33,51.76],'Cottbus')}),
   GU('Bra','Panzergrenadier Division Brandenburg','mot','V',[4,4,6],{at:[14.62,51.57]}),GU('HG','1st Fallschirm-Panzer Division Hermann Göring','arm','V',[5,4,6],{at:[14.55,51.50]}),
   GU('10SS','10th SS Panzer Division Frundsberg','arm','V',[6,4,6],{at:[14.42,51.62]}),GU('FBD','Führer Begleit Division','arm','V',[5,4,6],{at:[14.30,51.64]}),
@@ -1919,12 +1923,13 @@ SCENS.berlin={id:'berlin',title:'The Fall of Berlin',menu:'The Fall of Berlin, A
   {date:[1945,3,16],side:'B',carpet:{ll:[14.45,52.58],r:1,shift:1,turns:1},txt:'Before dawn the 1st Belorussian Front’s guns fire some 500,000 shells in half an hour into the German line in front of the Küstrin bridgehead.'},
   {date:[1945,3,16],side:'B',carpet:{ll:[14.66,51.705],r:1,shift:1,turns:1},txt:'Konev’s artillery covers the crossing of the Neisse.'},
   {date:[1945,3,17],side:'R',arrive:[GU('Nord','11th SS Panzergrenadier Division Nordland','mot','V',[5,4,6],{at:['Strausberg',[13.95,52.62],[13.80,52.70]]})],txt:'The 11th SS Panzergrenadier Division Nordland comes up behind the Seelow front.'},
+  {date:[1945,3,20],side:'R',regroup:{labs:B_POCKET,ll:[13.85,52.17],r:3,ap:'the forests south-east of Berlin',brk:true},txt:'The 9th Army falls back from the Oder into the forests south-east of Berlin.'},
   {date:[1945,3,21],side:'R',garrison:{labs:B_LVI,town:'Berlin'},txt:'Weidling’s LVI Panzer Corps falls back into Berlin.'},
   {date:[1945,3,22],side:'B',arrive:[SU('28','28th Army','inf','V',[7,6,4],{sz:'XXXX',at:[[14.92,51.80],[14.92,51.70],[14.92,51.88]],ax:'k2'})],txt:'The 28th Army comes up behind Konev’s front.'},
   {date:[1945,3,24],side:'R',arrive:[GU('Kör','Theodor Körner RAD Division','inf','L',[3,4,4],{at:[[12.03,52.12],[12.03,52.20],[12.03,52.28]],grp:{route:[[12.60,52.12]],target:'Treuenbrietzen',hold:true,ap:'Wenck’s relief attack'}}),
    GU('Sch','Scharnhorst Division','inf','V',[4,4,4],{at:[[12.03,52.22],[12.03,52.15],[12.03,52.30]],grp:{route:[[12.60,52.20]],target:'Beelitz',hold:true,ap:'Wenck’s relief attack'}}),
    GU('Hut','Ulrich von Hutten Division','inf','V',[4,4,4],{at:[[12.03,52.33],[12.03,52.25],[12.03,52.38]],grp:{route:[[12.60,52.33]],target:'Potsdam',hold:true,ap:'Wenck’s relief attack'}})],txt:'General Wenck’s XX Corps turns its back on the Americans and attacks east toward Beelitz and Potsdam.'},
-  {date:[1945,3,25],side:'R',order:{gid:'halbe',labs:B_POCKET,route:[[13.70,52.11],[13.40,52.15],[13.10,52.20]],target:[12.93,52.24],home:[12.93,52.24],ap:'the breakout through Halbe'},escape:{lon:12.95,lat:52.2,west:true},txt:'The 9th Army breaks out west through the forests at Halbe toward Wenck. German units that get west of Beelitz have escaped.'}]};
+  {date:[1945,3,25],side:'R',order:{gid:'halbe',labs:B_POCKET,route:[[13.70,52.11],[13.40,52.15],[13.10,52.20]],target:[12.93,52.24],home:[12.93,52.24],ap:'the breakout through Halbe',brk:true},escape:{lon:12.95,lat:52.2,west:true},txt:'The 9th Army breaks out west through the forests at Halbe toward Wenck. German units that get west of Beelitz have escaped.'}]};
 
 /* ================= app state and view ================= */
 const fig=document.getElementById('fig'),cv=document.getElementById('cv'),ctx=cv.getContext('2d');
@@ -1952,7 +1957,7 @@ const plural=u=>u.mem&&u.mem.length>1;
 const hasBridge=k=>MAP.roadSegs.has(k)||MAP.railSegs.has(k);
 const majorCross=(a,b)=>{const k=pk(a,b);return MAP.riverSide.get(k)===2&&!hasBridge(k)};
 function stepCost(u,a,b){if(u.mem)return Math.max(...u.mem.map(x=>stepCost(x,a,b)));const k=pk(a,b),t=MAP.terr[b];if(t==='lake')return Infinity;if(pactOn()&&MAP.settle[b]>=0&&GAME.ctrl[b]&&GAME.ctrl[b]!==code(u.side)&&u.side!=='N')return Infinity;if(MAP.roadSegs.has(k))return MAP.rdc||.5;const rv=MAP.riverSide.get(k);let c=(u.type==='inf'?(MAP.foot||FOOT):TRK)[t];if(rv===1&&!hasBridge(k))c+=u.type==='inf'?1:2;return c}
-function zocOf(side,ign,noN){const z=new Uint8Array(N);for(const u of UNITS){if((u.side!==side&&(noN||u.side!=='N'))||u.dead||(ign&&ign.has(u)))continue;const h=u.hex;for(const n of HX[h].nb){if(MAP.terr[n]==='lake')continue;const k=pk(h,n);if(MAP.riverSide.get(k)===2&&!hasBridge(k))continue;z[n]=1}}return z}
+function zocOf(side,ign,noN){const z=new Uint8Array(N);for(const u of UNITS){if((u.side!==side&&(noN||u.side!=='N'))||u.dead||(ign&&ign.has(u))||(u.grp&&u.grp.brk))continue;const h=u.hex;for(const n of HX[h].nb){if(MAP.terr[n]==='lake')continue;const k=pk(h,n);if(MAP.riverSide.get(k)===2&&!hasBridge(k))continue;z[n]=1}}return z}
 function occMap(){const o=new Int8Array(N);for(const u of UNITS)if(!u.dead)o[u.hex]=code(u.side);return o}
 /* fog of war: each side plans with what its units can see; the rules engine still uses the true positions */
 const fogRules=()=>!!(opt.fog&&MAP);
@@ -2015,7 +2020,7 @@ function haltText(u,why,h,x){const n=uname(u),at=hexId(h),was=plural(u)?'were':'
 function halt(m,why,h,x){if(m.halt)return;m.halt=why;for(const u of m.mem)u.halt=why;GAME.log.push({turn:GAME.turn,side:m.side,why,h,txt:haltText(m,why,h,x)})}
 function trafficEx(m){const t=traffic(m.side);for(const u of m.mem){const pl=PLANS.get(u);if(pl)for(let i=1;i<pl.path.length;i++)t[pl.path[i]]--}return t}
 function runMove(MV,imps,frames,t0,ignore){let step=0;
- const zFor=(m,zB,zR)=>{const ig=ignore&&ignore.get(m);return ig&&ig.size?zocOf(m.side==='B'?'R':'B',ig):(m.side==='B'?zR:zB)};
+ const zFor=(m,zB,zR)=>{if(m.mem&&m.mem.every(u=>u.grp&&u.grp.brk))return new Uint8Array(N);const ig=ignore&&ignore.get(m);return ig&&ig.size?zocOf(m.side==='B'?'R':'B',ig):(m.side==='B'?zR:zB)};
  for(let imp=1;imp<=imps;imp++){
   for(const m of MV){m.hist=[];if(m.path)m.budget+=MA(m)/4}
   for(let guard=0;guard<80;guard++){
@@ -2051,7 +2056,7 @@ function execute(){if(GAME.busy||!MAP||GAME.phase!=='orders'||GAME.over)return;i
  const oF={B:occFor('B'),R:occFor('R')},eF={B:zocVs('B'),R:zocVs('R')};GAME.marks=[];
  for(const u of UNITS){u.start=u.hex;u.moveStart=u.hex;u.halt=null;u.trail=[u.hex]}
  const MV=moversOf(UNITS);
- for(const m of MV){initMover(m);m.path=planPath(m,eF[m.side],oF[m.side],m.ord.wps,trafficEx(m));if(!m.path||m.path.length<2){for(const u of m.mem)u.ord=null;m.path=null}}
+ for(const m of MV){initMover(m);m.path=planPath(m,m.mem.every(u=>u.grp&&u.grp.brk)?new Uint8Array(N):eF[m.side],oF[m.side],m.ord.wps,trafficEx(m));if(!m.path||m.path.length<2){for(const u of m.mem)u.ord=null;m.path=null}}
  const frames=[],t0=GAME.log.length;runMove(MV,4,frames,t0,null);
  for(const m of MV)if(m.path&&m.pi>=m.path.length-1)for(const u of m.mem)u.ord=null;
  GAME.turnEvents=GAME.log.slice(t0);GAME.phase='moving';
@@ -2230,6 +2235,7 @@ function endTurn(){const t=GAME.turn;
   cty.gone=true;cty.owner=c;for(const u of UNITS)if(u.side==='N'&&u.cty===i)u.dead=true;
   for(const si of cty.setts)for(const h of MAP.setts[si].hexes)if(!UNITS.some(u=>!u.dead&&u.hex===h&&code(u.side)!==c))GAME.ctrl[h]=c;
   GAME.log.push({turn:t,side:c===1?'B':'R',why:'sup',code:'SU',h:cs.center,txt:`The ${cty.name} surrendered to ${c===1?'Blue':'Red'} when ${cs.name} fell.`});GAME.summary=(GAME.summary||'')+` The ${cty.name} surrendered to ${c===1?'Blue':'Red'}.`});
+ if(SCN&&SCN.brkLoss){const rb=mulberry32((MAP.seed*131+t*7177+(GAME.cseed||0))>>>0);for(const u of UNITS){if(!(u.grp&&u.grp.brk))continue;if(!HX[u.hex].nb.some(n=>UNITS.some(x=>x.hex===n&&x.side!==u.side)))continue;if(rb()<SCN.brkLoss){const nn=[];loseStep(u,nn);GAME.log.push({turn:t,side:u.side,why:'sup',code:'BK',h:u.hex,txt:`${uname(u)} runs into enemy fire in ${hexId(u.hex)} while breaking out. ${nn.join(' ')}`})}}UNITS=UNITS.filter(u=>!u.dead)}
  let sur=0,cut=0;const FZ=SCN&&SCN.fortress?(()=>{const st=MAP.setts.find(x=>x.name===SCN.fortress.town);return!!st&&GAME.ctrl[st.center]===code(SCN.fortress.side)&&!UNITS.some(u=>u.hex===st.center&&u.side!==SCN.fortress.side)})():false;
  for(const side of['B','R']){const d=supplyOf(side),dz=dropHexes(side,d);for(const u of UNITS){if(u.side!==side)continue;
   if(d[u.hex]<=SUPPLY_RANGE){u.fz=0;if(u.oos)GAME.log.push({turn:t,side,why:'sup',code:'OK',h:u.hex,txt:`${uname(u)} in ${hexId(u.hex)} is back in supply.`});u.oos=0}
@@ -2237,7 +2243,7 @@ function endTurn(){const t=GAME.turn;
   else if(dz&&u.abn&&dz.has(u.hex)){GAME.log.push({turn:t,side,why:'sup',code:'DR',h:u.hex,txt:`Troop carriers drop supplies to ${uname(u)} in ${hexId(u.hex)}. Its cut-off count starts again.`});u.oos=0}
   else if(FZ&&side===SCN.fortress.side&&MAP.urb&&MAP.urb[u.hex]){u.oos=0;u.fz=(u.fz||0)+1;const ev=SCN.fortress.every||3;if(u.fz%ev===0){const nn=[];loseStep(u,nn);if(u.dead)sur++;GAME.log.push({turn:t,side,why:'sup',code:'ST',h:u.hex,txt:`${uname(u)} in ${hexId(u.hex)} runs short of ammunition after ${u.fz} days cut off in ${SCN.fortress.town}. ${nn.join(' ')}`})}else{cut++;GAME.log.push({turn:t,side,why:'sup',code:'C'+u.fz,h:u.hex,txt:`${uname(u)} in ${hexId(u.hex)} is cut off and lives on the stocks of ${SCN.fortress.town}: day ${u.fz}; every ${ev===3?'third':ev+'th'} day costs a step.`})}}
   else if(u.carry>0){u.carry--;cut++;GAME.log.push({turn:t,side,why:'sup',code:'CA',h:u.hex,txt:`${uname(u)} in ${hexId(u.hex)} is cut off and lives on the supplies it jumped with: ${u.carry?`${u.carry} more turn${u.carry>1?'s':''} before the count starts`:'that was the last of them'}.`})}
-  else{u.oos=(u.oos||0)+1;const lim=cutLimit(u);if(u.oos>lim){if(SCN&&SCN.starve===side){const nn=[];loseStep(u,nn);if(u.dead)sur++;GAME.log.push({turn:t,side,why:'sup',code:'ST',h:u.hex,txt:`${uname(u)} in ${hexId(u.hex)} is ${SCN.island?'starving':'out of fuel, food and ammunition'} after ${u.oos} turns cut off. ${nn.join(' ')}`})}else{u.dead=true;sur++;GAME.log.push({turn:t,side,why:'sup',code:'SR',h:u.hex,txt:`${uname(u)} surrendered in ${hexId(u.hex)} after more than ${lim} turns cut off.`})}}
+  else{u.oos=(u.oos||0)+1;const lim=cutLimit(u);if(u.oos>lim){if(SCN&&(SCN.starve===side||(SCN.starveAlso&&SCN.starveAlso[side]))){const nn=[];loseStep(u,nn);if(u.dead)sur++;GAME.log.push({turn:t,side,why:'sup',code:'ST',h:u.hex,txt:`${uname(u)} in ${hexId(u.hex)} is ${SCN.island?'starving':'out of fuel, food and ammunition'} after ${u.oos} turns cut off. ${nn.join(' ')}`})}else{u.dead=true;sur++;GAME.log.push({turn:t,side,why:'sup',code:'SR',h:u.hex,txt:`${uname(u)} surrendered in ${hexId(u.hex)} after more than ${lim} turns cut off.`})}}
    else{cut++;GAME.log.push({turn:t,side,why:'sup',code:'C'+u.oos,h:u.hex,txt:`${uname(u)} in ${hexId(u.hex)} is cut off from supply, turn ${u.oos} of ${lim}.`})}}}}
  UNITS=UNITS.filter(u=>!u.dead);
  if(pactOn()){const left=MAP.countries.filter(c=>!c.gone&&c.capital>=0).length;if(t+1>=GAME.pact.end||!left){GAME.pact.active=false;GAME.log.push({turn:t,side:'X',why:'pact',code:'P',h:MAP.setts[0]?MAP.setts[0].center:0,txt:left?`The pact expired. From turn ${t+1} Blue and Red may attack each other.`:`The last neutral country fell, and the pact ended with it. From turn ${t+1} Blue and Red may attack each other.`});GAME.summary=(GAME.summary||'')+' The pact has ended: war from next turn.'}}
@@ -2580,7 +2586,7 @@ function report(h){const p=document.getElementById('pHex');
  <h3>Support</h3><p class="hint">Soviet aircraft give your battles outside forest one column. Each of your artillery counters within range of a battle adds a column, up to two. The German guns on the Seelow Heights and in the Berlin flak towers take columns away.</p>
  <h3>Berlin</h3><p class="hint">In Berlin’s thirteen city hexes nobody falls back, and most results cost both sides a step. Armor gets no breakthrough there, and tanks that attack without infantry lose a step to Panzerfausts. The government quarter defends at ×4 across the Spree and the Landwehr Canal. The garrison lives on the city’s stocks while the government quarter holds out; every third day cut off costs each German unit there a step.</p>
  <h3>Scored against history</h3><p class="hint">Each benchmark compares your result with what happened in 1945. Two days either side of a historical date counts as even. At the end you need the Reichstag. Then finishing three or more benchmarks ahead beats history, and three or more behind falls short.</p><ul class="tiers hlist">${histCard(false).map(x=>`<li><b>${esc(x.lbl)}.</b> History: ${esc(x.hist)}.${GAME.turn>1?` <span class="${x.r===1?'up':x.r===-1?'dn':''}">You: ${esc(x.you)}${x.r===1?', ahead':x.r===-1?', behind':x.r===0?', even':''}.</span>`:''}</li>`).join('')}</ul>
- <h3>The enemy</h3><p class="hint">${I&&I.esc?'The 9th Army is breaking out west through Halbe toward Wenck. Close the forests south of Berlin before it gets away.':'Most of the 9th Army south of the heights stays on the Oder. Weidling’s LVI Panzer Corps falls back into Berlin on 21 April. Wenck’s 12th Army attacks from the west on 24 April, and the 9th Army breaks out west through Halbe on 25 April.'} The Terrain tab has the rules.</p>`;return}
+ <h3>The enemy</h3><p class="hint">${I&&I.esc?'The 9th Army is breaking out west through Halbe toward Wenck. Its columns slip through gaps in your line and lose a step one time in three when they end a turn next to your units. Block the roads and forest tracks south of Berlin with solid lines before it gets away.':'Most of the 9th Army south of the heights stays on the Oder. On 20 April it falls back into the forests south-east of Berlin, and Weidling’s LVI Panzer Corps falls back into the city the next day. Wenck’s 12th Army attacks from the west on 24 April, and the 9th Army breaks out west through Halbe on 25 April.'} The Terrain tab has the rules.</p>`;return}
  if(h<0&&SCN&&SCN.normandy&&GAME.phase==='orders'){const op=SCN.ops[GAME.opOf[GAME.turn]],I=GAME.isl,nav=GAME.turn<=(I.navalT||0),sh=I.short&&I.short.B>=GAME.turn;p.innerHTML=`<h2>${esc(op.name)}</h2><p class="lead">${dateOf(GAME.turn)} · turn ${GAME.turn} of ${GAME.maxTurn}</p><p>${esc(op.brief)}</p>
  <h3>Support</h3><p class="hint">Allied aircraft give your battles outside bocage and forest one column.${nav?' Naval gunfire gives one more column to battles within 9 km of the sea.':' The battleships have gone; naval gunfire is over.'}${sh?' The gale has stopped unloading: your attacks go in at half strength this turn.':''}</p>
  <h3>Supply</h3><p class="hint">Your units trace supply to the five beaches and, once you hold it, to Cherbourg. If German troops hold three of the beaches for two turns running, the invasion fails.</p>
