@@ -2,11 +2,11 @@ name: Scenario test batch
 
 on:
   push:
-    paths: ['index.html', 'tools/**', '.github/workflows/scenario-batch.yml']
+    paths: ['index.html', 'tools/**', 'tests/batch.txt', '.github/workflows/scenario-batch.yml']
   workflow_dispatch:
     inputs:
       scenario:
-        description: 'Scenario id (normandy, bulge, guadal)'
+        description: 'Scenario id (normandy, tunisia, bulge)'
         default: 'normandy'
       mode:
         description: 'Player side: ai (the computer plays it) or static (it holds in place)'
@@ -25,11 +25,17 @@ jobs:
         seed: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     steps:
       - uses: actions/checkout@v4
+      - id: cfg
+        run: |
+          read scn mode < tests/batch.txt || true
+          S="${{ inputs.scenario }}"; M="${{ inputs.mode }}"
+          echo "scn=${S:-${scn:-normandy}}" >> "$GITHUB_OUTPUT"
+          echo "mode=${M:-${mode:-ai}}" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: pip install playwright==1.49.1
       - run: python tools/mkdemo.py
-      - run: set -o pipefail; mkdir -p results; python tools/scn_game.py ${{ inputs.scenario || 'normandy' }} ${{ matrix.seed }} ${{ inputs.mode || 'ai' }} results/game-${{ matrix.seed }}.json "$(which google-chrome)" | tee results/game-${{ matrix.seed }}.log
+      - run: set -o pipefail; mkdir -p results; python tools/scn_game.py ${{ steps.cfg.outputs.scn }} ${{ matrix.seed }} ${{ steps.cfg.outputs.mode }} results/game-${{ matrix.seed }}.json "$(which google-chrome)" | tee results/game-${{ matrix.seed }}.log
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'game-${{ matrix.seed }}', path: results/ }
@@ -39,18 +45,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - id: cfg
+        run: |
+          read scn mode < tests/batch.txt || true
+          S="${{ inputs.scenario }}"; M="${{ inputs.mode }}"
+          echo "scn=${S:-${scn:-normandy}}" >> "$GITHUB_OUTPUT"
+          echo "mode=${M:-${mode:-ai}}" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - uses: actions/download-artifact@v4
         with: { path: all, pattern: 'game-*', merge-multiple: true }
       - run: |
           export BT_VERSION=$(grep -o "const VERSION='[^']*'" index.html | cut -d"'" -f2)
-          f=docs/tests/${{ inputs.scenario || 'normandy' }}-$(date -u +%Y%m%d-%H%M).md
+          f=docs/tests/${{ steps.cfg.outputs.scn }}-$(date -u +%Y%m%d-%H%M).md
           python tools/scn_summary.py all "$f" >> "$GITHUB_STEP_SUMMARY"
           mkdir -p "${f%.md}" && cp all/*.json "${f%.md}/" 2>/dev/null || true
           git config user.name "Tov Binyamin Brog"
           git config user.email "tovbrog-pixel@users.noreply.github.com"
           git add docs/tests
-          git diff --cached --quiet || git commit -m "Test batch results: ${{ inputs.scenario || 'normandy' }}"
+          git diff --cached --quiet || git commit -m "Test batch results: ${{ steps.cfg.outputs.scn }}"
           git pull --rebase
           git push

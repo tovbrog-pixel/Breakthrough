@@ -126,7 +126,7 @@ ul.log{list-style:none;margin:0;padding:0;display:grid;gap:4px}
   <h1>Breakthrough<span id="sub">Fog of war</span></h1>
   <div class="ctl">
     <label class="f" for="game">Game
-      <select id="game"><option value="random">Random map</option><option value="camp">North Africa campaign, 1940 to 1942</option><option value="compass">Compass, Dec 1940</option><option value="sonnenblume">Rommel’s first offensive, Mar 1941</option><option value="crusader">Crusader, Nov 1941</option><option value="gazala">Gazala, May 1942</option><option value="alamein">Second Alamein, Oct 1942</option><option value="guadal">Guadalcanal, 1942 to 1943</option><option value="normandy">Normandy, June to August 1944</option><option value="bulge">The Battle of the Bulge, 1944 to 1945</option></select>
+      <select id="game"><option value="random">Random map</option><option value="camp">North Africa campaign, 1940 to 1943</option><option value="compass">Compass, Dec 1940</option><option value="sonnenblume">Rommel’s first offensive, Mar 1941</option><option value="crusader">Crusader, Nov 1941</option><option value="gazala">Gazala, May 1942</option><option value="alamein">Second Alamein, Oct 1942</option><option value="tunisia">Torch to Tunis, 1942 to 1943</option><option value="guadal">Guadalcanal, 1942 to 1943</option><option value="normandy">Normandy, June to August 1944</option><option value="bulge">The Battle of the Bulge, 1944 to 1945</option></select>
     </label>
   </div>
   <div class="ctl" id="rndCtl">
@@ -203,6 +203,12 @@ ul.log{list-style:none;margin:0;padding:0;display:grid;gap:4px}
       <p class="lead">Movement points to enter, and the defense multiplier.</p>
       <table><thead><tr><th></th><th>Terrain</th><th class="n">Foot</th><th class="n">Tracked, wheeled</th><th class="n">Defense</th></tr></thead><tbody id="tecBody"></tbody></table>
       <div id="tecNotes" class="legend"></div>
+      <div id="tecTunisia" class="legend" hidden><h3>Algeria and Tunisia</h3>
+        <p>The coastal ranges of Algeria, the Aurès and the two Tunisian dorsals are djebel: mountains crossed only at the passes, such as Kasserine, Faïd and Fondouk. The Medjerda valley, the high plateaus and the Sahel along the east coast are open. The chotts in the south are salt flats no army can cross, so the coast road at Gabès and the Tebaga Gap are the only ways north from Libya.</p>
+        <p>You trace supply to the west edge and to the ports you hold: Algiers, Bougie, Philippeville and Bône, later Sousse, Sfax and Gabès. The Eighth Army also draws on its road from Tripoli at Medenine from mid-February. The Axis lives on the Tunisian ports, plus the road from Tripoli until it falls on 23 January.</p>
+        <p>Axis units in towns, hills and djebel do not fall back: a retreat result costs them a step instead. Cut off, they hold out four turns, then lose a step each turn. Allied aircraft give your battles outside the djebel one column from 1 March. If the Axis holds Bône or Constantine for two turns running, you lose.</p>
+        <p>In the North Africa campaign this is the last chapter. Your Alamein result decides when the Eighth Army reaches Medenine, from eight days early to sixteen days late.</p>
+      </div>
       <div id="tecNormandy" class="legend" hidden><h3>Normandy</h3>
         <p>Bocage, the small fields boxed in by high hedgerows, covers most of the country. It works like forest: units see only the next hex, defenders count double and armor attacks at half strength. The plain from Caen to Falaise and the country around Argentan are open. The marshes behind Utah and around Carentan are flooded.</p>
         <p>Allied aircraft fly every day. Your battles outside bocage and forest get one column from them. Until 15 July, battles within 9 km of the sea also get one column from naval gunfire.</p>
@@ -596,6 +602,7 @@ function counterCanvas(u,px,masked=false){const cv=document.createElement('canva
 const FILLA={clear:'#ebe8d6',marsh:'#d5d8c4',forest:'#a4b48e',hills:'#ddd0a4',mountain:'#c2ad86',lake:'#a7c6d6',city:'#e3c5a8'};
 const FILLI={clear:'#e4e0a8',marsh:'#cdd6b2',forest:'#a2b97c',hills:'#dccb8c',mountain:'#bba37a',lake:'#9fc2ce',city:'#e3c5a8'};
 const FILLN={clear:'#ebe7cc',marsh:'#d3d9bd',forest:'#c9d3a3',hills:'#ddd0a4',mountain:'#c2ad86',lake:'#a3c3d3',city:'#e3c5a8'};
+const FILLT={clear:'#ecdfb4',marsh:'#e2dcc0',forest:'#b9c992',hills:'#dcc38e',mountain:'#c6a676',lake:'#a6c4d2',city:'#e3c5a8'};
 const FILLD={clear:'#efdfb1',marsh:'#e7e0c3',forest:'#c3d09a',hills:'#e1c48c',mountain:'#caa673',lake:'#a9c6d3',city:'#e3c5a8'};
 const FILL={clear:'#efe6c8',marsh:'#dfe4c0',forest:'#c3d09a',hills:'#e4ca91',mountain:'#caa673',lake:'#a7c6d6',city:'#e3c5a8'};
 const INK='#2b2116';
@@ -624,7 +631,7 @@ function hedges(c,x,y,rnd){c.strokeStyle='#5b7234';c.lineWidth=1.05;const w=R*.4
  c.fillStyle='#4e6a2c';for(let k=0;k<5;k++){c.beginPath();c.arc(x+(rnd()-.5)*R*.95,y+(rnd()-.5)*R*.8,1.15,0,Math.PI*2);c.fill()}}
 function curveSeg(c,x1,y1,x2,y2,amp,k){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,o=(h2(k,k>>>7,77)-.5)*amp;c.moveTo(x1,y1);c.quadraticCurveTo((x1+x2)/2-dy/L*o,(y1+y2)/2+dx/L*o,x2,y2)}
 
-function renderMap(map,S){const F=map.desert?FILLD:map.island?FILLI:map.ardennes?FILLA:map.normandy?FILLN:FILL,isSea=h=>map.terr[h]==='lake'&&!(map.salt&&map.salt[h]);const cv=document.createElement('canvas');cv.width=Math.round(MAPW*S);cv.height=Math.round(MAPH*S);const c=cv.getContext('2d');c.scale(S,S);
+function renderMap(map,S){const F=map.desert?FILLD:map.island?FILLI:map.ardennes?FILLA:map.normandy?FILLN:map.tunisia?FILLT:FILL,isSea=h=>map.terr[h]==='lake'&&!(map.salt&&map.salt[h]);const cv=document.createElement('canvas');cv.width=Math.round(MAPW*S);cv.height=Math.round(MAPH*S);const c=cv.getContext('2d');c.scale(S,S);
  const VX=new Float32Array(NV),VY=new Float32Array(NV);
  for(let v=0;v<NV;v++){const j=VT[v].hexes.length<3?.6:3.4;VX[v]=VT[v].x+(h2(v,1,map.seed)-.5)*j;VY[v]=VT[v].y+(h2(v,2,map.seed)-.5)*j}
  const poly=h=>{const cs=HX[h].corners;c.beginPath();for(let k=0;k<6;k++){const v=cs[k];k?c.lineTo(VX[v],VY[v]):c.moveTo(VX[v],VY[v])}c.closePath()};
@@ -643,7 +650,7 @@ function renderMap(map,S){const F=map.desert?FILLD:map.island?FILLI:map.ardennes
  for(let h=0;h<N;h++){const t=drawT(h);if(t==='forest'||t==='hills'||t==='mountain'){const r=mulberry32(map.seed*13+h);const x=HX[h].x+(r()-.5)*16,y=HX[h].y+(r()-.5)*16,g=c.createRadialGradient(x,y,0,x,y,R*.9);const col=t==='forest'?'90,120,50':'140,100,50';g.addColorStop(0,`rgba(${col},.16)`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(x-R,y-R,2*R,2*R)}}
  // symbols
  c.lineCap='round';
- for(let h=0;h<N;h++){const t=drawT(h);if(map.terr[h]==='town'||t==='city'||((map.desert||map.island||map.normandy)&&t==='lake'))continue;if(map.normandy&&t==='forest'&&!map.wood[h]){hedges(c,HX[h].x,HX[h].y,mulberry32(map.seed*7+h*3));continue}symbols(c,t,HX[h].x,HX[h].y,mulberry32(map.seed*7+h*3))}
+ for(let h=0;h<N;h++){const t=drawT(h);if(map.terr[h]==='town'||t==='city'||((map.desert||map.island||map.normandy||map.tunisia)&&t==='lake'))continue;if(map.normandy&&t==='forest'&&!map.wood[h]){hedges(c,HX[h].x,HX[h].y,mulberry32(map.seed*7+h*3));continue}symbols(c,t,HX[h].x,HX[h].y,mulberry32(map.seed*7+h*3))}
  // lake shores and city outlines
  const edgeStroke=(test,style,w)=>{c.strokeStyle=style;c.lineWidth=w;c.beginPath();for(const[k,ed]of G.edges){if(ed.hexes.length!==2)continue;const[a,b]=ed.hexes;if(test(a,b))curveSeg(c,VX[ed.a],VY[ed.a],VX[ed.b],VY[ed.b],1.4,k%1e6)}c.stroke()};
  edgeStroke((a,b)=>isSea(a)!==isSea(b),'#3d6d93',1.6);if(map.salt)edgeStroke((a,b)=>!!map.salt[a]!==!!map.salt[b]&&!isSea(a)&&!isSea(b),'#8a7650',1.4);
@@ -687,7 +694,7 @@ function renderMap(map,S){const F=map.desert?FILLD:map.island?FILLI:map.ardennes
   else{c.strokeStyle='rgba(246,238,214,.8)';c.lineWidth=1.6;c.beginPath();c.moveTo(X-R*.7,Y+(r()-.5)*8);c.lineTo(X+R*.7,Y+(r()-.5)*8);c.moveTo(X+(r()-.5)*8,Y-R*.6);c.lineTo(X+(r()-.5)*8,Y+R*.6);c.stroke();
    c.fillStyle='#8a3424';for(let k=0;k<11;k++){const w=3.5+r()*4.5,hh=3+r()*3.5,x=X+(r()-.5)*R*1.2,y=Y+(r()-.5)*R*1.05;c.save();c.translate(x,y);c.rotate((r()-.5)*.35);c.fillRect(-w/2,-hh/2,w,hh);c.restore()}}}}
  // grid
- c.strokeStyle='rgba(58,42,26,.5)';c.lineWidth=.85;c.beginPath();for(const[k,ed]of G.edges){if((map.desert||map.island||map.normandy)&&ed.hexes.every(isSea))continue;curveSeg(c,VX[ed.a],VY[ed.a],VX[ed.b],VY[ed.b],1.3,k%1e6)}c.stroke();
+ c.strokeStyle='rgba(58,42,26,.5)';c.lineWidth=.85;c.beginPath();for(const[k,ed]of G.edges){if((map.desert||map.island||map.normandy||map.tunisia)&&ed.hexes.every(isSea))continue;curveSeg(c,VX[ed.a],VY[ed.a],VX[ed.b],VY[ed.b],1.3,k%1e6)}c.stroke();
  // labels
  const label=(txt,x,y,font,fill)=>{c.font=font;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.strokeStyle='rgba(244,236,212,.92)';c.lineWidth=3.6;c.strokeText(txt,x,y);c.fillStyle=fill;c.fillText(txt,x,y)};
  for(const s of map.setts){if(s.type==='obj'){const h=s.center;label(s.name,HX[h].x,HX[h].y+R*.55,'italic 11px "IM Fell English SC", Georgia, serif','#4a2c14');continue}if(s.type==='city'||s.type==='field'){let x=0,y=0;for(const h of s.hexes){x+=HX[h].x;y+=HX[h].y}x/=s.hexes.length;y/=s.hexes.length;label(s.name,x,y+2,'italic 17px "IM Fell English SC", Georgia, serif','#3b130b')}
@@ -701,6 +708,9 @@ function renderMap(map,S){const F=map.desert?FILLD:map.island?FILLI:map.ardennes
   c.fillStyle='rgba(60,90,130,.10)';for(let h=0;h<N;h++)if(map.beyond[h]){poly(h);c.fill()}
   for(const[n,lo,la]of BULGE.places){const[x,y]=GXb(lo,la);label(n,x,y,'italic 10.5px "IM Fell English", Georgia, serif','#3d2f1e')}
   for(const[n,lo,la]of BULGE.regions){const[x,y]=GXb(lo,la);label(n,x,y,'italic 15px "IM Fell English SC", Georgia, serif','rgba(74,44,20,.6)')}}
+ if(map.tunisia){for(const[n,lo,la]of TUN.places){const[x,y]=GXt(lo,la);c.fillStyle=INK;c.beginPath();c.arc(x,y,1.8,0,Math.PI*2);c.fill();label(n,x,y+R*.42,'italic 10px "IM Fell English", Georgia, serif','#3d2f1e')}
+  for(const[n,lo,la]of TUN.regions){const[x,y]=GXt(lo,la);label(n,x,y,'italic 15px "IM Fell English SC", Georgia, serif','rgba(74,44,20,.6)')}
+  for(const[n,lo,la,sz]of TUN.seas){const[x,y]=GXt(lo,la);c.font=`italic ${sz}px "IM Fell English SC", Georgia, serif`;c.textAlign='center';c.textBaseline='middle';c.fillStyle='rgba(30,70,104,.78)';c.fillText(n,x,y)}}
  if(map.normandy){for(const[n,lo,la]of NORM.places){const[x,y]=GXn(lo,la);c.fillStyle=INK;c.beginPath();c.arc(x,y,1.8,0,Math.PI*2);c.fill();label(n,x,y+R*.42,'italic 10px "IM Fell English", Georgia, serif','#3d2f1e')}
   for(const[n,lo,la]of NORM.regions){const[x,y]=GXn(lo,la);label(n,x,y,'italic 15px "IM Fell English SC", Georgia, serif','rgba(74,44,20,.6)')}
   for(const[n,lo,la,sz]of NORM.seas){const[x,y]=GXn(lo,la);c.font=`italic ${sz}px "IM Fell English SC", Georgia, serif`;c.textAlign='center';c.textBaseline='middle';c.fillStyle=n===n.toUpperCase()&&sz<16?'rgba(110,40,24,.8)':'rgba(30,70,104,.78)';c.fillText(n,x,y)}}
@@ -720,17 +730,17 @@ function renderMap(map,S){const F=map.desert?FILLD:map.island?FILLI:map.ardennes
  for(let col=0;col<COLS;col++)if(col===0||(col+1)%5===0){const x=M+R+col*1.5*R;c.fillText(String(col+1),x,M-16);c.fillText(String(col+1),x,MAPH-M+16)}
  for(let r=0;r<ROWS;r+=2){const y=M+H/2+r*H;c.fillText(rowL(r),M-18,y);c.fillText(rowL(r),MAPW-M+18,y)}
  const cx=MAPW-M-40,cy=M-24;c.save();c.translate(cx,cy);c.strokeStyle=INK;c.fillStyle=INK;c.lineWidth=1.1;c.beginPath();c.moveTo(0,-13);c.lineTo(4,4);c.lineTo(0,1);c.lineTo(-4,4);c.closePath();c.fill();c.beginPath();c.arc(0,0,9,0,Math.PI*2);c.stroke();c.font='italic 12px "IM Fell English", Georgia, serif';c.fillText('N',14,-8);c.restore();
- c.font='italic 13px "IM Fell English", Georgia, serif';c.textAlign='left';c.fillStyle='#4a3a26';c.fillText(map.normandy?'Normandy, summer 1944 · Cherbourg to Lisieux · one hex is 3 km':map.ardennes?'The Ardennes, December 1944 · the Meuse to the West Wall · one hex is 3 km':map.island?'Guadalcanal, the north coast · Cape Esperance to Taivu Point · one hex is about 1.2 km':map.desert?'The Western Desert · El Agheila to Alexandria · one hex is 15 km':`Sector map · seed ${map.seed} · ${THEMES[map.tk].name}`,M+2,MAPH-M+31);
- c.textAlign='right';c.fillText(map.normandy?'Allied supply comes over the beaches and through Cherbourg, German supply from the south and east edges':map.ardennes?'Americans trace supply to the north, west and south edges, Germans to the east edge':map.island?'Supply comes by sea: Americans through Red Beach and Kukum, Japanese through the beaches they hold':map.desert?'Axis supply comes from the west edge (Tripoli), Commonwealth supply from the east (the Nile Delta)':'Blue enters from the west edge, Red from the east',MAPW-M-2,MAPH-M+31);
+ c.font='italic 13px "IM Fell English", Georgia, serif';c.textAlign='left';c.fillStyle='#4a3a26';c.fillText(map.tunisia?'Algeria and Tunisia, 1942 to 1943 · Algiers to Gabès · one hex is 10 km':map.normandy?'Normandy, summer 1944 · Cherbourg to Lisieux · one hex is 3 km':map.ardennes?'The Ardennes, December 1944 · the Meuse to the West Wall · one hex is 3 km':map.island?'Guadalcanal, the north coast · Cape Esperance to Taivu Point · one hex is about 1.2 km':map.desert?'The Western Desert · El Agheila to Alexandria · one hex is 15 km':`Sector map · seed ${map.seed} · ${THEMES[map.tk].name}`,M+2,MAPH-M+31);
+ c.textAlign='right';c.fillText(map.tunisia?'Allied supply comes from the west edge and the Algerian ports, Axis supply through the Tunisian ports':map.normandy?'Allied supply comes over the beaches and through Cherbourg, German supply from the south and east edges':map.ardennes?'Americans trace supply to the north, west and south edges, Germans to the east edge':map.island?'Supply comes by sea: Americans through Red Beach and Kukum, Japanese through the beaches they hold':map.desert?'Axis supply comes from the west edge (Tripoli), Commonwealth supply from the east (the Nile Delta)':'Blue enters from the west edge, Red from the east',MAPW-M-2,MAPH-M+31);
  c.save();c.globalCompositeOperation='multiply';c.fillStyle=c.createPattern(TEX,'repeat');c.fillRect(0,0,MAPW,MAPH);c.restore();
  return cv}
 
 /* ================= scenarios: North Africa, the attacker is always the player ================= */
-const NAT={us:{face:'#93a9ba',gface:'#b9c3c8',ink:'#14212d',box:'#c9d6df',sc:'#1f456b'},jp:{face:'#d99a6c',gface:'#e6c0a4',ink:'#2a1206',box:'#f0d0b8',sc:'#8a3412'},cw:{face:'#d9a273',gface:'#e8c9ab',ink:'#2a1608',box:'#f2d6bd',sc:'#8a4416'},it:{face:'#aebb86',gface:'#ccd4b0',ink:'#1b240c',box:'#dde4c4',sc:'#3c5216'},de:{face:'#a6abaa',gface:'#c7cbca',ink:'#121618',box:'#dadddc',sc:'#353d42'}};
+const NAT={us:{face:'#93a9ba',gface:'#b9c3c8',ink:'#14212d',box:'#c9d6df',sc:'#1f456b'},jp:{face:'#d99a6c',gface:'#e6c0a4',ink:'#2a1206',box:'#f0d0b8',sc:'#8a3412'},cw:{face:'#d9a273',gface:'#e8c9ab',ink:'#2a1608',box:'#f2d6bd',sc:'#8a4416'},it:{face:'#aebb86',gface:'#ccd4b0',ink:'#1b240c',box:'#dde4c4',sc:'#3c5216'},de:{face:'#a6abaa',gface:'#c7cbca',ink:'#121618',box:'#dadddc',sc:'#353d42'},fr:{face:'#a9b2d4',gface:'#c9cfe4',ink:'#141a30',box:'#d5daee',sc:'#2a3a78'}};
 const U=(side,nat,type,q,lab,name,at,o={})=>Object.assign({side,nat,type,q,lab,name,at,sz:'X'},o);
 const FAC=d=>d.nat==='cw'?'cw':'ax',FACN={cw:'Commonwealth',ax:'Axis'};
 const CHAIN=['El Agheila','Mersa Brega','Agedabia','Benghazi','Barce','Derna','Gazala','Tobruk','Bardia','Sollum','Sidi Barrani','Mersa Matruh','El Alamein','Alexandria'];
-const CAMP=['compass','sonnenblume','crusader','gazala','alamein'],PTS={'Beat history':3,'Matched history':2,'Short of history':1,'Failed':0};
+const CAMP=['compass','sonnenblume','crusader','gazala','alamein','tunisia'],PTS={'Beat history':3,'Matched history':2,'Short of history':1,'Failed':0};
 const SCENS={
  compass:{id:'compass',title:'Operation Compass',menu:'Compass, Dec 1940',date:'9 December 1940',start:[1940,11,9],weeks:9,att:'B',surprise:true,
   names:{B:'Commonwealth',R:'Italians'},nat:{B:'cw',R:'it'},fac:{B:'cw',R:'ax'},home:{B:'E',R:'W'},bases:{B:['Mersa Matruh'],R:[]},
@@ -860,7 +870,7 @@ let SCN=null;
 const homeW=s=>SCN?SCN.home[s]==='W':s==='B';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const dateOf=t=>{const d=GAME.dates&&GAME.dates[t]?GAME.dates[t]:new Date(Date.UTC(SCN.start[0],SCN.start[1],SCN.start[2]+7*(t-1)));return`${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`};
-const tnm=(t,h)=>MAP&&MAP.normandy?({clear:'Open fields',forest:h!==undefined&&MAP.wood[h]?'Forest':'Bocage',hills:'Hills',marsh:'Flooded marsh',lake:'Sea',town:'Town',city:'City'}[t]||TNAME[t]):MAP&&MAP.ardennes?({clear:'Open farmland',forest:'Forest',hills:'Hills',marsh:'High fen',town:'Town',city:'Town'}[t]||TNAME[t]):MAP&&MAP.island?({clear:'Kunai grass and plantation',forest:'Jungle',hills:'Kunai ridge',mountain:'Mountains',marsh:'Swamp',lake:'Sea'}[t]||TNAME[t]):MAP&&MAP.desert?(t==='lake'?(h!==undefined&&MAP.salt[h]?'Qattara Depression':'Sea'):{clear:'Desert',hills:'Broken ground',marsh:'Salt marsh'}[t]||TNAME[t]):TNAME[t];
+const tnm=(t,h)=>MAP&&MAP.tunisia?({clear:'Plain and steppe',forest:'Cork forest',hills:'Hills',mountain:'Djebel',marsh:'Marsh',lake:h!==undefined&&MAP.salt[h]?'Chott (salt flat)':'Sea',town:'Town',city:'City'}[t]||TNAME[t]):MAP&&MAP.normandy?({clear:'Open fields',forest:h!==undefined&&MAP.wood[h]?'Forest':'Bocage',hills:'Hills',marsh:'Flooded marsh',lake:'Sea',town:'Town',city:'City'}[t]||TNAME[t]):MAP&&MAP.ardennes?({clear:'Open farmland',forest:'Forest',hills:'Hills',marsh:'High fen',town:'Town',city:'Town'}[t]||TNAME[t]):MAP&&MAP.island?({clear:'Kunai grass and plantation',forest:'Jungle',hills:'Kunai ridge',mountain:'Mountains',marsh:'Swamp',lake:'Sea'}[t]||TNAME[t]):MAP&&MAP.desert?(t==='lake'?(h!==undefined&&MAP.salt[h]?'Qattara Depression':'Sea'):{clear:'Desert',hills:'Broken ground',marsh:'Salt marsh'}[t]||TNAME[t]):TNAME[t];
 const STRETCH=28;
 let HDC={k:''};
 function headD(side){const k=`${GAME.turn}|${GAME.phase}|${UNITS.length}`;if(HDC.k!==k)HDC={k};if(HDC[side])return HDC[side];
@@ -878,11 +888,11 @@ function placeNear(h0,side){const occ=occMap(),cnt=new Map();for(const u of UNIT
 const landH=h=>MAP.terr[h]!=='lake';
 function spawn(d,ids,xf){const side=d.side,fac=FAC(d),list=Array.isArray(d.at)&&(typeof d.at[0]==='string'||Array.isArray(d.at[0])),pts=list?d.at:[d.at];let h0=d.atHex!==undefined?d.atHex:-1;const occ=occMap(),ez=zocOf(side==='B'?'R':'B',null,true),me=code(side);
  for(let i=0;i<pts.length&&h0<0;i++){const p=pts[i],last=i===pts.length-1;
-  if(typeof p==='string'){const st=MAP.setts.find(x=>x.name===p);if(!st)continue;if(GAME.ctrl[st.center]===me&&!(occ[st.center]&&occ[st.center]!==me)){h0=st.center;break}if(list)continue;const t=(MAP.island?GUADAL:MAP.ardennes?BULGE:MAP.normandy?NORM:DESERT).towns.find(x=>x.n===p);const[lo,la]=xf?xf(t.ll,fac):t.ll;h0=hexLL(lo,la,landH);break}
+  if(typeof p==='string'){const st=MAP.setts.find(x=>x.name===p);if(!st)continue;if(GAME.ctrl[st.center]===me&&!(occ[st.center]&&occ[st.center]!==me)){h0=st.center;break}if(list)continue;const t=(MAP.island?GUADAL:MAP.ardennes?BULGE:MAP.normandy?NORM:MAP.tunisia?TUN:DESERT).towns.find(x=>x.n===p);const[lo,la]=xf?xf(t.ll,fac):t.ll;h0=hexLL(lo,la,landH);break}
   else{const[lo,la]=xf?xf(p,fac):p;const hh=hexLL(lo,la,landH);if(list&&!last&&((occ[hh]&&occ[hh]!==me)||ez[hh]))continue;h0=hh;break}}
  if(h0<0){const edge=homeW(side)?0:COLS-1;h0=nearHex(M+R+edge*1.5*R,MAPH/2,h=>HX[h].c===edge&&landH(h))}
  const h=placeNear(h0,side);if(h<0)return null;
- const u={side,nat:d.nat,type:d.type,q:d.q,f:(d.f||QF[d.type][d.q]).slice(),id:ids[side]++,lab:d.lab,name:d.name,sz:d.sz,hex:h};if(d.rng)u.rng=d.rng;
+ const u={side,nat:d.nat,type:d.type,q:d.q,f:(d.f||QF[d.type][d.q]).slice(),id:ids[side]++,lab:d.lab,name:d.name,sz:d.sz,hex:h};if(d.rng)u.rng=d.rng;if(d.red)u.red=true;
  if(d.grp){const g=d.grp;u.grp={route:(g.route||[]).map(ll=>hexLL(ll[0],ll[1],landH)),wp:0,target:typeof g.target==='string'?MAP.setts.find(x=>x.name===g.target).center:g.target?hexLL(g.target[0],g.target[1],landH):h,hold:!!g.hold,flee:!!g.flee,ap:g.ap||'',gid:g.gid||'',home:g.home?hexLL(g.home[0],g.home[1],landH):h}}
  UNITS.push(u);if(GAME.isl){GAME.isl.sIn[side]+=stepsNow(u);if(u.grp&&u.grp.gid&&GAME.isl.grp&&GAME.isl.grp[u.grp.gid])GAME.isl.grp[u.grp.gid].landed+=stepsNow(u)}return u}
 /* reinforcements whose entry points are overrun turn along the edge, or switch edges, and arrive late */
@@ -946,7 +956,9 @@ function histTrack(t){const I=GAME.isl,hb=I.hb||(I.hb={fell:{},since:{},cut:fals
   if(!(b.town in hb.since))hb.since[b.town]=-1;
   if(c===2){if(hb.fell[b.town]===undefined)hb.fell[b.town]=day;if(hb.since[b.town]!==null&&hb.since[b.town]!==-1&&!(hb.lost2||(hb.lost2={}))[b.town])hb.lost2[b.town]=day;hb.since[b.town]=null}else if(c===1&&hb.since[b.town]===null)hb.since[b.town]=day}
  const bs=MAP.setts.find(x=>x.name==='Bastogne');if(bs&&GAME.ctrl[bs.center]===1&&supplyOf('B')[bs.center]>SUPPLY_RANGE)hb.cut=true;
- if(SCN.meuse){const md=meuseD();for(const u of UNITS)if(u.side==='R')hb.minD=Math.min(hb.minD,md[u.hex])}}
+ if(SCN.meuse){const md=meuseD();for(const u of UNITS)if(u.side==='R')hb.minD=Math.min(hb.minD,md[u.hex])}
+ for(const b of SCN.hist){if(b.k==='reach'&&day<=hDay(b.by)){const st=MAP.setts.find(x=>x.name===b.town);if(!st)continue;const r=hb.reach||(hb.reach={});for(const u of UNITS)if(u.side==='B')r[b.town]=Math.min(r[b.town]===undefined?99:r[b.town],dist(u.hex,st.center))}
+  if(b.k==='clear'&&hb.clear===undefined&&!UNITS.some(u=>u.side==='R')&&t>3)hb.clear=day}}
 function ringBlock(occ){const R=SCN.ring,st=MAP.setts.find(x=>x.name===R.town);if(!st||GAME.ctrl[st.center]!==1)return null;const c=st.center;
  const cx=HX[c].x,cy=HX[c].y,sec=new Set();for(const u of UNITS){if(u.side!=='R'||u.type==='art')continue;const d=dist(u.hex,c);if(d<2||d>3)continue;sec.add(Math.floor(((Math.atan2(HX[u.hex].y-cy,HX[u.hex].x-cx)+Math.PI)/(2*Math.PI))*6)%6)}if(sec.size<(R.close||4))return null;
  const b=new Uint8Array(N);for(let h=0;h<N;h++)if(dist(h,c)===2)b[h]=1;return b}
@@ -973,6 +985,8 @@ function histCard(fin){const I=GAME.isl,hb=I.hb||{fell:{},since:{},cut:false,min
   else if(b.k==='retake'){lbl=`${b.town} retaken`;hist=`${hFmt(d)}${b.note?`: ${b.note}`:''}`;
    if(sn===-1){you='Never lost';r=fin?1:null}else if(sn!==null){you=`Retaken ${hFmt(sn)}`;r=sn<d-W?1:sn<=d+W?0:-1}
    else{you=fin?'Still German':`German since ${hFmt(f)}`;r=fin||now>d+W?-1:null}}
+  else if(b.k==='reach'){const m=(hb.reach||{})[b.town];you=m===undefined||m>=99?'Not yet in reach':m===0?`You took ${b.town}`:`${m} hex${m>1?'es':''}, about ${m*10} km`;const past=fin||now>hDay(b.by);r=m===undefined?(past?-1:null):m<=b.h-1?1:m<=b.h+1?(past?0:null):(past?-1:null)}
+  else if(b.k==='clear'){if(hb.clear!==undefined){you=`Last Axis unit gone ${hFmt(hb.clear)}`;r=hb.clear<d-W?1:hb.clear<=d+W?0:-1}else{const n=UNITS.filter(u=>u.side==='R').length;you=`${n} Axis unit${n===1?'':'s'} still fighting`;r=fin?-1:null}}
   else if(b.k==='take'){lbl=`${b.town} taken`;hist=`${hFmt(d)}${b.note?`, ${b.note}`:''}`;
    if(sn!==null&&sn!==-1){you=`Taken ${hFmt(sn)}`;r=sn<d-W?1:sn<=d+W?0:-1}else if(sn===-1&&f===undefined){you='Not yet taken';r=null}
    else{you=fin?'Still German':'Not yet taken';r=fin||now>d+W?-1:null}}
@@ -987,6 +1001,7 @@ function histEnd(){const c=histCard(true),up=c.filter(x=>x.r===1).length,dn=c.fi
  return sc>=3?{winner:'B',level:'Beat history',reason:`${rec} ${won} and finished ${sc} ahead.`}:sc>=-2?{winner:'B',level:'Matched history',reason:`${rec} ${won} on roughly the historical schedule.`}:{winner:null,level:'Short of history',reason:`${rec} ${won}, but ${-sc} behind the historical pace.`}}
 function islandEnd(t){const I=GAME.isl;
  if(SCN.meuse&&I.meuseT&&t-I.meuseT>=1)return{winner:'R',level:'Defeat',reason:'German troops have held ground on the Meuse for two days running. The road to Antwerp is open.'};
+ if(SCN.lose&&I.loseT&&t-I.loseT>=1)return{winner:'R',level:'Defeat',reason:SCN.lose.txt};
  if(SCN.beachDefeat&&I.beachT&&t-I.beachT>=1)return{winner:'R',level:'Defeat',reason:'German troops have held three of the five landing beaches for two turns running. The invasion has failed.'};
  if(SCN.island&&I.fieldLost&&t-I.fieldLost>=1)return{winner:'R',level:'Defeat',reason:'Japanese troops have held Henderson Field for two turns running. Without the field the island cannot be held.'};
  if(t<GAME.maxTurn)return null;if(SCN.hist)return histEnd();const held=n=>{const st=MAP.setts.find(x=>x.name===n);return!!st&&GAME.ctrl[st.center]===1},lost=stepsLost('B');
@@ -1013,17 +1028,19 @@ function loadScenario(id,opt={}){if(SCENS[id].ops)return loadIsland(id,opt);cons
  setMode();statusEl.textContent=`${camp?`Campaign, offensive ${camp.i+1} of ${CAMP.length} · `:''}${S.title} · ${S.date} · ${S.weeks} weekly turns · you command the ${S.names[S.att]} · one hex is 15 km`;
  document.getElementById('endDlg').hidden=true;refreshPlans();sel=-1;report(-1);renderLog();uiPhase();buildSheet();
  flash(opt.resume?`Resumed ${S.title}, turn ${GAME.turn}.`:`${S.title}. Read the briefing, then plot your first moves.`);fitted=false;if(cw){fit();fitted=true}}
-function loadIsland(id,opt={}){const S=SCENS[id];SCN=S;const Z=S.map==='ardennes'?DZA:S.map==='normandy'?DZN:DZI;setGrid(Z.cols,Z.rows);mkZones();HDC={k:''};
- MAP=S.map==='ardennes'?buildArdennes():S.map==='normandy'?buildNormandy():buildIsland();SC.B=NAT[S.nat.B].sc;SC.R=NAT[S.nat.R].sc;
+function loadIsland(id,opt={}){const S=SCENS[id];SCN=S;const Z=S.map==='ardennes'?DZA:S.map==='normandy'?DZN:S.map==='tunisia'?DZT:DZI;setGrid(Z.cols,Z.rows);mkZones();HDC={k:''};
+ MAP=S.map==='ardennes'?buildArdennes():S.map==='normandy'?buildNormandy():S.map==='tunisia'?buildTunisia():buildIsland();SC.B=NAT[S.nat.B].sc;SC.R=NAT[S.nat.R].sc;
  const ctrl=new Int8Array(N);for(const st of MAP.setts)for(const h of st.hexes)ctrl[h]=S.holdB.includes(st.name)?1:2;
  GAME.dates=[null];GAME.opOf=[null];S.ops.forEach((o,i)=>{for(let k=0;k<o.turns;k++){GAME.dates.push(new Date(Date.UTC(o.date[0],o.date[1],o.date[2]+(o.days||S.days||2)*k)));GAME.opOf.push(i)}});
  const tOf=dt=>{const T=Date.UTC(dt[0],dt[1],dt[2]);for(let t=1;t<GAME.dates.length;t++)if(GAME.dates[t].getTime()+(S.ops[GAME.opOf[t]].days||S.days||2)*864e5>T)return t;return GAME.dates.length};
- GAME.events=(S.events||[]).map(e=>Object.assign({},e,{turn:tOf(e.date)}));
+ const camp=opt.camp||null,prev=camp&&(camp.scores||[]).find(x=>x.id==='alamein'),sh=prev?({'Beat history':-8,'Matched history':0,'Short of history':8,'Failed':16}[prev.level]||0):0;
+ GAME.events=(S.events||[]).map(e=>{const o=Object.assign({},e);if(prev&&e.eighth&&sh)o.date=[e.date[0],e.date[1],e.date[2]+sh];if(prev&&e.libya&&prev.level==='Beat history')o.arrive=(e.arrive||[]).map(d=>Object.assign({},d,{red:true}));return Object.assign(o,{turn:tOf(o.date)})});
+ for(const sp of S.supply||[])MAP.ports.push({h:hexLL(sp.ll[0],sp.ll[1],landH),name:sp.name,major:true,fixed:sp.side,fromT:sp.from?tOf(sp.from):0,untilT:sp.until?tOf(sp.until):0});
 
  GAME.isl={airFrom:0,airOff:0,airTurns:0,fieldLost:0,fieldHeld:false,sIn:{B:0,R:0},sOut:{B:0,R:0},escaped:0,seed:Math.floor(Math.random()*1e9),assaults:[],navalT:S.naval?tOf(S.naval.until):0,short:{},carpet:[]};
  UNITS=[];GAME.ctrl=ctrl;const ids={B:1,R:1};for(const d of S.units)spawn(d,ids,null);
- OFF=renderMap(MAP,S.map==='ardennes'?1.7:S.map==='normandy'?1.45:1.5);
- Object.assign(GAME,{maxTurn:GAME.dates.length-1,over:null,start:{B:UNITS.filter(u=>u.side==='B').length,R:UNITS.filter(u=>u.side==='R').length},pact:{active:false,end:0,brokenBy:S.surpriseBy||null,surpriseTurn:S.surpriseBy?1:0},vpAdj:{1:0,2:0},ai:{B:{},R:{}},ids,turn:1,busy:false,phase:'orders',plotSide:'B',selHex:-1,sel:new Set(),pending:[],wpMode:false,log:[],summary:'',turnEvents:[],attacks:[],draft:null,bt:[],marks:[],ctrl,tiers:S.tiers.map(t=>Object.assign({},t)),camp:null,shifted:false,recorded:false,cseed:Math.floor(Math.random()*1e6)});ANIM=null;PREVIEW=[];
+ OFF=renderMap(MAP,S.map==='ardennes'?1.7:S.map==='normandy'?1.45:S.map==='tunisia'?1.3:1.5);
+ Object.assign(GAME,{maxTurn:GAME.dates.length-1,over:null,start:{B:UNITS.filter(u=>u.side==='B').length,R:UNITS.filter(u=>u.side==='R').length},pact:{active:false,end:0,brokenBy:S.surpriseBy||null,surpriseTurn:S.surpriseBy?1:0},vpAdj:{1:0,2:0},ai:{B:{},R:{}},ids,turn:1,busy:false,phase:'orders',plotSide:'B',selHex:-1,sel:new Set(),pending:[],wpMode:false,log:[],summary:'',turnEvents:[],attacks:[],draft:null,bt:[],marks:[],ctrl,tiers:S.tiers.map(t=>Object.assign({},t)),camp:opt.camp||null,shifted:false,recorded:false,cseed:Math.floor(Math.random()*1e6)});ANIM=null;PREVIEW=[];GAME.carry=prev?`Your Alamein result (${prev.level.toLowerCase()}) carries forward: the Eighth Army arrives ${sh<0?`${-sh} days early`:sh>0?`${sh} days late`:'on the historical schedule'}${prev.level==='Beat history'?', and Rommel\u2019s divisions reach Tunisia already worn down':''}.`:'';
  if(S.hist){const hb=GAME.isl.hb={fell:{},since:{},cut:false,minD:99},d0=hDay(GAME.dates[1])-1;for(const b of S.hist){if(!b.town)continue;const st=MAP.setts.find(x=>x.name===b.town);if(!st)continue;if(ctrl[st.center]===1)hb.since[b.town]=-1;else{hb.since[b.town]=null;hb.fell[b.town]=d0}}}
  scnEvents(1);
  if(opt.resume)restoreSave(opt.resume);
@@ -1033,7 +1050,7 @@ function loadIsland(id,opt={}){const S=SCENS[id];SCN=S;const Z=S.map==='ardennes
  flash(opt.resume?`Resumed ${S.title}, turn ${GAME.turn}.`:(S.flashMsg||'Guadalcanal. Read the briefing, then bring the division ashore.'));fitted=false;if(cw){fit();fitted=true}}
 /* ---- campaign record and saved games ---- */
 const SAVEK='breakthrough-save-v1';
-const VERSION='2026-11-29h';
+const VERSION='2026-11-29i';
 function snapshot(){const sc=!!SCN;return{v:1,ver:VERSION,mode:sc?'scn':'random',id:sc?SCN.id:null,seed:MAP.seed,tk:MAP.tk,camp:GAME.camp||null,turn:GAME.turn,maxTurn:GAME.maxTurn,phase:GAME.phase,
  ctrl:[...GAME.ctrl],ids:GAME.ids||null,start:GAME.start,tiers:GAME.tiers||null,fort:sc?[...MAP.fort]:null,pact:GAME.pact,vpAdj:GAME.vpAdj,countries:MAP.countries.map(c=>({gone:!!c.gone,owner:c.owner||0})),
  over:GAME.over||null,redMode:GAME.redMode,fog:opt.fog,summary:GAME.summary||'',log:GAME.log.slice(-400),
@@ -1089,7 +1106,7 @@ function recordChapter(o){if(!GAME.camp||GAME.recorded)return;GAME.recorded=true
  c.ctrl=cb;c.scores=c.scores||[];c.scores.push({id:S.id,title:S.title,side:S.names[S.att],level:o.level,pts:PTS[o.level]||0});if(o.edge)c.over=true;
 }
 function nextChapter(){const c=GAME.camp;const n={i:c.i+1,scores:c.scores,ctrl:c.ctrl};loadScenario(CAMP[n.i],{camp:n})}
-function setMode(){const s=!!SCN;for(const id of['rndCtl','rndCtl2','zLbl'])document.getElementById(id).hidden=s;document.getElementById('gPact').hidden=s;document.getElementById('tecDesert').hidden=!s||!!SCN.ops;document.getElementById('tecIsland').hidden=!(s&&SCN.island);document.getElementById('tecBulge').hidden=!(s&&SCN.bulge);document.getElementById('tecNormandy').hidden=!(s&&SCN.normandy);
+function setMode(){const s=!!SCN;for(const id of['rndCtl','rndCtl2','zLbl'])document.getElementById(id).hidden=s;document.getElementById('gPact').hidden=s;document.getElementById('tecDesert').hidden=!s||!!SCN.ops;document.getElementById('tecIsland').hidden=!(s&&SCN.island);document.getElementById('tecBulge').hidden=!(s&&SCN.bulge);document.getElementById('tecNormandy').hidden=!(s&&SCN.normandy);document.getElementById('tecTunisia').hidden=!(s&&SCN.tunisia);
  document.getElementById('redLbl').textContent=s?sideName('R'):'Red';
  const bs=document.querySelectorAll('#sideSw button');bs[0].textContent=`Plot ${sideName('B')}`;bs[1].textContent=`Plot ${sideName('R')}`;
  document.getElementById('sub').textContent=s?SCN.title:'Fog of war';
@@ -1566,6 +1583,134 @@ SCENS.normandy={id:'normandy',title:'Normandy',menu:'Normandy, Jun 1944',map:'no
   {date:[1944,7,8],side:'B',carpet:{ll:[-0.30,49.07],r:2,shift:1,turns:1},txt:'Heavy bombers open Operation Totalize on the road to Falaise.'},
   {date:[1944,7,16],side:'R',retreatAll:{ll:[0.22,48.86]},escape:{lon:0.13},txt:'Hitler allows the withdrawal. German columns stream east toward the Dives and the Seine.'}]};
 
+/* ================= Torch to Tunis, November 1942 to May 1943 ================= */
+const DZT={cols:86,rows:46,lon0:2.95,dlon:8.66/90.75,lat0:37.38,dlat:10/111.2};
+const GXt=(lon,lat)=>{const c=(lon-DZT.lon0)/DZT.dlon,rr=(DZT.lat0-lat)/DZT.dlat;return[M+R+c*1.5*R,M+H/2+rr*H]};
+const TUN={
+ coast:[[2.80,36.70],[3.06,36.78],[3.22,36.82],[3.60,36.88],[3.91,36.92],[4.12,36.90],[4.42,36.91],[4.70,36.90],[4.95,36.82],[5.08,36.76],[5.30,36.66],[5.50,36.67],[5.77,36.82],[6.10,36.86],[6.35,36.96],[6.47,37.08],[6.70,36.93],[6.90,36.89],[7.17,37.07],[7.40,36.96],[7.62,36.96],[7.76,36.90],[7.95,36.85],[8.20,36.89],[8.43,36.90],[8.76,36.96],[9.00,37.06],[9.20,37.23],[9.50,37.30],[9.75,37.34],[9.87,37.28],[10.05,37.26],[10.25,37.18],[10.20,37.05],[10.15,36.95],[10.25,36.85],[10.32,36.81],[10.45,36.74],[10.58,36.78],[10.80,36.95],[10.97,37.06],[11.15,37.10],[11.15,36.85],[11.10,36.75],[10.90,36.55],[10.73,36.45],[10.61,36.40],[10.55,36.30],[10.48,36.05],[10.60,35.85],[10.83,35.77],[10.97,35.63],[11.04,35.50],[11.10,35.25],[10.95,35.10],[10.85,34.95],[10.76,34.74],[10.55,34.50],[10.30,34.30],[10.10,34.12],[10.08,33.95],[10.15,33.82],[10.35,33.72],[10.55,33.62],[10.75,33.55],[11.15,33.45]],
+ djerba:[[10.75,33.90],[11.05,33.86],[11.06,33.66],[10.75,33.68]],
+ chotts:[[[7.45,34.02],[8.30,33.98],[8.75,33.85],[9.20,33.88],[9.60,33.92],[9.75,33.86],[9.30,33.75],[8.80,33.70],[8.20,33.70],[7.60,33.82]],[[7.40,34.18],[7.85,34.18],[7.85,34.08],[7.40,34.08]]],
+ mountains:[[[3.35,36.72],[4.40,36.85],[4.95,36.75],[5.30,36.58],[6.00,36.75],[6.70,36.80],[7.30,36.90],[7.30,36.62],[6.80,36.55],[6.00,36.45],[5.20,36.30],[4.40,36.25],[3.35,36.45]],[[5.70,35.62],[6.95,35.62],[7.15,35.25],[6.90,34.98],[5.80,35.00]],[[8.00,36.92],[9.20,36.92],[9.20,36.70],[8.55,36.62],[8.00,36.55]],[[9.70,33.80],[10.12,33.78],[10.25,33.50],[10.18,33.33],[9.65,33.33]]],
+ hills:[[[7.30,35.45],[8.40,35.48],[8.50,35.10],[7.30,35.00]],[[9.00,37.18],[9.65,37.16],[9.70,36.90],[9.10,36.82]],[[8.75,34.52],[9.35,34.52],[9.35,34.30],[8.75,34.30]],[[9.30,33.95],[9.75,33.98],[9.75,33.82],[9.30,33.82]],[[5.00,35.95],[5.70,35.95],[5.70,35.70],[5.00,35.70]]],
+ dorsals:[{w:1,pts:[[8.10,35.20],[8.55,35.22],[8.70,35.35],[8.80,35.52],[9.05,35.70],[9.25,35.85],[9.55,36.05],[9.85,36.25],[10.10,36.38],[10.35,36.55],[10.60,36.72],[10.85,36.92]],gaps:[[8.75,35.21],[9.07,35.54],[10.00,36.37]]},
+  {w:1,pts:[[9.45,34.45],[9.55,34.65],[9.55,34.90],[9.60,35.10],[9.65,35.35],[9.70,35.60],[9.75,35.85],[9.85,36.10]],gaps:[[9.58,34.96],[9.60,34.62],[9.70,35.53]]}],
+ open:[[[4.20,36.25],[7.30,36.40],[7.80,35.55],[6.80,35.70],[5.80,35.70],[4.20,35.90]],[[9.25,36.80],[10.30,36.95],[10.35,36.55],[9.60,36.45]],[[10.05,36.05],[10.70,35.95],[11.05,35.40],[10.90,34.80],[10.30,34.40],[9.95,34.60],[9.80,35.40]],[[8.40,35.10],[9.50,35.15],[9.55,34.60],[8.60,34.60]],[[10.30,33.55],[11.10,33.45],[10.90,33.33],[10.30,33.33]],[[8.30,36.60],[9.30,36.72],[9.30,36.40],[8.40,36.30]]],
+ woods:[[[8.20,36.90],[8.80,36.92],[8.80,36.70],[8.20,36.65]]],
+ rivers:[{n:'Medjerda',lvl:2,pts:[[7.80,36.20],[7.95,36.29],[8.25,36.40],[8.45,36.47],[8.78,36.50],[9.10,36.56],[9.30,36.60],[9.61,36.65],[9.84,36.83],[9.93,36.86],[10.05,36.95],[10.15,37.05]]},
+  {n:'Mellègue',lvl:1,pts:[[8.00,35.60],[8.40,35.95],[8.60,36.30],[8.78,36.50]]},{n:'Soummam',lvl:1,pts:[[4.30,36.20],[4.60,36.45],[5.05,36.74]]},
+  {n:'Miliane',lvl:1,pts:[[9.90,36.25],[10.05,36.45],[10.20,36.72]]},{n:'Wadi Zigzaou',lvl:1,pts:[[10.05,33.42],[10.25,33.55],[10.42,33.66],[10.55,33.70]]},{n:'Wadi Akarit',lvl:1,pts:[[9.90,34.08],[10.02,34.11],[10.10,34.14]]},
+  {n:'Rhumel',lvl:1,pts:[[6.20,36.20],[6.61,36.36],[6.70,36.60],[6.30,36.85]]}],
+ towns:[{n:'Algiers',ll:[3.06,36.76],type:'city',port:1},{n:'Bouira',ll:[3.90,36.37]},{n:'Bougie',ll:[5.08,36.75],port:1},{n:'Bordj Bou Arréridj',ll:[4.76,36.07]},{n:'Sétif',ll:[5.41,36.19]},{n:'Djidjelli',ll:[5.77,36.82]},
+  {n:'Constantine',ll:[6.61,36.36],type:'city'},{n:'Philippeville',ll:[6.91,36.87],port:1},{n:'Batna',ll:[6.17,35.56]},{n:'Biskra',ll:[5.73,34.85]},{n:'Khenchela',ll:[7.14,35.43]},{n:'Aïn Beïda',ll:[7.39,35.80]},
+  {n:'Guelma',ll:[7.43,36.46]},{n:'Bône',ll:[7.76,36.90],type:'city',port:1},{n:'La Calle',ll:[8.43,36.90]},{n:'Souk Ahras',ll:[7.95,36.29]},{n:'Tébessa',ll:[8.12,35.40]},
+  {n:'Tabarka',ll:[8.76,36.95]},{n:'Souk el Arba',ll:[8.78,36.50]},{n:'Le Kef',ll:[8.71,36.18]},{n:'Béja',ll:[9.18,36.73]},{n:'Sedjenane',ll:[9.24,37.05]},{n:'Mateur',ll:[9.67,37.04]},
+  {n:'Bizerte',ll:[9.87,37.27],type:'city',port:1},{n:'Medjez el Bab',ll:[9.61,36.65]},{n:'Tebourba',ll:[9.84,36.83]},{n:'Djedeida',ll:[9.93,36.86]},{n:'Tunis',ll:[10.18,36.81],type:'city',port:1},
+  {n:'Goubellat',ll:[9.66,36.54]},{n:'Bou Arada',ll:[9.62,36.35]},{n:'Pont du Fahs',ll:[10.00,36.37]},{n:'Zaghouan',ll:[10.14,36.40]},{n:'Grombalia',ll:[10.50,36.60]},{n:'Hammamet',ll:[10.61,36.40]},
+  {n:'Enfidaville',ll:[10.38,36.13]},{n:'Sousse',ll:[10.64,35.83],port:1},{n:'Monastir',ll:[10.83,35.77]},{n:'Mahdia',ll:[11.02,35.50]},{n:'Kairouan',ll:[10.10,35.68]},
+  {n:'Maktar',ll:[9.20,35.86]},{n:'Siliana',ll:[9.37,36.08]},{n:'Ousseltia',ll:[9.58,35.85]},{n:'Fondouk',ll:[9.72,35.55]},{n:'Thala',ll:[8.67,35.57]},{n:'Sbiba',ll:[9.07,35.54]},
+  {n:'Sbeitla',ll:[9.12,35.24]},{n:'Kasserine',ll:[8.84,35.17]},{n:'Sidi Bou Zid',ll:[9.50,35.01]},{n:'Faïd',ll:[9.64,34.95]},{n:'Fériana',ll:[8.56,34.95]},{n:'Gafsa',ll:[8.78,34.42]},
+  {n:'El Guettar',ll:[8.95,34.34]},{n:'Maknassy',ll:[9.60,34.61]},{n:'Sfax',ll:[10.76,34.74],port:1},{n:'Mahrès',ll:[10.50,34.53]},{n:'Gabès',ll:[10.10,33.89],port:1},{n:'El Hamma',ll:[9.80,33.89]},
+  {n:'Mareth',ll:[10.30,33.63]},{n:'Medenine',ll:[10.50,33.36]},{n:'Tozeur',ll:[8.13,33.92]}],
+ roads:[['Algiers','Bouira','Bordj Bou Arréridj','Sétif','Constantine','Guelma','Souk Ahras','Souk el Arba','Béja','Medjez el Bab','Tebourba','Djedeida','Tunis'],['Algiers',[3.90,36.80],'Bougie','Djidjelli',[6.40,36.80],'Philippeville','Constantine'],
+  ['Bougie','Sétif'],['Philippeville',[7.40,36.80],'Bône','La Calle','Tabarka',[9.20,36.95],'Sedjenane','Mateur','Bizerte','Tunis'],['Bône','Guelma'],['Constantine','Aïn Beïda','Tébessa'],['Constantine','Batna','Biskra'],['Batna','Khenchela','Tébessa'],
+  ['Souk Ahras','Tébessa','Kasserine','Sbeitla','Sidi Bou Zid','Faïd',[10.10,34.85],'Sfax'],['Tébessa','Fériana','Gafsa','El Guettar','Maknassy','Mahrès','Sfax'],['Fériana','Kasserine'],['Tébessa',[8.40,35.55],'Thala','Le Kef','Souk el Arba'],
+  ['Thala','Sbiba','Sbeitla'],['Le Kef','Maktar','Siliana','Bou Arada','Pont du Fahs','Tunis'],['Maktar','Ousseltia','Kairouan','Sousse'],['Sbiba','Ousseltia'],['Sbeitla','Fondouk','Kairouan'],['Béja','Mateur'],['Medjez el Bab','Goubellat','Bou Arada'],
+  ['Tunis','Grombalia','Hammamet','Enfidaville','Sousse','Monastir','Mahdia','Sfax'],['Sousse',[10.45,35.30],'Sfax'],['Sfax','Mahrès',[10.20,34.30],'Gabès','Mareth','Medenine'],['Gabès','El Hamma',[9.20,34.00],'Gafsa'],['Gafsa','Tozeur'],['Mareth',[10.00,33.55],'El Hamma'],
+  ['Zaghouan','Enfidaville'],['Pont du Fahs','Zaghouan','Grombalia'],['Tebourba','Mateur'],['Djedeida','Bizerte'],['Kairouan','Enfidaville'],['Medenine',[10.70,33.333]],['Gafsa',[8.78,33.60]],['Biskra',[5.73,33.333]]],
+ places:[['Longstop Hill',9.70,36.72],['Hill 609',9.42,36.98],['Kasserine Pass',8.76,35.22],['Faïd Pass',9.57,34.97],['Tebaga Gap',9.55,33.80],['Wadi Akarit',9.98,34.12],['Djebel Zaghouan',10.10,36.33],['Cap Bon',10.98,37.03],['Green Hill',9.35,37.06],['Mareth Line',10.42,33.58]],
+ regions:[['A L G E R I A',4.80,35.20],['T U N I S I A',9.90,35.25],['K A B Y L I E',4.40,36.55],['A U R È S',6.40,35.30],['G R A N D   D O R S A L',9.35,35.95],['E A S T E R N   D O R S A L',9.95,35.20],['S A H E L',10.55,35.25],['C H O T T   E L   D J E R I D',8.40,33.80]],
+ seas:[['MEDITERRANEAN SEA',6.50,37.25,22],['Golfe de Tunis',10.38,37.00,11],['Golfe de Hammamet',10.85,36.20,11],['Golfe de Gabès',10.60,34.10,12],['Bougie',5.25,36.85,10]]};
+function buildTunisia(){
+ const P=a=>a.map(([lo,la])=>GXt(lo,la)),land=P(TUN.coast.concat([[11.3,33.2],[2.8,33.2]])),djb=P(TUN.djerba),hx=(lo,la,ok)=>{const[x,y]=GXt(lo,la);return nearHex(x,y,ok)};
+ const terr=new Array(N).fill('clear'),salt=new Uint8Array(N),fort=new Uint8Array(N),wood=new Uint8Array(N);
+ for(const h of HX)if(!inPoly(h.x,h.y,land)&&!inPoly(h.x,h.y,djb))terr[h.i]='lake';
+ const isLand=h=>terr[h]!=='lake';
+ for(const h of HX){if(!isLand(h.i))continue;const f=fbm(h.x/110+3,h.y/110+8,1942,3);terr[h.i]=f>.73?'hills':'clear'}
+ for(const pg of TUN.hills){const pp=P(pg);for(const h of HX)if(isLand(h.i)&&inPoly(h.x,h.y,pp))terr[h.i]=fbm(h.x/50,h.y/50,43,2)>.62?'clear':'hills'}
+ for(const pg of TUN.mountains){const pp=P(pg);for(const h of HX)if(isLand(h.i)&&inPoly(h.x,h.y,pp))terr[h.i]=fbm(h.x/45,h.y/45,44,2)>.58?'hills':'mountain'}
+ for(const pg of TUN.open){const pp=P(pg);for(const h of HX)if(isLand(h.i)&&inPoly(h.x,h.y,pp)&&terr[h.i]==='hills'&&fbm(h.x/40,h.y/40,45,2)>.40)terr[h.i]='clear'}
+ for(const pg of TUN.woods){const pp=P(pg);for(const h of HX)if(isLand(h.i)&&inPoly(h.x,h.y,pp)){terr[h.i]='forest';wood[h.i]=1}}
+ // the two dorsals: a chain of mountain hexes broken at the passes
+ for(const d of TUN.dorsals){const pp=P(d.pts),gp=d.gaps.map(([lo,la])=>hx(lo,la,isLand));for(const h of HX){if(!isLand(h.i))continue;let near=1e9;for(let i=0;i<pp.length-1;i++){const[ax,ay]=pp[i],[bx,by]=pp[i+1],vx=bx-ax,vy=by-ay,t=Math.max(0,Math.min(1,((h.x-ax)*vx+(h.y-ay)*vy)/(vx*vx+vy*vy)));near=Math.min(near,Math.hypot(h.x-ax-t*vx,h.y-ay-t*vy))}
+  if(near<R*1.05*d.w&&!gp.includes(h.i))terr[h.i]=fbm(h.x/30,h.y/30,46,2)>.55?'hills':'mountain'}}
+ for(const pg of TUN.chotts){const pp=P(pg);for(const h of HX)if(isLand(h.i)&&inPoly(h.x,h.y,pp)){terr[h.i]='lake';salt[h.i]=1}}
+ const riverSide=new Map(),riv=[];
+ for(const r of TUN.rivers){const pts=P(r.pts);for(const ed of G.edges.values()){if(ed.hexes.length!==2)continue;const[a,b]=ed.hexes;if(!isLand(a)||!isLand(b))continue;
+  const A=[HX[a].x,HX[a].y],B=[HX[b].x,HX[b].y];let hit=false;for(let i=0;i<pts.length-1&&!hit;i++)hit=segX(A,B,pts[i],pts[i+1]);if(!hit)continue;
+  const k=pk(a,b);if((riverSide.get(k)||0)<r.lvl)riverSide.set(k,r.lvl);riv.push({a,b,ed,lvl:r.lvl,n:r.n})}}
+ const settle=new Int16Array(N).fill(-1),setts=[],ports=[],base=terr.slice();
+ for(const t of TUN.towns){const h=hx(t.ll[0],t.ll[1],x=>isLand(x)&&settle[x]<0),type=t.type||'town';settle[h]=setts.length;base[h]=terr[h]==='mountain'?'hills':terr[h];terr[h]=type;
+  setts.push({type,name:t.n,hexes:[h],center:h,country:-1,port:t.port||0});if(t.port)ports.push({h,name:t.n,major:true})}
+ const where=w=>typeof w==='string'?setts.find(s=>s.name===w).center:hx(w[0],w[1],isLand);
+ function astar(s,goal,cost){const g=new Float64Array(N).fill(Infinity),Pp=new Int32Array(N).fill(-1),cl=new Uint8Array(N),hp=new Heap();g[s]=0;hp.push(s,0);
+  while(hp.size){const a=hp.pop();if(cl[a])continue;cl[a]=1;if(goal(a)){const p=[];for(let u=a;u!==-1;u=Pp[u])p.push(u);return p.reverse()}
+   for(const b of HX[a].nb){const c=cost(a,b);if(!isFinite(c))continue;const ng=g[a]+c;if(ng<g[b]){g[b]=ng;Pp[b]=a;hp.push(b,ng)}}}return null}
+ const roadSegs=new Set(),railSegs=new Set(),RCT={clear:1,forest:1.6,hills:1.8,marsh:3,mountain:4,town:.8,city:.8,lake:Infinity};
+ const cost=(a,b)=>{const k=pk(a,b);if(roadSegs.has(k))return .3;return RCT[terr[b]]+(riverSide.get(k)?2.5:0)};
+ for(const r of TUN.roads)for(let i=0;i<r.length-1;i++){const t=where(r[i+1]),p=astar(where(r[i]),h=>h===t,cost);if(p)for(let j=0;j<p.length-1;j++)roadSegs.add(pk(p[j],p[j+1]))}
+ const road=new Uint8Array(N),rail=new Uint8Array(N);for(const k of roadSegs){road[Math.floor(k/4096)]=1;road[k%4096]=1}
+ const bridges=riv.filter(e=>roadSegs.has(pk(e.a,e.b))).map(e=>({a:e.a,b:e.b,kind:'road'}));
+ return{seed:1943,tk:null,tunisia:true,proj:GXt,e:new Float32Array(N),m:new Float32Array(N),base,terr,settle,setts,country:new Int8Array(N).fill(-1),countries:[],riverSide,rivers:[],riv,roadSegs,trackSegs:new Set(),railSegs,road,rail,bridges,exits:[],ratio:1,vp:0,fort,salt,wood,esc:[],ports,rdc:.5}}
+const FU=(lab,name,type,q,f,o={})=>Object.assign({side:'B',nat:'fr',type,q,lab,name,f,sz:'XX'},o);
+const IU=(lab,name,type,q,f,o={})=>Object.assign({side:'R',nat:'it',type,q,lab,name,f,sz:'XX'},o);
+const T_WEST=[[2.97,36.40],[2.97,36.20],[2.97,36.00]],T_SE=[[10.50,33.36],[10.40,33.36],[10.62,33.40]],T_ALG=['Algiers'],T_BONE=['Bône','Philippeville'];
+SCENS.tunisia={id:'tunisia',title:'Torch to Tunis',menu:'Torch to Tunis, Nov 1942',map:'tunisia',tunisia:true,date:'8 November 1942',att:'B',surprise:false,days:4,
+ names:{B:'Allies',R:'Axis'},adj:{B:'Allied',R:'Axis'},nat:{B:'us',R:'de'},fac:{B:'cw',R:'ax'},home:{B:'W',R:'E'},edges:{B:['W'],R:[]},bases:{B:[],R:[]},
+ holdB:['Algiers','Bouira','Bougie','Bordj Bou Arréridj','Sétif','Djidjelli','Constantine','Philippeville','Batna','Biskra','Khenchela','Aïn Beïda','Guelma','Bône','La Calle','Souk Ahras','Tébessa',
+  'Tabarka','Souk el Arba','Le Kef','Béja','Thala','Sbiba','Kasserine','Fériana','Gafsa','El Guettar','Sbeitla','Maktar','Siliana','Tozeur'],
+ air:{side:'B',onTxt:'Allied air superiority',offTxt:'Contested skies: no Allied air support'},aggr:{side:'R',thr:2},starve:'R',starveAfter:4,breakAt:.4,stall:3,holdFast:'R',divert:'R',
+ supply:[{ll:[10.50,33.36],side:'R',until:[1943,0,23],name:'the road from Tripoli'},{ll:[10.50,33.36],side:'B',from:[1943,1,15],name:'the Eighth Army’s road from Tripoli'}],
+ lose:{towns:['Bône','Constantine'],txt:'Axis troops have held Bône or Constantine for two turns running. The Allied base in Algeria is lost.'},
+ status:'Torch to Tunis · 8 November 1942 to 13 May 1943 · 4-day, weekly, 2-day and 3-day turns · you command the Allies · one hex is 10 km',flashMsg:'Operation Torch. Read the briefing: the race for Tunis is on.',
+ ops:[{name:'Torch and the race for Tunis',date:[1942,10,8],turns:12,days:4,brief:'On 8 November 1942 the Allies land at Casablanca, Oran and Algiers. The Vichy French cease fire within days and join the Allies. Tunis lies 800 km east of Algiers, and the Germans are already flying troops into it from Sicily. Land at Bougie, seize Bône, and drive for Tunis and Bizerte before the Axis bridgehead grows. The 1st Armored Division comes east from Oran.'},
+  {name:'The winter line',date:[1942,11,26],turns:7,days:7,brief:'The race for Tunis is lost. Winter rain turns the valleys to mud, and the front settles along the hills from the coast to the Eastern Dorsal. Build up your strength, hold the passes, and watch the south: Rommel’s army is falling back through Libya toward the Mareth Line. Each turn now covers a week.'},
+  {name:'Kasserine',date:[1943,1,13],turns:10,days:2,brief:'Two panzer divisions mass behind the Eastern Dorsal, and Rommel has brought part of the Afrika Korps up to Gafsa. Expect a blow through Faïd and Sidi Bou Zid toward Sbeitla and the Kasserine Pass. Behind the Western Dorsal lie Tébessa and Thala, your supply bases. The Eighth Army is closing on Medenine from the south-east. Each turn covers two days.'},
+  {name:'Mareth and the Gabès gap',date:[1943,2,5],turns:11,days:4,brief:'The Eighth Army faces the Mareth Line, and the US II Corps under Patton stands at Gafsa on the Axis flank. Break the Mareth Line or go around it through the Tebaga Gap, force the Gabès gap at Wadi Akarit, and drive up the coast to Sfax and Sousse. Allied aircraft now rule the sky. Each turn covers four days.'},
+  {name:'Vulcan and Strike',date:[1943,3,18],turns:9,days:3,brief:'The Axis holds a last ring of hills around Tunis and Bizerte, from Enfidaville through Longstop Hill to the north coast. The Mediterranean behind them is closed by Allied ships and aircraft. Break the ring, take Tunis and Bizerte, and finish the Axis armies before they can dig in on Cap Bon. Each turn covers three days.'}],
+ history:'On 8 November 1942 Allied forces landed in Morocco and Algeria. British paratroops took Bône on 12 November, and the First Army raced east for Tunis. It took Medjez el Bab on 26 November and reached Djedeida, about 20 km from Tunis, on 28 November before German counterattacks drove it back. The front froze for the winter. In February 1943 Axis panzers broke through at Sidi Bou Zid and the Kasserine Pass, and Allied troops stopped them at Thala on 21 and 22 February. The US II Corps took Gafsa on 17 March. The Eighth Army broke the Mareth Line in late March, forced Wadi Akarit on 6 April, and took Sfax on 10 April and Sousse on 12 April. On 7 May the British took Tunis and the Americans took Bizerte. The last Axis forces surrendered on 13 May, and some 250,000 men went into captivity.',
+ tiers:[],need:['Tunis','Bizerte'],won:'You took Tunis and Bizerte',fail:'Tunis and Bizerte are not both in Allied hands.',
+ hist:[{k:'reach',town:'Tunis',by:[1942,11,31],lbl:'Closest approach to Tunis in 1942',hist:'Djedeida, about 20 km, on 28 Nov',h:2},{k:'take',town:'Medjez el Bab',d:[1942,10,26]},
+  {k:'never',town:'Thala',lbl:'Thala holds',hist:'Rommel’s last push is stopped there on 21 and 22 Feb'},{k:'never',town:'Tébessa',lbl:'Tébessa holds',hist:'The supply base is never taken'},
+  {k:'retake',town:'Gafsa',d:[1943,2,17],note:'US II Corps'},{k:'take',town:'Gabès',d:[1943,2,29],note:'after the Mareth Line'},{k:'take',town:'Sfax',d:[1943,3,10]},{k:'take',town:'Sousse',d:[1943,3,12]},
+ {k:'take',town:'Tunis',d:[1943,4,7],note:'British 7th Armoured Division'},{k:'take',town:'Bizerte',d:[1943,4,7],note:'US II Corps'},
+  {k:'clear',lbl:'The Axis armies surrender',hist:'13 May, about 250,000 prisoners',d:[1943,4,13]}],
+ units:[CU('78','78th Division','inf','L',[4,4,4],{at:T_ALG}),AU('34','34th Infantry Division, 168th Regimental Combat Team','inf','L',[3,4,4],{sz:'III',at:T_ALG}),CU('Cdo','1st and 6th Commandos','inf','E',[2,3,4],{sz:'X',at:T_ALG}),
+  FU('DMC','Constantine Division','inf','G',[2,3,3],{at:'Constantine'}),FU('Tun','Tunisian troops (General Barré)','inf','G',[2,3,3],{at:[9.40,36.66]})],
+ assaults:{},
+ events:[{date:[1942,10,8],side:'B',txt:'Operation Torch: Allied troops are ashore at Casablanca, Oran and Algiers.'},
+  {date:[1942,10,11],side:'B',arrive:[CU('36B','36th Brigade (78th Division)','inf','L',[3,3,4],{sz:'X',at:['Bougie']})],txt:'The 36th Brigade lands at Bougie.'},
+  {date:[1942,10,11],side:'R',arrive:[GU('FJ5','5th Parachute Regiment','inf','E',[3,4,4],{sz:'III',at:['Tunis']}),GU('Witz','Witzig parachute engineers','inf','E',[2,3,4],{sz:'X',at:['Bizerte']})],txt:'German paratroops land at Tunis and Bizerte.'},
+  {date:[1942,10,12],side:'B',arrive:[CU('1Pa','1st Parachute Brigade','inf','E',[3,4,4],{sz:'X',at:['Bône']})],txt:'British paratroops drop on Bône airfield.'},
+  {date:[1942,10,15],side:'B',arrive:[CU('Blade','Blade Force (6th Armoured Division)','arm','L',[4,3,6],{sz:'X',at:T_BONE}),AU('Raff','509th Parachute Infantry Battalion','inf','E',[2,3,4],{sz:'X',at:['Tébessa']})],txt:'Blade Force reaches Bône, and US paratroops drop at Youks-les-Bains near Tébessa.'},
+  {date:[1942,10,19],side:'R',arrive:[IU('Sup','Superga Division','inf','L',[2,3,3],{at:['Tunis']}),GU('Bar','Barenthin Parachute Regiment','inf','V',[3,4,4],{sz:'III',at:['Bizerte']})],txt:'The Italian Superga Division and the Barenthin Regiment arrive by sea and air.'},
+  {date:[1942,10,23],side:'B',arrive:[AU('CCB','1st Armored Division, Combat Command B','arm','L',[5,3,6],{sz:'X',at:T_WEST})],txt:'Combat Command B of the 1st Armored Division comes east from Oran.'},
+  {date:[1942,10,27],side:'R',arrive:[GU('10Pz','10th Panzer Division','arm','V',[6,4,6],{at:['Tunis']})],txt:'The 10th Panzer Division begins landing at Tunis.'},
+  {date:[1942,10,30],side:'R',order:{gid:'tebourba',labs:['10Pz','FJ5'],route:[[9.93,36.86]],target:'Medjez el Bab',home:[9.95,36.80],ap:'the Tebourba counterattack'},txt:'Panzers counterattack from Djedeida toward Tebourba and Medjez el Bab.'},
+  {date:[1942,11,3],side:'B',arrive:[CU('6Ar','6th Armoured Division','arm','L',[5,4,6],{at:T_BONE}),CU('VArt','V Corps artillery','art','L',[3,1,3],{sz:'X',rng:2,at:T_BONE})],txt:'The 6th Armoured Division and V Corps artillery arrive.'},
+  {date:[1942,11,10],side:'R',arrive:[GU('334','334th Infantry Division','inf','L',[3,4,3],{at:['Tunis']}),GU('501','501st Heavy Panzer Battalion (Tigers)','arm','E',[4,4,4],{sz:'X',at:['Tunis']})],txt:'The 334th Infantry Division and the first Tiger tanks reach Tunis.'},
+  {date:[1942,11,15],side:'B',arrive:[FU('DMA','Algiers Division','inf','G',[2,3,3],{at:['Constantine']})],txt:'The French Algiers Division comes up to the front.'},
+  {date:[1942,11,24],side:'R',libya:true,arrive:[IU('Cen','Centauro Armored Division','arm','L',[3,3,5],{at:T_SE})],txt:'The Italian Centauro Division comes up from Libya to hold Gafsa road.'},
+  {date:[1943,0,3],side:'B',arrive:[AU('1AD','1st Armored Division','arm','L',[5,4,6],{at:T_WEST}),CU('46','46th Division','inf','L',[4,4,4],{at:T_BONE})],txt:'The rest of the 1st Armored Division and the British 46th Division arrive.'},
+  {date:[1943,0,3],side:'R',arrive:[GU('Man','Division von Manteuffel','inf','V',[4,4,4],{at:['Bizerte']})],txt:'Division von Manteuffel forms around Bizerte.'},
+  {date:[1943,0,10],side:'R',libya:true,arrive:[GU('21Pz','21st Panzer Division','arm','V',[5,4,6],{at:T_SE})],txt:'The 21st Panzer Division arrives from Libya to guard Gabès and Sfax.'},
+  {date:[1943,0,17],side:'B',arrive:[AU('1ID','1st Infantry Division','inf','V',[4,5,4],{at:T_WEST}),FU('DMM','Moroccan Division','inf','L',[3,3,4],{at:['Tébessa']}),AU('34b','34th Infantry Division','inf','L',[4,4,4],{at:T_WEST})],txt:'The US 1st and 34th Infantry Divisions and the French Moroccan Division come up.'},
+  {date:[1943,0,17],side:'R',arrive:[GU('HG','Hermann Göring Division','inf','V',[4,5,4],{at:['Tunis']})],txt:'The Hermann Göring Division begins to arrive.'},
+  {date:[1943,0,24],side:'R',libya:true,arrive:[GU('164','164th Light Division','inf','V',[4,4,4],{at:T_SE}),IU('Spe','La Spezia Division','inf','L',[2,3,3],{at:T_SE}),IU('GGFF','Young Fascists Division','inf','V',[3,4,3],{at:T_SE})],txt:'Rommel’s army crosses into Tunisia after the fall of Tripoli on 23 January.'},
+  {date:[1943,0,31],side:'R',libya:true,arrive:[GU('15Pz','15th Panzer Division','arm','V',[5,4,6],{at:T_SE}),GU('90','90th Light Division','mot','V',[4,4,6],{at:T_SE}),IU('Tri','Trieste Division','mot','L',[2,3,5],{at:T_SE}),IU('Pis','Pistoia Division','inf','L',[2,3,3],{at:T_SE})],txt:'The rest of the Panzerarmee takes up the Mareth Line.'},
+  {date:[1943,0,31],side:'R',fort:[[10.22,33.52],[10.32,33.59],[10.42,33.65],[10.52,33.69]],txt:'The old French Mareth Line is manned again.'},
+  {date:[1943,1,7],side:'R',libya:true,arrive:[GU('DAK','Afrika Korps battle group','arm','V',[4,3,6],{sz:'X',at:T_SE})],txt:'An Afrika Korps battle group moves up toward Gafsa.'},
+  {date:[1943,1,14],side:'R',order:{gid:'fruh',labs:['10Pz','21Pz','501'],route:[[9.64,34.95],[9.50,35.01],[9.12,35.24],[8.84,35.17]],target:'Thala',home:[9.50,35.01],ap:'Frühlingswind: through Faïd and Sidi Bou Zid'},txt:'Operation Frühlingswind: two panzer divisions burst through the Faïd Pass toward Sidi Bou Zid.'},
+  {date:[1943,1,15],side:'R',order:{gid:'morgen',labs:['DAK','Cen'],route:[[8.78,34.42],[8.56,34.95],[8.84,35.17]],target:'Tébessa',home:[8.78,34.42],ap:'Morgenluft: Gafsa, Fériana and the Kasserine Pass'},txt:'Operation Morgenluft: Rommel strikes from Gafsa toward Fériana and the Kasserine Pass.'},
+  {date:[1943,1,15],side:'B',eighth:true,arrive:[CU('7Ar','7th Armoured Division','arm','V',[6,4,6],{at:T_SE}),CU('51','51st (Highland) Division','inf','V',[4,5,4],{at:T_SE})],txt:'The Eighth Army’s leading divisions reach Medenine.'},
+  {date:[1943,1,24],side:'B',arrive:[CU('4','4th Division','inf','L',[4,4,4],{at:T_BONE}),AU('9','9th Infantry Division','inf','L',[4,4,4],{at:T_WEST}),AU('IIArt','II Corps artillery','art','L',[3,1,3],{sz:'X',rng:2,at:['Tébessa','Le Kef']})],txt:'The British 4th Division, the US 9th Infantry Division and II Corps artillery arrive.'},
+  {date:[1943,1,25],side:'B',eighth:true,arrive:[CU('2NZ','2nd New Zealand Division','mot','E',[5,5,6],{at:T_SE}),CU('201G','201st Guards Brigade','inf','V',[3,4,4],{sz:'X',at:T_SE}),CU('XXXArt','XXX Corps artillery','art','V',[3,1,3],{sz:'X',rng:2,at:T_SE})],txt:'The New Zealanders, the Guards and XXX Corps artillery join the Eighth Army.'},
+  {date:[1943,2,1],side:'B',air:'on',txt:'Allied aircraft now hold the sky over Tunisia.'},
+  {date:[1943,2,4],side:'B',eighth:true,arrive:[CU('50','50th (Northumbrian) Division','inf','V',[4,5,4],{at:T_SE}),CU('4Ind','4th Indian Division','inf','V',[4,5,4],{at:T_SE}),CU('8AB','8th Armoured Brigade','arm','V',[4,3,6],{sz:'X',at:T_SE}),FU('Lec','Leclerc’s Free French column','mot','L',[2,3,5],{sz:'X',at:T_SE})],txt:'The 50th and 4th Indian Divisions, the 8th Armoured Brigade and Leclerc’s Free French reach the Mareth front.'},
+  {date:[1943,2,6],side:'R',order:{gid:'capri',labs:['10Pz','15Pz','21Pz'],route:[[10.30,33.55]],target:'Medenine',home:[10.25,33.70],ap:'Capri: the attack on Medenine'},txt:'Operation Capri: three panzer divisions attack the Eighth Army at Medenine.'},
+  {date:[1943,2,13],side:'B',arrive:[CU('1','1st Division','inf','L',[4,4,4],{at:T_BONE})],txt:'The British 1st Division arrives.'},
+  {date:[1943,2,19],side:'B',eighth:true,arrive:[CU('1Ar','1st Armoured Division','arm','V',[6,4,6],{at:T_SE})],txt:'The 1st Armoured Division joins the Eighth Army.'},
+  {date:[1943,3,8],side:'R',fort:[[10.36,36.15],[10.22,36.25],[9.70,36.72],[9.42,36.98]],txt:'The Axis digs in on its last line: Enfidaville, Longstop Hill and Hill 609.'}]};
+
 /* ================= app state and view ================= */
 const fig=document.getElementById('fig'),cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 let MAP=null,OFF=null,UNITS=[],view={s:1,ox:0,oy:0},hover=-1,sel=-1,dpr=1,cw=0,ch=0,fitted=false,ANIM=null,PLANS=new Map(),PREVIEW=[];
@@ -1750,7 +1895,7 @@ function retreat(u,from,frames,notes){const ez=u.side==='N'?(()=>{const a=zocOf(
  frames.push({imp:1,moves:[{u,from:u.hex,to:best}]});u.hex=best;u.dug=false;u.retreated=true;notes.push(`${uname(u)} fell back to ${hexId(best)}.`)}
 function applyResult(res,att,defs,t,frames,notes){const aH=[...new Set(att.map(u=>u.hex))];
  if(res==='DE'){for(const u of defs)u.dead=true;notes.push(`${andList(defs.map(u=>uname(u)))} ${defs.length>1?'were':'was'} destroyed.`)}
- const holds=u=>!!(SCN&&((SCN.relentless===u.side&&((u.grp&&!u.grp.withdraw&&!u.grp.flee)||(MAP.fort&&MAP.fort[u.hex])))||(SCN.holdFast===u.side&&GAME.isl&&!GAME.isl.esc&&!(u.grp&&u.grp.withdraw)&&['forest','town','city','hills'].includes(MAP.terr[u.hex])))),back=(u,fr)=>{if(holds(u)){notes.push(`${uname(u)} would not fall back.`);loseStep(u,notes)}else retreat(u,fr,frames,notes)};
+ const holds=u=>!!(SCN&&((SCN.relentless===u.side&&((u.grp&&!u.grp.withdraw&&!u.grp.flee)||(MAP.fort&&MAP.fort[u.hex])))||(SCN.holdFast===u.side&&GAME.isl&&!GAME.isl.esc&&!(u.grp&&u.grp.withdraw)&&['forest','town','city','hills','mountain'].includes(MAP.terr[u.hex])))),back=(u,fr)=>{if(holds(u)){notes.push(`${uname(u)} would not fall back.`);loseStep(u,notes)}else retreat(u,fr,frames,notes)};
  if(res==='D1'){loseStep(lowest(defs),notes);for(const u of defs)if(!u.dead)back(u,aH)}
  else if(res==='DR'){for(const u of defs)back(u,aH)}
  else if(res==='EX'){loseStep(lowest(att),notes);loseStep(lowest(defs),notes)}
@@ -1805,7 +1950,7 @@ function supplyOf(side,xb){const en=side==='B'?'R':'B',ez=zocOf(en,null,true),oc
  const rb=side==='B'&&SCN&&SCN.ring?ringBlock(occ):null,pass=h=>MAP.terr[h]!=='lake'&&!(occ[h]&&occ[h]!==own)&&!(xb&&xb[h])&&!(rb&&rb[h]&&occ[h]!==own)&&(!ez[h]||occ[h]===own);
  const net=new Uint8Array(N),q=[];const onEdge=h=>SCN&&SCN.edges?SCN.edges[side].some(e=>e==='W'?HX[h].c===0:e==='E'?HX[h].c===COLS-1:e==='N'?HX[h].r===0:HX[h].r===ROWS-1):!(SCN&&SCN.noEdge)&&HX[h].c===edge;
  for(let h=0;h<N;h++)if(onEdge(h)&&pass(h)){net[h]=1;q.push(h)}
- if(MAP.ports&&GAME.ctrl)for(const p of MAP.ports)if((p.fixed?p.fixed===side:GAME.ctrl[p.h]===own&&(!p.only||p.only===side))&&pass(p.h)&&!net[p.h]){net[p.h]=1;q.push(p.h)}
+ if(MAP.ports&&GAME.ctrl)for(const p of MAP.ports)if((p.fixed?p.fixed===side:GAME.ctrl[p.h]===own&&(!p.only||p.only===side))&&(!p.fromT||GAME.turn>=p.fromT)&&(!p.untilT||GAME.turn<p.untilT)&&pass(p.h)&&!net[p.h]){net[p.h]=1;q.push(p.h)}
  while(q.length){const a=q.pop();for(const b of HX[a].nb){const k=pk(a,b);if(!net[b]&&pass(b)&&(MAP.roadSegs.has(k)||MAP.railSegs.has(k))){net[b]=1;q.push(b)}}}
  const d=new Int16Array(N).fill(99),bq=[];for(let h=0;h<N;h++)if(net[h]){d[h]=0;bq.push(h)}
  for(let i=0;i<bq.length;i++){const a=bq[i];if(d[a]>=SUPPLY_RANGE)continue;for(const b of HX[a].nb){if(d[b]<=d[a]+1||!pass(b))continue;d[b]=d[a]+1;bq.push(b)}}
@@ -1826,7 +1971,10 @@ function showEnd(){const o=GAME.over,d=document.getElementById('endDlg');if(!o){
   document.getElementById('endWhy').innerHTML=`${esc(o.reason)}<br><br><b>History.</b> ${esc(SCN.history)}`;
   const RW={1:'<td class="hr up">Ahead</td>',0:'<td class="hr">Even</td>','-1':'<td class="hr dn">Behind</td>',null:'<td class="hr">—</td>'};
   document.getElementById('endStats').innerHTML=`<thead><tr><th>Benchmark</th><th>You</th><th></th></tr></thead><tbody>${histCard(true).map(x=>`<tr class="hc"><th>${esc(x.lbl)}<small>History: ${esc(x.hist)}</small></th><td>${esc(x.you)}</td>${RW[x.r]}</tr>`).join('')}</tbody><tbody>${row('German thrusts',esc((I.assaults||[]).map(x=>x.approaches.join(' and ')).join('; ')))}${row('Turns played',`${Math.min(GAME.turn,GAME.maxTurn)} of ${GAME.maxTurn}`)}</tbody>`;
-  document.getElementById('endAgain').textContent='Play again';document.getElementById('endNew').textContent='Random map';d.hidden=false;return}
+  if(GAME.camp){recordChapter(o);const c=GAME.camp,tot=c.scores.reduce((t,x)=>t+x.pts,0),last=c.over||c.i>=CAMP.length-1;
+   document.getElementById('endStats').innerHTML+=`<tbody><tr><th colspan="3">Campaign</th></tr>${c.scores.map(x=>`<tr><th>${esc(x.title)} (${esc(x.side)})</th><td colspan="2">${esc(x.level)}, ${x.pts}</td></tr>`).join('')}<tr><th>Total</th><td colspan="2">${tot} of ${3*c.scores.length}${last?`. Matching history in every chapter scores ${2*c.scores.length}.`:''}</td></tr></tbody>`;
+   document.getElementById('endAgain').textContent=last?'New campaign':`Next: ${SCENS[CAMP[c.i+1]].title}`}else document.getElementById('endAgain').textContent='Play again';
+  document.getElementById('endNew').textContent='Random map';d.hidden=false;return}
  if(SCN&&SCN.island){const I=GAME.isl,since=I.airFrom?Math.max(0,Math.min(GAME.turn,GAME.maxTurn)-I.airFrom+1):0,row=(k,v)=>`<tr><th>${k}</th><td>${v}</td></tr>`,jpLost=UNITS.length?I.sIn.R-I.sOut.R-UNITS.filter(u=>u.side==='R').reduce((t,u)=>t+stepsNow(u),0):0;
   document.getElementById('endTitle').textContent=`Guadalcanal: ${o.level.toLowerCase()}`;document.getElementById('endTitle').className=o.winner==='B'?'b':o.winner==='R'?'r':'';
   document.getElementById('endWhy').innerHTML=`${esc(o.reason)}<br><br><b>History.</b> ${esc(SCN.history)}`;
@@ -1868,6 +2016,7 @@ function endTurn(){const t=GAME.turn;
   if(SCN.meuse){const mt=MAP.setts.filter(x=>SCN.meuse.includes(x.name)).map(x=>x.center),bad=UNITS.some(u=>u.side==='R'&&(MAP.beyond[u.hex]||mt.includes(u.hex)));I.meuseT=bad?(I.meuseT||t):0}
   if(SCN.hist)histTrack(t);
   if(I.esc){for(const u of UNITS)if(u.side==='R'&&HX[u.hex].c>=I.esc.col){const k=stepsNow(u);I.esc.steps+=k;I.esc.units++;I.sOut.R+=k;(I.esc.list=I.esc.list||[]).push({side:u.side,lab:u.lab,name:u.name,type:u.type,q:u.q,f:u.f,red:!!u.red});u.dead=true;GAME.log.push({turn:t,side:'R',why:'sup',code:'EV',h:u.hex,txt:`${uname(u)} escapes east toward the Seine.`})}UNITS=UNITS.filter(u=>!u.dead)}
+  if(SCN.lose){const bad=SCN.lose.towns.some(n=>{const st=MAP.setts.find(x=>x.name===n);return st&&GAME.ctrl[st.center]===2});I.loseT=bad?(I.loseT||t):0}
   if(SCN.beachDefeat){const bp=MAP.ports.filter(p=>p.beach),lost=bp.filter(p=>UNITS.some(u=>u.hex===p.h&&u.side==='R')).length;I.beachT=lost>=SCN.beachDefeat?(I.beachT||t):0}
   if(SCN.ring)ringTrack(t);
   for(const[gid,gr]of Object.entries(I.grp||{})){if(gr.broken)continue;const us=UNITS.filter(u=>u.side==='R'&&u.grp&&u.grp.gid===gid&&!u.grp.withdraw);const cur=us.reduce((a,u)=>a+stepsNow(u),0);
@@ -2021,11 +2170,11 @@ function paint(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#3a3f2f';ctx.f
   ctx.fillStyle=col;ctx.font='600 13px Oswald, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(sd==='B'?'Blue setup':'Red setup',sd==='B'?M+R+(BZ/2)*1.5*R:M+R+((RZ+COLS-1)/2)*1.5*R,M-30)}}
  const plotting=!ANIM;
  if(GAME.ctrl)for(const st of MAP.setts)for(const h of st.hexes){const c=GAME.ctrl[h];if(!c||!vis(h))continue;const x=HX[h].x-R*.62,y=HX[h].y-R*.5;ctx.fillStyle=c===1?(SCN?SC.B:'#2f5a85'):(SCN?SC.R:'#a3402a');ctx.strokeStyle='#f4ecd4';ctx.lineWidth=1.3;ctx.fillRect(x-4.5,y-4.5,9,9);ctx.strokeRect(x-4.5,y-4.5,9,9)}
- if(MAP.island||MAP.normandy){ctx.strokeStyle='#6b2416';ctx.lineWidth=1.7;for(let h=0;h<N;h++)if(MAP.fort[h]&&vis(h)){const X=HX[h].x,Y=HX[h].y,rr=R*.8;ctx.beginPath();for(let k=0;k<6;k++){const a=Math.PI/3*k;k?ctx.lineTo(X+rr*Math.cos(a),Y+rr*Math.sin(a)):ctx.moveTo(X+rr*Math.cos(a),Y+rr*Math.sin(a))}ctx.closePath();ctx.stroke()}}
+ if(MAP.island||MAP.normandy||MAP.tunisia){ctx.strokeStyle='#6b2416';ctx.lineWidth=1.7;for(let h=0;h<N;h++)if(MAP.fort[h]&&vis(h)){const X=HX[h].x,Y=HX[h].y,rr=R*.8;ctx.beginPath();for(let k=0;k<6;k++){const a=Math.PI/3*k;k?ctx.lineTo(X+rr*Math.cos(a),Y+rr*Math.sin(a)):ctx.moveTo(X+rr*Math.cos(a),Y+rr*Math.sin(a))}ctx.closePath();ctx.stroke()}}
  const VW=viewer(),FV=fogRules()&&VW?visFor(VW,ANIM?u=>u.dh:u=>u.hex):null;
- if(FV){ctx.fillStyle='rgba(70,62,44,.16)';for(let h=0;h<N;h++)if(!FV[h]&&vis(h)&&!((MAP.desert||MAP.island||MAP.normandy)&&MAP.terr[h]==='lake')){hexPath(ctx,h);ctx.fill()}}
+ if(FV){ctx.fillStyle='rgba(70,62,44,.16)';for(let h=0;h<N;h++)if(!FV[h]&&vis(h)&&!((MAP.desert||MAP.island||MAP.normandy||MAP.tunisia)&&MAP.terr[h]==='lake')){hexPath(ctx,h);ctx.fill()}}
  if(plotting&&GAME.showZoc&&opt.units){const z=zocVs(GAME.plotSide);ctx.fillStyle='rgba(160,50,25,.07)';for(let h=0;h<N;h++)if(z[h]&&vis(h)){hexPath(ctx,h);ctx.fill()}ctx.fillStyle=ctx.createPattern(HATCH,'repeat');for(let h=0;h<N;h++)if(z[h]&&vis(h)){hexPath(ctx,h);ctx.fill()}}
- if(opt.ids&&s*R>19){ctx.fillStyle='rgba(43,33,22,.5)';ctx.font='500 6.2px "Libre Franklin", sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';for(let h=0;h<N;h++)if(vis(h)&&!((MAP.desert||MAP.island||MAP.normandy)&&MAP.terr[h]==='lake'))ctx.fillText(hexId(h),HX[h].x,HX[h].y-H*.39)}
+ if(opt.ids&&s*R>19){ctx.fillStyle='rgba(43,33,22,.5)';ctx.font='500 6.2px "Libre Franklin", sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';for(let h=0;h<N;h++)if(vis(h)&&!((MAP.desert||MAP.island||MAP.normandy||MAP.tunisia)&&MAP.terr[h]==='lake'))ctx.fillText(hexId(h),HX[h].x,HX[h].y-H*.39)}
  if(hover>=0&&hover!==sel){hexPath(ctx,hover);ctx.strokeStyle='rgba(43,33,22,.7)';ctx.lineWidth=1.8;ctx.stroke()}
  if(plotting&&GAME.showTrail&&opt.units)for(const u of UNITS)if(u.trail&&u.trail.length>1)pathLine(u.trail,SC[u.side],1.5,[2,3.5],.7);
  const showPlans=plotting&&opt.units&&(GAME.phase==='orders'||GAME.phase==='bt');
@@ -2175,6 +2324,10 @@ function renderSel(){if(!GAME.sel.size&&GAME.selHex<0){report(sel);return}
 function report(h){const p=document.getElementById('pHex');
  if(GAME.phase==='combat'&&h<0){renderCombat();return}
  if(GAME.phase==='bt'&&h<0&&!GAME.sel.size){p.innerHTML=`<h2>Breakthrough</h2><p class="hint">Armor that won its battle, marked with a gold chevron, may move two more impulses. Its route starts through the hex it won, and it ignores the zones of the units it beat. Click a marked stack, then the destination. Units you leave alone move into the hex they won. No second attack this turn.</p>`;return}
+ if(h<0&&SCN&&SCN.tunisia&&GAME.phase==='orders'){const op=SCN.ops[GAME.opOf[GAME.turn]],a=airState();p.innerHTML=`<h2>${esc(op.name)}</h2><p class="lead">${dateOf(GAME.turn)} · turn ${GAME.turn} of ${GAME.maxTurn}</p><p>${esc(op.brief)}</p>${GAME.carry?`<p class="hint"><b>Campaign.</b> ${esc(GAME.carry)}</p>`:''}
+ <h3>Supply and air</h3><p class="hint">Your units trace supply to the west edge and to the ports you hold. ${a.on?'Allied aircraft hold the sky: your battles outside the djebel get one column.':'Until March the Axis air forces from Sicily hold their own; you get no air support yet.'} If the Axis holds Bône or Constantine for two turns running, you lose.</p>
+ <h3>Scored against history</h3><p class="hint">Each benchmark compares your result with what happened in 1942 and 1943. Two days either side of a historical date counts as even. At the end you need Tunis and Bizerte. Then finishing three or more benchmarks ahead beats history, and three or more behind falls short.</p><ul class="tiers hlist">${histCard(false).map(x=>`<li><b>${esc(x.lbl)}.</b> History: ${esc(x.hist)}.${GAME.turn>1?` <span class="${x.r===1?'up':x.r===-1?'dn':''}">You: ${esc(x.you)}${x.r===1?', ahead':x.r===-1?', behind':x.r===0?', even':''}.</span>`:''}</li>`).join('')}</ul>
+ <h3>The enemy</h3><p class="hint">The Axis pours troops into Tunis and Bizerte by air and sea, and Rommel\u2019s army falls back into southern Tunisia from Libya in January. Expect counterattacks at Tebourba in December, through Faïd and Kasserine in February, and at Medenine in March. The Axis holds its towns and hills to the last. The Terrain tab has the rules.</p>`;return}
  if(h<0&&SCN&&SCN.normandy&&GAME.phase==='orders'){const op=SCN.ops[GAME.opOf[GAME.turn]],I=GAME.isl,nav=GAME.turn<=(I.navalT||0),sh=I.short&&I.short.B>=GAME.turn;p.innerHTML=`<h2>${esc(op.name)}</h2><p class="lead">${dateOf(GAME.turn)} · turn ${GAME.turn} of ${GAME.maxTurn}</p><p>${esc(op.brief)}</p>
  <h3>Support</h3><p class="hint">Allied aircraft give your battles outside bocage and forest one column.${nav?' Naval gunfire gives one more column to battles within 9 km of the sea.':' The battleships have gone; naval gunfire is over.'}${sh?' The gale has stopped unloading: your attacks go in at half strength this turn.':''}</p>
  <h3>Supply</h3><p class="hint">Your units trace supply to the five beaches and, once you hold it, to Cherbourg. If German troops hold three of the beaches for two turns running, the invasion fails.</p>
@@ -2244,7 +2397,7 @@ function uiPhase(){gTurn.textContent=(GAME.maxTurn?`Turn ${Math.min(GAME.turn,GA
  document.getElementById('clrAll').hidden=ph!=='orders';
  if(MAP&&GAME.ctrl)document.getElementById('gVP').textContent=SCN&&SCN.ops&&GAME.isl?`Steps lost · ${sideName('B')} ${stepsLost('B')} · ${sideName('R')} ${stepsLost('R')}`:`VP · ${sideName('B')} ${vpOf(1)} · ${sideName('R')} ${vpOf(2)}`;
  const gp=document.getElementById('gPact'),bb=document.getElementById('breakB'),bc=document.getElementById('breakConfirm');
- if(SCN&&SCN.air){const a=airState();gp.hidden=false;gp.textContent=SCN.air.field?(a.on?'Henderson Field in action':`Henderson Field down: ${a.why}`):(a.on?'Clear skies: Allied air support':'Overcast: no Allied air support');gp.className='pact'+(a.on?' on':' sur')}
+ if(SCN&&SCN.air){const a=airState();gp.hidden=false;gp.textContent=SCN.air.field?(a.on?'Henderson Field in action':`Henderson Field down: ${a.why}`):(a.on?(SCN.air.onTxt||'Clear skies: Allied air support'):(SCN.air.offTxt||'Overcast: no Allied air support'));gp.className='pact'+(a.on?' on':' sur')}
  else if(GAME.pact){const sp=surpriseOf();gp.textContent=pactOn()?`Pact holds through turn ${GAME.pact.end-1}`:sp?`Surprise turn: ${sideName(sp)} attacks at +1`:GAME.pact.end?'At war':'No pact';gp.className='pact'+(pactOn()?' on':sp?' sur':'')}
  const human=GAME.redMode==='hot'||GAME.plotSide==='B';bb.hidden=!(pactOn()&&ph==='orders'&&!ANIM&&human&&GAME.redMode!=='auto')||!bc.hidden;if(!pactOn())bc.hidden=true;
  if(!ANIM&&GAME.summary)flash(GAME.summary);

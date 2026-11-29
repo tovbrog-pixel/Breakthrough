@@ -27,7 +27,7 @@ async def main():
         await pg.goto(PAGE); await pg.wait_for_timeout(2000)
         await pg.evaluate("()=>__d.loadScenario('" + SCNID + "')"); await pg.wait_for_timeout(800)
         tl = []
-        for _ in range(40):
+        for _ in range(60):
             if await pg.evaluate("()=>!!__d.GAMEX.over"): break
             if US == 'ai': await pg.evaluate("()=>__d.aiPlot('B')")
             await pg.evaluate("()=>__d.execute()"); await settle(pg)

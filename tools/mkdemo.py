@@ -4,7 +4,7 @@ root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 t = open(os.path.join(root, 'index.html'), encoding='utf-8').read()
 a = "const GAME={turn:1,"
 i = t.index(a); j = t.index("\n", i)
-hook = ("\nwindow.__d={histCard:f=>histCard(f),get ISL(){return GAME.isl},aiPlot:s=>aiPlot(s),loadScenario:i=>loadScenario(i),"
+hook = ("\nwindow.__d={histCard:f=>histCard(f),get ISL(){return GAME.isl},aiPlot:s=>aiPlot(s),loadScenario:(i,o)=>loadScenario(i,o),"
         "get GAMEX(){return GAME},get map(){return MAP},get units(){return UNITS},get HX(){return HX},"
         "execute:()=>execute(),get anim(){return ANIM},hexId:h=>hexId(h),aiAttacks:s=>aiAttacks(s),"
         "resolve:()=>resolveCombat(),bt:()=>runBreakthrough(),stretched:u=>stretched(u)};")
