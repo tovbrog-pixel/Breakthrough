@@ -1,0 +1,54 @@
+name: Bulge test batch
+
+on:
+  push:
+    paths: ['index.html', 'tools/**', '.github/workflows/bulge-batch.yml']
+  workflow_dispatch:
+    inputs:
+      label:
+        description: 'Short label for the results file'
+        default: 'bulge'
+
+permissions:
+  contents: write
+
+jobs:
+  game:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        us: [static]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install playwright==1.49.1
+      - run: python tools/mkdemo.py
+      - run: set -o pipefail; python tools/bulge_game.py ${{ matrix.seed }} ${{ matrix.us }} results/game-${{ matrix.us }}-${{ matrix.seed }}.json "$(which google-chrome)" | tee results/game-${{ matrix.us }}-${{ matrix.seed }}.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'game-${{ matrix.us }}-${{ matrix.seed }}', path: results/ }
+  summary:
+    needs: game
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/download-artifact@v4
+        with: { path: all, pattern: 'game-*', merge-multiple: true }
+      - run: |
+          export BT_VERSION=$(grep -o "const VERSION='[^']*'" index.html | cut -d"'" -f2)
+          f=docs/tests/bulge-$(date -u +%Y%m%d-%H%M)-${{ inputs.label || 'bulge' }}.md
+          python tools/bulge_summary.py all "$f" >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p "${f%.md}" && cp all/*.json "${f%.md}/" 2>/dev/null || true
+          git config user.name "Tov Binyamin Brog"
+          git config user.email "tovbrog-pixel@users.noreply.github.com"
+          git add docs/tests
+          git diff --cached --quiet || git commit -m "Bulge test batch results"
+          git pull --rebase
+          git push
