@@ -1133,7 +1133,7 @@ function loadIsland(id,opt={}){const S=SCENS[id];SCN=S;const Z=S.map==='sicily'?
  flash(opt.resume?`Resumed ${S.title}, turn ${GAME.turn}.`:(S.flashMsg||'Guadalcanal. Read the briefing, then bring the division ashore.'));fitted=false;if(cw){fit();fitted=true}}
 /* ---- campaign record and saved games ---- */
 const SAVEK='breakthrough-save-v1';
-const VERSION='2026-11-29u';
+const VERSION='2026-11-30a';
 function snapshot(){const sc=!!SCN;return{v:1,ver:VERSION,mode:sc?'scn':'random',id:sc?SCN.id:null,seed:MAP.seed,tk:MAP.tk,camp:GAME.camp||null,turn:GAME.turn,maxTurn:GAME.maxTurn,phase:GAME.phase,
  ctrl:[...GAME.ctrl],ids:GAME.ids||null,start:GAME.start,tiers:GAME.tiers||null,fort:sc?[...MAP.fort]:null,pact:GAME.pact,vpAdj:GAME.vpAdj,countries:MAP.countries.map(c=>({gone:!!c.gone,owner:c.owner||0})),
  over:GAME.over||null,redMode:GAME.redMode,fog:opt.fog,summary:GAME.summary||'',log:GAME.log.slice(-400),
@@ -1260,7 +1260,9 @@ function buildIsland(){
  return{seed:1942,tk:null,island:true,proj:GXi,e:new Float32Array(N),m:new Float32Array(N),base,terr,settle,setts,country:new Int8Array(N).fill(-1),countries:[],riverSide,rivers:[],riv,roadSegs,trackSegs,railSegs,road,rail,bridges,exits:[],ratio:1,vp:0,fort,salt,palm,esc:[],ports,rdc:.5,foot:{clear:1,forest:1.5,hills:1.5,mountain:3,marsh:2,town:1,city:1,lake:Infinity}}}
 /* ---- island rules ---- */
 const stepsNow=u=>steps(u)-(u.red?1:0);
-function artN(s,target){const ez=zocOf(s==='B'?'R':'B');return Math.min(SCN&&SCN.artCap&&SCN.artCap[s]!==undefined?SCN.artCap[s]:2,UNITS.filter(u=>u.side===s&&!u.dead&&u.type==='art'&&dist(u.hex,target)<=(u.rng||0)&&(u.hex===target||!ez[u.hex])).length)}
+const artCapOf=s=>SCN&&SCN.artCap&&SCN.artCap[s]!==undefined?SCN.artCap[s]:2;
+function artUnits(s,target){const ez=zocOf(s==='B'?'R':'B');return UNITS.filter(u=>u.side===s&&!u.dead&&u.type==='art'&&dist(u.hex,target)<=(u.rng||0)&&(u.hex===target||!ez[u.hex])).sort((a,b)=>dist(a.hex,target)-dist(b.hex,target))}
+function artN(s,target){return Math.min(artCapOf(s),artUnits(s,target).length)}
 /* a unit in a town or city, or next to one its side holds, counts as part of the town's perimeter for hold-out and air drop */
 function townHold(u){const T=h=>MAP.terr[h]==='town'||MAP.terr[h]==='city';if(T(u.hex))return true;const c=code(u.side);return HX[u.hex].nb.some(n=>T(n)&&GAME.ctrl[n]===c)}
 function cutLimit(u){const s=u.side;if(SCN&&SCN.weakNat&&u.nat===SCN.weakNat.nat&&u.q===SCN.weakNat.q)return SCN.weakNat.lim;if(SCN&&SCN.fortHold&&u.type!=='arm'&&MAP.fort&&MAP.fort[u.hex])return SCN.fortHold;return SCN&&SCN.holdOut&&SCN.holdOut[s]&&townHold(u)?SCN.holdOut[s]:(SCN&&SCN.starve===s&&SCN.starveAfter)||(SCN&&SCN.starveAlso&&SCN.starveAlso[s])||2}
@@ -1289,7 +1291,8 @@ function aiAssault(side){const en=side==='B'?'R':'B',occ=occMap();
   if(g.brk){while(g.wp<g.route.length&&dist(u.hex,g.route[g.wp])<=1)g.wp++;const d=g.wp<g.route.length?g.route[g.wp]:g.target;u.ord=d===u.hex?null:{wps:[d]};continue}
   if(g.withdraw){if(dist(u.hex,g.home)<=1){if(!g.stay)u.grp=null;u.ord=null;continue}u.ord={wps:[g.home]};continue}
   if(!g.flee&&HX[u.hex].nb.some(n=>UNITS.some(x=>x.hex===n&&x.side===en))&&!(SCN.slip===side&&(u.type==='arm'||u.type==='mot')&&!g.hold&&!u.red)&&!(g.gid==='ring'&&dist(u.hex,g.target)>1)){u.ord=null;continue}
-  while(g.wp<g.route.length&&dist(u.hex,g.route[g.wp])<=1)g.wp++;
+  const nxt=i=>i+1<g.route.length?g.route[i+1]:g.target;
+  while(g.wp<g.route.length&&(dist(u.hex,g.route[g.wp])<=1||(nxt(g.wp)>=0&&dist(u.hex,nxt(g.wp))<dist(g.route[g.wp],nxt(g.wp)))))g.wp++;
   if(g.wp>=g.route.length&&(g.hold||g.flee)){if(g.flee)u.grp=null;u.ord=null;continue}
   let dest=g.wp<g.route.length?g.route[g.wp]:g.target;
   if(occ[dest]&&occ[dest]!==code(side)){const alt=HX[dest].nb.filter(n=>MAP.terr[n]!=='lake'&&!(occ[n]&&occ[n]!==code(side))).sort((a,b)=>dist(a,u.hex)-dist(b,u.hex))[0];if(alt!==undefined)dest=alt}
@@ -2634,14 +2637,15 @@ function runMove(MV,imps,frames,t0,ignore){let step=0;
  for(let imp=1;imp<=imps;imp++){
   for(const m of MV){m.hist=[];if(m.path)m.budget+=MA(m)/4}
   for(let guard=0;guard<80;guard++){
-   const zB=zocOf('B'),zR=zocOf('R'),occ=occMap(),props=[];
+   const zB=zocOf('B'),zR=zocOf('R'),occ=occMap(),props=[],hc=new Map();for(const u of UNITS)if(!u.dead)hc.set(u.hex,(hc.get(u.hex)||0)+1);
    for(const m of MV){if(!m.path||m.halt||m.pi>=m.path.length-1)continue;
     const a=m.hex,b=m.path[m.pi+1],ez=zFor(m,zB,zR),maj=majorCross(a,b),c=maj?MA(m):stepCost(m,a,b);
     if(maj&&m.spent>0){halt(m,'river',a);continue}
     let ok=m.budget>=c-1e-6;if(!ok&&imp===imps&&imps===4&&!m.moved&&!maj&&c>MA(m))ok=true;if(!ok)continue;
     if(ez[a]&&ez[b]){halt(m,'zoc2',a);continue}
     if(occ[b]&&occ[b]!==code(m.side)){halt(m,'contact',a,b);continue}
-    props.push({m,a,b,c})}
+    if((hc.get(b)||0)+m.mem.length>capOf(b)){m.wait=a;continue}
+    hc.set(b,(hc.get(b)||0)+m.mem.length);props.push({m,a,b,c})}
    if(!props.length)break;
    const byB=new Map();for(const p of props){if(!byB.has(p.b))byB.set(p.b,[]);byB.get(p.b).push(p)}
    const moves=[];
@@ -2649,7 +2653,7 @@ function runMove(MV,imps,frames,t0,ignore){let step=0;
    if(!moves.length)continue;
    step++;
    const wasZ=new Map();for(const m of MV)wasZ.set(m,zFor(m,zB,zR)[m.hex]);
-   for(const p of moves){const m=p.m;m.hist.push({h:m.hex,c:p.c});for(const u of m.mem){u.hex=p.b;u.trail.push(p.b)}m.budget=Math.max(0,m.budget-p.c);m.spent+=p.c;m.pi++;m.moved=true;m.arr=step}
+   for(const p of moves){const m=p.m;m.hist.push({h:m.hex,c:p.c});for(const u of m.mem){u.hex=p.b;u.trail.push(p.b)}m.budget=Math.max(0,m.budget-p.c);m.spent+=p.c;m.pi++;m.moved=true;m.arr=step;m.wait=undefined}
    frames.push({imp,moves:moves.flatMap(p=>p.m.mem.map(u=>({u,from:p.a,to:p.b})))});
    const zB2=zocOf('B'),zR2=zocOf('R'),ms=new Set(moves.map(p=>p.m));
    for(const m of MV){if(!m.path||m.halt||m.pi>=m.path.length-1)continue;if(zFor(m,zB2,zR2)[m.hex]&&(ms.has(m)||!wasZ.get(m)))halt(m,'zoc',m.hex)}}
@@ -2659,8 +2663,9 @@ function runMove(MV,imps,frames,t0,ignore){let step=0;
      if(m.halt){const i=GAME.log.findLastIndex(e=>e.txt.startsWith(uname(m)+' '));if(i>=t0)GAME.log.splice(i,1);m.halt=null;for(const u of m.mem)u.halt=null}
      if(!m.stackLogged){m.stackLogged=true;GAME.log.push({turn:GAME.turn,side:m.side,why:'stack',h:back.h,txt:haltText(m,'stack',back.h)})}over-=m.mem.length;chg=true}}
    if(!chg)break}
-  frames.push({imp,boundary:true})}}
-const initMover=m=>Object.assign(m,{halt:null,budget:0,spent:0,moved:false,pi:0,hist:[],arr:0,stackLogged:false});
+  frames.push({imp,boundary:true})}
+ for(const m of MV)if(m.wait!==undefined&&!m.halt&&m.path&&m.pi<m.path.length-1&&!m.stackLogged){m.stackLogged=true;m.halt='stack';for(const u of m.mem)u.halt='stack';GAME.log.push({turn:GAME.turn,side:m.side,why:'stack',h:m.hex,txt:haltText(m,'stack',m.hex)})}}
+const initMover=m=>Object.assign(m,{wait:undefined,halt:null,budget:0,spent:0,moved:false,pi:0,hist:[],arr:0,stackLogged:false});
 function execute(){if(GAME.busy||!MAP||GAME.phase!=='orders'||GAME.over)return;if(SCN&&SCN.landing&&GAME.isl&&GAME.isl.landing&&!GAME.isl.landing.done&&landDue())commitLanding();deselect();if(GAME.redMode==='ai'||GAME.redMode==='auto'){if(SCN&&SCN.surprise&&GAME.turn===1){for(const u of UNITS)if(u.side==='R')u.ord=null}else aiPlot('R');if(SCN&&SCN.leash)leashAI('R');if(SCN&&SCN.assaults)aiAssault('R');if(GAME.redMode==='auto')aiPlot('B');refreshPlans()}
  if(GAME.redMode==='hold')for(const u of UNITS)if(u.side==='R')u.ord=null;
  const oF={B:occFor('B'),R:occFor('R')},eF={B:zocVs('B'),R:zocVs('R')};GAME.marks=[];
@@ -2669,6 +2674,7 @@ function execute(){if(GAME.busy||!MAP||GAME.phase!=='orders'||GAME.over)return;i
  for(const m of MV){initMover(m);m.path=planPath(m,m.mem.every(u=>u.grp&&u.grp.brk)?new Uint8Array(N):eF[m.side],oF[m.side],m.ord.wps,trafficEx(m));if(!m.path||m.path.length<2){for(const u of m.mem)u.ord=null;m.path=null}}
  const frames=[],t0=GAME.log.length;runMove(MV,4,frames,t0,null);
  for(const m of MV)if(m.path&&m.pi>=m.path.length-1)for(const u of m.mem)u.ord=null;
+ for(const m of MV){if(!m.path)continue;const o=m.mem[0].ord;if(!o||!o.wps||o.wps.length<2)continue;let k=0;for(let i=0;i<=m.pi&&k<o.wps.length-1;i++)if(m.path[i]===o.wps[k])k++;if(k){const wps=o.wps.slice(k);for(const u of m.mem)if(u.ord)u.ord=Object.assign({},u.ord,{wps})}}
  GAME.turnEvents=GAME.log.slice(t0);GAME.phase='moving';
  playback(frames,afterMove)}
 function moveSummary(){const ev=GAME.turnEvents||[],cnt=k=>ev.filter(e=>WHY[e.why]===k).length,z=cnt('Z'),c=cnt('C'),s=cnt('S'),r=cnt('R');
@@ -2695,7 +2701,8 @@ function battleCalc(att,target){const side=att[0].side,defs=UNITS.filter(u=>!u.d
  const hx=new Map();for(const u of att){if(!hx.has(u.hex))hx.set(u.hex,new Set());hx.get(u.hex).add(u.type)}if([...hx.values()].some(t=>t.has('arm')&&(t.has('inf')||t.has('mot')))){shift++;sh.push('combined arms +1')}
  if(urb&&river)sh.push('across a canal, defense ×4');if(urb&&att.some(u=>u.type==='arm')&&!att.some(u=>u.type==='inf'||u.type==='mot'))sh.push('tanks without infantry will lose a step to Panzerfausts');
  if(att.some(stretched))sh.push('beyond supply range, half strength');if(short)sh.push('short of ammunition, half strength');
- if(SCN&&SCN.ops&&defs.length){const dS=defs[0].side,nA=artN(side,target),nD=artN(dS,target);if(nA){shift+=nA;sh.push(`artillery +${nA}`)}if(nD){shift-=nD;sh.push(`defending artillery −${nD}`)}
+ if(defs.length){const dS=defs[0].side,nA=artN(side,target),nD=dS==='N'?0:artN(dS,target);if(nA){shift+=nA;sh.push(`artillery +${nA}`)}if(nD){shift-=nD;sh.push(`defending artillery −${nD}`)}}
+ if(SCN&&SCN.ops&&defs.length){const dS=defs[0].side;
   if(!(SCN.air.no||['forest']).includes(MAP.terr[target])&&!(SCN.air.no&&!SCN.air.fortOk&&MAP.fort[target])&&airState().on){if(side===SCN.air.side){shift++;sh.push('air support +1')}else if(dS===SCN.air.side){shift--;sh.push('air support −1')}}
   if(SCN.infil===side&&att.every(u=>MAP.terr[u.hex]==='forest')){shift++;sh.push('attack from the jungle +1')}
   if(SCN.naval&&side==='B'&&MAP.seaD&&MAP.seaD[target]<=SCN.naval.r&&navalOn()){shift++;sh.push('naval gunfire +1')}
@@ -2710,6 +2717,9 @@ const committed=u=>GAME.attacks.some(a=>a.att.includes(u));
 const candAtt=(side,t)=>cfHex(t)?[]:UNITS.filter(u=>u.side===side&&!u.dead&&u.type!=='art'&&!cfU(u)&&HX[u.hex].nb.includes(t)&&!committed(u));
 function combatClick(h){const side=GAME.plotSide,en=side==='B'?'R':'B';
  if(h<0){GAME.draft=null;renderCombat();draw();return}
+ if(GAME.draft&&HX[h].nb.includes(GAME.draft.target)){const d=GAME.draft,c=candAtt(side,d.target).filter(u=>u.hex===h).sort((a,b)=>rk(a)-rk(b));
+  if(c.length){const inn=c.filter(u=>d.att.has(u)),n=c.length;let nx;if(n===1)nx=inn.length?[]:c;else if(inn.length===n)nx=[c[0]];else if(inn.length===1){const i=c.indexOf(inn[0]);nx=i+1<n?[c[i+1]]:[]}else nx=c;
+   for(const u of c)d.att.delete(u);for(const u of nx)d.att.add(u);flash(nx.length?`From ${hexId(h)}: ${andList(nx.map(u=>uname(u)))} ${nx.length>1?'join':'joins'} the attack on ${hexId(d.target)}.`:`No units from ${hexId(h)} join the attack on ${hexId(d.target)}; they stay free for another attack.`);renderCombat();draw();return}}
  const ex=GAME.attacks.find(a=>a.side===side&&a.target===h);if(ex){GAME.draft=null;sel=h;renderCombat();draw();return}
  const tgt=UNITS.find(u=>u.hex===h&&u.side!==side);if(tgt&&cfHex(h)){GAME.draft=null;sel=h;report(h);flash('A ceasefire is in force on that front. Those units may not be attacked.');draw();return}if(tgt&&!mayAttack(side,tgt.side)){GAME.draft=null;sel=h;report(h);flash(pactOn()?`The pact forbids attacks between Blue and Red until it ends after turn ${GAME.pact.end-1}. Neutral countries may be attacked.`:`${sideName(side)} was caught by surprise and cannot attack ${sideName(surpriseOf())} this turn.`);draw();return}
  if(UNITS.some(u=>u.hex===h&&u.side!==side)){const c=candAtt(side,h);if(c.length){const ng=c.filter(u=>u.q!=='G');GAME.draft={target:h,att:new Set(ng.length?ng:c)};sel=-1;renderCombat();draw();return}
@@ -3062,13 +3072,16 @@ function paint(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#3a3f2f';ctx.f
    if(GAME.selHex===h){ctx.strokeStyle='#e2b23a';ctx.lineWidth=3;if(GAME.sel.size===1)ctx.strokeRect(HX[h].x-cs/2-3,y0-3,cs+6,cs+6);else ctx.strokeRect(HX[h].x-cs/2-3,y0-3,cs+6+(n-1)*1.6,cs+6+(n-1)*dy)}}
   for(const[u,[x,y]]of moving)drawCounter(ctx,x-cs/2,y-cs/2,cs,u,true,maskU(u))}
  if(showPlans)for(const u of GAME.sel){const pl=PLANS.get(u);if(pl)drawImpulses(u,pl,1)}
+ if(showPlans&&!GAME.pending.length){const done=new Set();for(const u of GAME.sel){const w=u.ord&&u.ord.wps;if(!w||w.length<2||!PLANS.get(u))continue;const k=w.join(',');if(done.has(k))continue;done.add(k);ctx.font='700 9px Oswald, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  w.slice(0,-1).forEach((h,i)=>{const X=HX[h].x,Y=HX[h].y;ctx.beginPath();ctx.moveTo(X,Y-8);ctx.lineTo(X+8,Y);ctx.lineTo(X,Y+8);ctx.lineTo(X-8,Y);ctx.closePath();ctx.fillStyle='#f4ecd4';ctx.fill();ctx.strokeStyle=SC[u.side];ctx.lineWidth=1.6;ctx.stroke();ctx.fillStyle=SC[u.side];ctx.fillText(String(i+1),X,Y+.5)})}}
  if(showPlans)for(const pv of PREVIEW)drawImpulses(pv.u,pv,1);
  if(GAME.pending.length){ctx.font='700 9px Oswald, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';GAME.pending.forEach((h,i)=>{const X=HX[h].x,Y=HX[h].y;ctx.beginPath();ctx.moveTo(X,Y-8);ctx.lineTo(X+8,Y);ctx.lineTo(X,Y+8);ctx.lineTo(X-8,Y);ctx.closePath();ctx.fillStyle='#e2b23a';ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=1.2;ctx.stroke();ctx.fillStyle=INK;ctx.fillText(String(i+1),X,Y+.5)})}
  if(plotting&&GAME.phase==='combat'){const list=GAME.attacks.filter(a=>a.side===GAME.plotSide).map(a=>({a,on:false}));if(GAME.draft)list.push({a:{side:GAME.plotSide,target:GAME.draft.target,att:[...GAME.draft.att]},on:true});
   for(const{a,on}of list){const T=HX[a.target];for(const h of new Set(a.att.map(u=>u.hex))){const A=HX[h],dx=T.x-A.x,dy=T.y-A.y,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,x1=A.x+ux*10,y1=A.y+uy*10,x2=T.x-ux*15,y2=T.y-uy*15;
     ctx.lineCap='round';ctx.strokeStyle='rgba(246,238,214,.95)';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.strokeStyle=on?'#c8901a':SC[a.side];ctx.lineWidth=3.6;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
     ctx.fillStyle=on?'#c8901a':SC[a.side];ctx.beginPath();ctx.moveTo(x2+ux*7,y2+uy*7);ctx.lineTo(x2-uy*6-ux*3,y2+ux*6-uy*3);ctx.lineTo(x2+uy*6-ux*3,y2-ux*6-uy*3);ctx.closePath();ctx.fill()}
-   const b=a.att.length?battleCalc(a.att,a.target):null,txt=b&&b.allowed?colName(b):'below 1-3';tag(T.x,T.y,txt,on?'#c8901a':SC[a.side])}}
+   if(on){ctx.save();ctx.setLineDash([2,4]);ctx.lineWidth=1.8;ctx.strokeStyle=SC[a.side];for(const g of artUnits(a.side,a.target).slice(0,artCapOf(a.side))){const G=HX[g.hex];ctx.beginPath();ctx.moveTo(G.x,G.y);ctx.lineTo(T.x,T.y);ctx.stroke()}ctx.restore()}
+   const b=a.att.length?battleCalc(a.att,a.target):null,txt=b&&b.allowed?colName(b):'below 1-3',nT=UNITS.filter(u=>u.hex===a.target).length,cs=R*1.24;tag(T.x,T.y-cs/2-(nT-1)*cs*.135-12,txt,on?'#c8901a':SC[a.side])}}
  if(plotting&&GAME.marks&&GAME.phase!=='combat')for(const m of GAME.marks)if(vis(m.h))tag(HX[m.h].x,HX[m.h].y-R*.15,m.txt,'#b23a1c');
  if(sel>=0){hexPath(ctx,sel);ctx.strokeStyle='#b23a1c';ctx.lineWidth=3;ctx.stroke()}
  ctx.restore()}
@@ -3184,6 +3197,8 @@ function renderSel(){if(!GAME.sel.size&&GAME.selHex<0){report(sel);return}
  p.innerHTML=`<h2>${sideName(GAME.plotSide)} stack, ${hexId(h)}</h2><p class="cyc"><b>${now}.</b> Next click on the stack: ${next}.${all?' Units selected together march together, at the pace of the slowest.':''}</p><p class="lead">Click the destination hex. Shift-click, or turn on Waypoint, to route through hexes on the way.</p>`;
  const box=document.createElement('div');box.className='ulist';us.forEach((u,i)=>box.appendChild(unitRow(u,()=>selectStack(h,i),n>1?on=>{on?GAME.sel.add(u):GAME.sel.delete(u);if(!GAME.sel.size){deselect();return}GAME.cyc=GAME.sel.size===1?us.indexOf([...GAME.sel][0]):n;PREVIEW=[];renderSel();draw()}:null)));p.appendChild(box);
  if(GAME.pending.length){const w=document.createElement('p');w.className='hint';w.textContent='Waypoints: '+GAME.pending.map(hexId).join(', ');p.appendChild(w)}
+ else{const ords=[...GAME.sel].filter(u=>u.ord&&u.ord.wps&&u.ord.wps.length).map(u=>{const w=u.ord.wps,pl=PLANS.get(u);return`${uname(u)}: to ${hexId(w[w.length-1])}${w.length>1?` by way of ${andList(w.slice(0,-1).map(hexId))}`:''}${pl?`, about ${pl.turns} turn${pl.turns>1?'s':''}`:', no route this turn'}.`});
+  if(ords.length){const w=document.createElement('p');w.className='hint';w.textContent='Current orders. '+ords.join(' ');p.appendChild(w)}}
  const pv=document.createElement('p');pv.id='pvNote';pv.className='pvnote';pv.setAttribute('aria-live','polite');p.appendChild(pv);
  const b=document.createElement('div');b.className='btns';b.innerHTML=`<button id="wpB" aria-pressed="${GAME.wpMode}">${GAME.wpMode?'Waypoint on':'Waypoint'}</button><button id="clrB">Clear orders</button><button id="doneB">Done</button>`;p.appendChild(b);
  document.getElementById('wpB').onclick=()=>{GAME.wpMode=!GAME.wpMode;renderSel()};
@@ -3257,7 +3272,8 @@ function desertLines(h,st){let s='';if(MAP.island&&st&&st.type==='field'){const 
 function renderCombat(){const p=document.getElementById('pHex');showTab('pHex');const side=GAME.plotSide,d=GAME.draft;
  if(d){const att=[...d.att],b=att.length?battleCalc(att,d.target):null,cand=candAtt(side,d.target).sort((x,y)=>rk(x)-rk(y)),defs=UNITS.filter(u=>u.hex===d.target&&u.side!==side).sort((x,y)=>rk(x)-rk(y));
   p.innerHTML=`<h2>Attack on ${hexId(d.target)}</h2><p class="lead">${tnm(MAP.terr[d.target],d.target)}${b&&b.mult>1?`, defense ×${b.mult}${b.river&&TMULT[MAP.terr[d.target]]<2?' behind the river':''}`:''}</p>
-  <div class="odds"><span class="big">${b&&b.allowed?colName(b):'none'}</span><span>${b?esc(oddsText(b)):'Tick at least one attacker.'}</span></div><h3>Defenders</h3>`;
+  <div class="odds"><span class="big">${b&&b.allowed?colName(b):'none'}</span><span>${b?esc(oddsText(b)):'Tick at least one attacker.'}</span></div>
+  <p class="hint">Tap one of your stacks next to the target to choose which of its units join: the whole stack, then each unit alone, then none. Units you leave out can attack another hex.</p>${artNote(side,d.target)}<h3>Defenders</h3>`;
   const db=document.createElement('div');db.className='ulist';for(const u of defs)db.appendChild(unitRow(u,null,null));p.appendChild(db);
   const h3=document.createElement('h3');h3.textContent='Attackers';p.appendChild(h3);
   const ab=document.createElement('div');ab.className='ulist';for(const u of cand)ab.appendChild(unitRow(u,null,on=>{on?d.att.add(u):d.att.delete(u);renderCombat();draw()},d.att.has(u)));p.appendChild(ab);
@@ -3268,6 +3284,9 @@ function renderCombat(){const p=document.getElementById('pHex');showTab('pHex');
  p.innerHTML=`<h2>Combat</h2><p class="hint">Click an enemy stack next to your units to set up an attack. Each of your units attacks once, and each enemy hex can be attacked once. ${GAME.redMode==='hot'?'Switch sides to declare for the other army.':`${sideName('R')} picks its attacks at the same time.`} Press Resolve combat when your attacks are in, or press it with none to stand fast.</p><h3>Declared attacks</h3>`+
   (mine.length?'<ul class="log">'+mine.map((a,i)=>{const b=battleCalc(a.att,a.target);return`<li><div class="decl"><b>${hexId(a.target)} at ${b.allowed?colName(b):'below 1-3'}</b><span>${esc(andList(a.att.map(u=>uname(u))))}</span><button data-i="${i}">Remove</button></div></li>`}).join('')+'</ul>':'<p class="hint">None yet.</p>');
  p.querySelectorAll('.decl button').forEach(bn=>bn.onclick=()=>{const a=mine[+bn.dataset.i];GAME.attacks.splice(GAME.attacks.indexOf(a),1);renderCombat();draw()})}
+function artNote(side,t){const dS=(UNITS.find(u=>u.hex===t&&u.side!==side)||{}).side,a=artUnits(side,t),dd=dS&&dS!=='N'?artUnits(dS,t):[],ca=artCapOf(side),cd=dS?artCapOf(dS):0;
+ const ls=(us,cap)=>esc(andList(us.slice(0,cap).map(u=>uname(u))))+(us.length>cap?` (${us.length-cap} more in range; at most ${cap} count)`:'');
+ return`<h3>Artillery</h3><p class="hint">${a.length&&ca?`Supporting: ${ls(a,ca)}, +${Math.min(ca,a.length)} column${Math.min(ca,a.length)>1?'s':''}.`:'None of your guns is in range.'}${dd.length&&cd?` Defending guns: ${ls(dd,cd)}, −${Math.min(cd,dd.length)}.`:''} Every gun within its range of the target and outside enemy zones of control fires for each attack.</p>`}
 function renderLog(){const p=document.getElementById('pLog');if(!GAME.log.length){p.innerHTML='<h2>Turn log</h2><p class="hint">Movement stops, battles, breakthroughs and supply reports appear here as each turn plays out.</p>';return}
  const turns=[...new Set(GAME.log.map(e=>e.turn))].sort((a,b)=>b-a);let html='<h2>Turn log</h2>';
  for(const t of turns){html+=`<h3>Turn ${t}</h3><ul class="log">`+GAME.log.filter(e=>e.turn===t).map(e=>`<li><button data-h="${e.h}" class="lg ${e.side}${e.why==='battle'?' bt':''}"><span class="bd">${e.code||WHY[e.why]}</span>${esc(e.txt)}</button></li>`).join('')+'</ul>'}
